@@ -1,0 +1,12 @@
+{% extends "../base.html" %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>Are you sure you want to delete {{ object.name|escape}}?</p>
+<form action="" method="post">
+  <p>
+  <input type="submit" value="Yes" name="submit" />
+  <input type="button" value="No" onclick="self.location='/admin/champ/{{ object.key }}/'" />
+  </p>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "../base.html" %}
+
+{% block css %}
+{{ block.super }}
+<link rel="stylesheet" href="/css/main.css" type="text/css"/>
+{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<table class="object">
+  <tr><th>id</th><th>name</th></tr>
+  {% for object in objects %}
+    <tr><td><a href="/admin/champ/{{ object.key }}/">{{ object.key.id }}</a></td><td>{{ object.name|escape }}</td></tr>
+  {% endfor %}
+</table>
+<p><input type="button" value="Add championship" onclick="self.location='add/'" /></p>
+{% endblock %}

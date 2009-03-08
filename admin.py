@@ -1,0 +1,29 @@
+#!/usr/bin/env python
+
+import wsgiref.handlers
+from google.appengine.ext import webapp
+import settings
+import admin_views
+        
+def main():
+    application = webapp.WSGIApplication([
+        ('/admin/', admin_views.AdminHandler),
+        ('/admin/manager/', admin_views.ResultManagerListHandler),
+        ('/admin/manager/add/', admin_views.AddResultManagerHandler),
+        ('/admin/manager/(.*)/delete/', admin_views.DeleteResultManagerHandler),
+        ('/admin/member/', admin_views.MemberListHandler),
+        ('/admin/member/add/', admin_views.AddMemberHandler),
+        ('/admin/member/(.*)/delete/', admin_views.DeleteMemberHandler),
+        ('/admin/member/(.*)/', admin_views.EditMemberHandler),
+        ('/admin/champ/', admin_views.ChampListHandler),
+        ('/admin/champ/add/', admin_views.AddChampHandler),
+        ('/admin/champ/(.*)/rally/add/', admin_views.AddRallyHandler),
+        ('/admin/champ/(.*)/rally/(.*)/delete/', admin_views.DeleteRallyHandler),
+        ('/admin/champ/(.*)/rally/(.*)/', admin_views.EditRallyHandler),
+        ('/admin/champ/(.*)/delete/', admin_views.DeleteChampHandler),
+        ('/admin/champ/(.*)/', admin_views.EditChampHandler),
+        ], debug = settings.DEBUG)
+    wsgiref.handlers.CGIHandler().run(application)
+
+if __name__ == '__main__':
+    main()

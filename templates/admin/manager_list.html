@@ -1,0 +1,21 @@
+{% extends "../base.html" %}
+
+{% block css %}
+{{ block.super }}
+<link rel="stylesheet" href="/css/main.css" type="text/css"/>
+{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>Result managers are allowed to enter rally results. They are identified by their Google login account.</p>
+<table class="object">
+  <tr><th>name</th><th></th></tr>
+  {% for object in objects %}
+    <tr>
+      <td>{{ object.user|escape }}</td>
+      <td><form action="{{ object.key }}/delete/" method="post"><input type="submit" name="submit" value="Delete"/></form></td>
+    </tr>
+  {% endfor %}
+</table>
+<p><input type="button" value="Add result manager" onclick="self.location='add/'" /></p>
+{% endblock %}

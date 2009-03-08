@@ -1,0 +1,18 @@
+import os
+
+DEBUG = os.environ['SERVER_SOFTWARE'].startswith('Dev')
+ADMIN_EMAIL = 'sdidit@gmail.com'
+ROOT = os.path.dirname(__file__)
+STATIC_ROOT = os.path.join(ROOT, 'static')
+TEMPLATE_ROOT = os.path.join(ROOT, 'templates')
+CURRENT_VERSION_ID = os.environ['CURRENT_VERSION_ID']
+
+def template_path(tmpl):
+    return os.path.join(TEMPLATE_ROOT, tmpl)
+
+def admin_template_path(tmpl):
+    return os.path.join(TEMPLATE_ROOT, 'admin', tmpl)
+
+def manager_template_path(tmpl):
+    return os.path.join(TEMPLATE_ROOT, 'manager', tmpl)
+

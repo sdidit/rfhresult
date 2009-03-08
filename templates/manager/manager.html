@@ -1,0 +1,16 @@
+{% extends "../base.html" %}
+
+{% block css %}
+{{ block.super }}
+{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+Choose championship to enter results for:
+<table class="object">
+  <ul>
+  {% for object in objects %}
+    <li><a href="/manager/champ/{{ object.key }}/">{{ object.name|escape }}</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

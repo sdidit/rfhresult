@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block css %}
+{{ block.super }}
+<link rel="stylesheet" href="/css/main.css" type="text/css"/>
+{% endblock %}
+
+{% block content %}
+
+<h1>Welcome</h1>
+
+<p>
+This is the Rallying For Holland Results site.
+</p>
+
+<p>
+If you are a result manager you can login to the <a href="/manager/">result management page</a> to enter results.
+You will be identified using your Google User account.
+</p>
+
+<p>
+If you are an administrator you can login to the <a href="/admin/">admin console page</a> to manage drivers, championships and rallies.
+You will be identified using your Google User account.
+</p>
+
+
+{% endblock %}

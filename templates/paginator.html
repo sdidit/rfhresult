@@ -1,0 +1,10 @@
+{% if page %}
+  <input type="submit" value="|&lt;" name="first" {% if not has_prev %}disabled="disabled"{% endif %} />
+  <input type="submit" value="&lt;" name="prev" {% if not has_prev %}disabled="disabled"{% endif %} />
+  <input type="submit" value="Go" name="go" />
+  <label>Page <input type="text" name="page" value="{{ page }}" maxlength="10" size="4" /></label> of {{ pages }}
+  <input type="submit" value="&gt;" name="next" {% if not has_next %}disabled="disabled"{% endif %} />
+  <input type="submit" value="&gt;|" name="last" {% if not has_next %}disabled="disabled"{% endif %} />
+  <label>Entries per page: <input type="text" name="page_size" value="{{ page_size }}" maxlength="3" size="4" /></label>
+  <input type="submit" value="Change" name="change" />
+{% endif %}

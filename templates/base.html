@@ -1,0 +1,36 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+  {% block title %}<title>{{ title }}</title>{% endblock %}
+  {% block css %}
+  <link rel="stylesheet" href="/css/base.css" type="text/css"/>
+  {% endblock %}
+</head>
+<body>
+  <div id="header">
+    <div id="logo"><a href="/"><img src="/images/rfhresult.png" alt="RFH Results"/></a></div>
+    <div id="acc">
+    {% block header %}
+      {% if user %}Welcome, <strong>{{ user }}</strong>
+        {% if admin %} | <a href="/admin/">Admin console</a>{% endif %}
+        {% if result_manager %} | <a href="/manager/">Enter Results</a>{% endif %}
+        | <a href="/logout/">Sign out</a>
+      {% else %}
+        <a href="/login/">Sign in</a>
+      {% endif %}
+    {% endblock %}
+    </div>
+  </div>
+  <div id="topnav">
+  <h1>Rallying For Holland Results</h1>
+  <ul><li><a href="/">Home</a></li></li><li><a href="/members/">Members</a></li><li><a href="/champs/">Championships</a></li></ul>
+  </div>
+  {% block content %}{% endblock %}
+
+<p><img src="http://code.google.com/appengine/images/appengine-noborder-120x30.gif" 
+alt="Powered by Google App Engine" />
+<div id="footer">&copy;2009 SDI</div>
+</p>
+</body>
+</html>
