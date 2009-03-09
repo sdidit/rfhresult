@@ -34,6 +34,7 @@ class Driver(db.Model):
     member = db.ReferenceProperty(Member)
     champ = db.ReferenceProperty(Champ)
     reg_id = db.StringProperty()
+    car_class = db.StringProperty()
 
     def __str__(self):
         return self.name
