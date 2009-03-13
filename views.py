@@ -35,7 +35,7 @@ class MemberListHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('members.html'), create_props({
                 'title': 'Members',
-                'objects': models.Member.all(),
+                'objects': models.Member.all().order('name'),
             })))
 
 class ChampListHandler(webapp.RequestHandler):
@@ -44,6 +44,6 @@ class ChampListHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champs.html'), create_props({
                 'title': 'Championships',
-                'objects': models.Champ.all(),
+                'objects': models.Champ.all().order('name'),
             })))
 

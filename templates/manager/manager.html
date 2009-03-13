@@ -6,11 +6,10 @@
 
 {% block content %}
 <h1>{{ title }}</h1>
-Choose championship to enter results for:
-<table class="object">
-  <ul>
+Choose rally to enter results for:
+<ul>
   {% for object in objects %}
-    <li><a href="/manager/champ/{{ object.key }}/">{{ object.name|escape }}</a></li>
+    <li>{{ object.champ|escape }}: <a href="/manager/rally/{{ object.key }}/">{{ object.name|escape }}</a></li>
   {% endfor %}
 </ul>
 {% endblock %}

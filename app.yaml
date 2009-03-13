@@ -36,4 +36,5 @@ skip_files: |
  (.*\.bat)|
  (.*\.wpr)|
  (test.*\.py)|
+ Thumbs.db|
  )$

@@ -18,3 +18,7 @@ class RallyForm(djangoforms.ModelForm):
     class Meta:
         model = models.Rally
         exclude = ['champ']
+
+    #def save(self, commit = True):
+        #super(self, RallyForm).save(commit)
+        

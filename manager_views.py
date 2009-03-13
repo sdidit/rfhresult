@@ -23,5 +23,14 @@ class ManagerHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.manager_template_path('manager.html'), create_props({
                 'title': 'Enter Results',
-                'objects': models.Champ.all().order('name'),
+                'objects': models.Rally.all().order('champ').order('name'),
+            })))
+
+class RallyHandler(webapp.RequestHandler):
+    def get(self, obj_id):
+        self.response.out.write(template.render(
+            settings.manager_template_path('rally_enter.html'), create_props({
+                'title': 'Enter Rally Results',
+                'object': models.Rally.get(obj_id),
+                'results': models.RallyResult.all().filter('rally = ', obj_id).order('driver'),
             })))
