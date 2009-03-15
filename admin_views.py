@@ -9,6 +9,24 @@ import models
 import admin_forms
 
 
+def notify_result_manager_added(user):
+    from google.appengine.api import mail
+    mail.send_mail(sender='sdidit@gmail.com',
+              to="RFHResult Admin <sdidit@gmail.com>",
+              subject="[RFHResult] A result manager has been added",
+              body="%s with email address %s has been added as a result manager.\n"
+              % (user, user.email()))
+
+def notify_result_manager_deleted(user):
+    from google.appengine.api import mail
+    mail.send_mail(sender='sdidit@gmail.com',
+              to="RFHResult Admin <sdidit@gmail.com>",
+              subject="[RFHResult] A result manager has been deleted",
+              body="%s with email address %s has been deleted as a result manager.\n"
+              % (user, user.email()))
+
+
+    
 # base form for admin forms
 class AdminFormHandler(webapp.RequestHandler):
     def render_form(self, form, tmpl, title):
@@ -47,6 +65,7 @@ class AddResultManagerHandler(AdminFormHandler):
             old_obj = obj.find()
             if not old_obj:
                 obj.put()
+                notify_result_manager_added(obj.user)
                 self.redirect('/admin/manager/')
             else:
                 form.errors['__all__'] = 'Error adding result manager: A result manager with this account already exists'
@@ -59,6 +78,7 @@ class DeleteResultManagerHandler(webapp.RequestHandler):
         obj = models.ResultManager.get(obj_id)
         if obj:
             obj.delete()
+            notify_result_manager_deleted(obj.user)
         self.redirect('/admin/manager/')
 
 

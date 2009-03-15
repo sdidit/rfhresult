@@ -96,7 +96,7 @@ class RallyStageResultsHandler(webapp.RequestHandler):
         ss = int(stage)
 
         # hardcoded for testing
-        rally.name = 'Rali da Camacha'
+        #rally.name = 'Rali da Camacha'
 
         # get results from rsrbr site
         results = rally_util.stage_results(champ, rally, ss)
