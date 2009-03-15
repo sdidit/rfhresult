@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block css %}
+{{ block.super }}
+<link rel="stylesheet" href="/css/main.css" type="text/css"/>
+{% endblock %}
+
+{% block content %}
+
+<h1>{{ title }}</h1>
+
+<h2>Rallies</h2>
+<table class="champ">
+  <tr><th></th><th>Name</th><th>Date</th></tr>
+  {% for rally in rallies %}
+    <tr><td>{{ forloop.counter }}</td><td><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">{{ rally.name|escape }}</a></td><td>{{ rally.start_date }} - {{ rally.end_date }}</td></tr>
+  {% endfor %}
+</table>
+
+<p><a href="/champ/{{ champ.key }}/">Back</a></p>
+
+{% endblock %}

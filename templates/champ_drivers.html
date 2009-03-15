@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block css %}
+{{ block.super }}
+<link rel="stylesheet" href="/css/main.css" type="text/css"/>
+{% endblock %}
+
+{% block content %}
+
+<h1>{{ title }}</h1>
+
+<table class="champ">
+  <tr><th></th><th>Name</th><th>Plugin ID</th><th>Class</th><th>Car</th></tr>
+  {% for driver in drivers %}
+    <tr><td>{{ forloop.counter }}</td><td>{{ driver.member.name|escape }}</td><td>{{ driver.plugin_id|escape }}</td><td>{{ driver.car_class|escape }}</td><td>{{ driver.car|escape }}</td></tr>
+  {% endfor %}
+</table>
+
+<p><a href="/champ/{{ champ.key }}/">Back</a></p>
+
+{% endblock %}

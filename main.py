@@ -11,9 +11,12 @@ def main():
         ('/login/', views.LoginHandler),
         ('/logout/', views.LogoutHandler),
         ('/members/', views.MemberListHandler),
-        ('/champs/', views.ChampListHandler),
-        ('/results/(\d\d?)/', views.StageResultsHandler),
-        ('/results/', views.ResultsHandler),
+        ('/champ/(.*)/rally/(.*)/results/', views.RallyResultsHandler),
+        ('/champ/(.*)/rally/(.*)/results/(\d\d?)/', views.RallyStageResultsHandler),
+        ('/champ/(.*)/drivers/', views.ChampDriversHandler),
+        ('/champ/(.*)/results/', views.ChampResultsHandler),
+        ('/champ/(.*)/', views.ChampHandler),
+        ('/champ/', views.ChampListHandler),
         ], debug = settings.DEBUG)
     wsgiref.handlers.CGIHandler().run(application)
 
