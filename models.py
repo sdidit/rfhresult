@@ -29,7 +29,7 @@ class Member(MyModel):
     
 class Champ(MyModel):
     name = db.StringProperty(required = True)
-    plugin = db.StringProperty(required = True, choices = ('RSRBR', 'CZ'), default = 'RSRBR')
+    plugin = db.StringProperty(required = True, choices = ('RSRBR', 'RBRTM'), default = 'RSRBR')
 
     def find(self):
         return Champ.all().filter('name = ', self.name).get()

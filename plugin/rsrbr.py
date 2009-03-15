@@ -2,7 +2,6 @@ import urllib
 import urllib2
 import re
 from google.appengine.api import memcache
-import rally
 
 url = 'http://rallyesim.com/rsrbrlive09/classement_general.asp'
 

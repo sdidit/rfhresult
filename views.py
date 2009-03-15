@@ -6,7 +6,7 @@ from django.core.paginator import ObjectPaginator, InvalidPage
 import settings
 import models
 import forms
-import rsrbr
+import rally_util
 
 def create_props(props):
     p = models.base_user_props().copy()
@@ -95,12 +95,11 @@ class RallyStageResultsHandler(webapp.RequestHandler):
         rally = models.Rally.get(rally_id)
         ss = int(stage)
 
-        rallyname = rally.name
         # hardcoded for testing
-        rallyname = 'Rali da Camacha'
+        rally.name = 'Rali da Camacha'
 
         # get results from rsrbr site
-        results = rsrbr.stage_results(rallyname, ss)
+        results = rally_util.stage_results(champ, rally, ss)
 
         # filter on our own registered drivers
         plugin_ids = set(map(lambda d: d.plugin_id, champ.driver_set))
@@ -115,54 +114,9 @@ class RallyStageResultsHandler(webapp.RequestHandler):
         
         self.response.out.write(template.render(
             settings.template_path('stage_results.html'), create_props({
-                'title': 'Results for ' + rallyname + ' SS' + str(ss),
+                'title': 'Results for ' + rally.name + ' SS' + str(ss),
                 'champ': champ,
                 'rally': rally,
                 'stages': range(1, rally.stage_count + 1),
                 'results': results,
             })))
-        
-# preview
-
-#class ResultsHandler(webapp.RequestHandler):
-    #def get(self):
-        #champ = models.Champ.all().filter('name = ', 'Mijndomein Rallysprint Championship 2009').get()
-        #rallies = champ.rally_set #models.Rally.all().filter('champ = ', champ)
-        #rally = rallies[0]
-
-        #rallyname = rally.name
-        #rallyname = 'Rali da Camacha'
-
-        #self.response.out.write(template.render(
-            #settings.template_path('rally_result_preview.html'), create_props({
-                #'title': 'Results for ' + rallyname,
-                #'stages': range(1, rally.stage_count + 1),
-                #'results': [],
-            #})))
-
-#class StageResultsHandler(webapp.RequestHandler):
-    #def get(self, stage):
-        #ss = int(stage)
-        #champ = models.Champ.all().filter('name = ', 'Mijndomein Rallysprint Championship 2009').get()
-        #rallies = champ.rally_set #models.Rally.all().filter('champ = ', champ)
-        #rally = rallies[0]
-        #drivers = models.Driver.all().filter('champ = ', champ)
-        #plugin_ids = set(map(lambda d: d.plugin_id, drivers))
-
-        #rallyname = rally.name
-        #rallyname = 'Rali da Camacha'
-        ##rallyname = 'Account Software Sprint'
-        
-        #results = rsrbr.stage_results(rallyname, ss)
-        #filtered_results = filter(lambda r: r[0] in plugin_ids, results)
-        #def full_result(r):
-            #plugin_id, split1, split2, time = r
-            #driver = models.Driver.all().filter('plugin_id = ', plugin_id).filter('champ = ', champ).get()
-            #return (driver.member.country, driver.member.name, plugin_id, driver.car_class, driver.car, split1, split2, time)
-        #results = map(full_result, filtered_results)
-        #self.response.out.write(template.render(
-            #settings.template_path('stage_result_preview.html'), create_props({
-                #'title': 'Results for ' + rallyname + ' SS' + str(ss),
-                #'stages': range(1, rally.stage_count + 1),
-                #'results': results,
-            #})))
