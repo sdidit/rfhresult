@@ -1,0 +1,17 @@
+{% extends "../base.html" %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>Championship: {{ form.instance.champ|escape }}</p>
+<form action="" method="post">
+  <table>
+  {{ form.as_table }}
+  </table>
+  <p>
+  <input type="submit" value="Submit" name="submit" />
+  <input type="reset" value="Reset" name="reset" />
+  <input type="button" value="Delete" onclick="self.location='delete/'" />
+  <input type="button" value="Cancel" onclick="self.location='/admin/champ/{{ form.instance.champ.key }}/'" />
+  </p>
+</form>
+{% endblock %}

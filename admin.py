@@ -20,6 +20,9 @@ def main():
         ('/admin/champ/(.*)/rally/add/', admin_views.AddRallyHandler),
         ('/admin/champ/(.*)/rally/(.*)/delete/', admin_views.DeleteRallyHandler),
         ('/admin/champ/(.*)/rally/(.*)/', admin_views.EditRallyHandler),
+        ('/admin/champ/(.*)/driver/add/', admin_views.AddDriverHandler),
+        ('/admin/champ/(.*)/driver/(.*)/delete/', admin_views.DeleteDriverHandler),
+        ('/admin/champ/(.*)/driver/(.*)/', admin_views.EditDriverHandler),
         ('/admin/champ/(.*)/delete/', admin_views.DeleteChampHandler),
         ('/admin/champ/(.*)/', admin_views.EditChampHandler),
         ], debug = settings.DEBUG)

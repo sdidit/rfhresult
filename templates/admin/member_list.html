@@ -8,9 +8,13 @@
 {% block content %}
 <h1>{{ title }}</h1>
 <table class="object">
-  <tr><th>id</th><th>name</th></tr>
+  <tr><th>id</th><th colspan="2">Name</th></tr>
   {% for object in objects %}
-    <tr><td><a href="/admin/member/{{ object.key }}/">{{ object.key.id }}</a></td><td>{{ object.name|escape }}</td></tr>
+    <tr>
+      <td><a href="/admin/member/{{ object.key }}/">{{ object.key.id }}</a></td>
+      <td><img src="/images/flags/{{ object.country }}.gif" alt="{{ object.country }}"/></td>
+      <td>{{ object.name|escape }}</td>
+    </tr>
   {% endfor %}
 </table>
 <p><input type="button" value="Add member" onclick="self.location='add/'" /></p>

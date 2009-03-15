@@ -1,45 +1,55 @@
 from google.appengine.ext import db
 from google.appengine.api import users
+from django.conf import settings
 import datetime
 
-class ResultManager(db.Model):
+class MyModel(db.Model):
+    def __str__(self):
+        return unicode(self).encode(settings.DEFAULT_CHARSET)
+
+   
+class ResultManager(MyModel):
     user = db.UserProperty(required = True)
 
     def find(self):
         return ResultManager.all().filter('user = ', self.user).get()
     
-    def __str__(self):
+    def __unicode__(self):
         return self.user
     
-class Member(db.Model):
+class Member(MyModel):
     name = db.StringProperty(required = True)
+    country = db.StringProperty(choices = ('be', 'de', 'es', 'fr', 'it', 'nl'))
 
     def find(self):
         return Member.all().filter('name = ', self.name).get()
 
-    def __str__(self):
+    def __unicode__(self):
         return self.name
     
-class Champ(db.Model):
+class Champ(MyModel):
     name = db.StringProperty(required = True)
+    plugin = db.StringProperty(required = True, choices = ('RSRBR', 'CZ'), default = 'RSRBR')
 
     def find(self):
         return Champ.all().filter('name = ', self.name).get()
     
-    def __str__(self):
+    def __unicode__(self):
         return self.name
     
-class Driver(db.Model):
-    name = db.StringProperty(required = True)
+class Driver(MyModel):
     member = db.ReferenceProperty(Member)
     champ = db.ReferenceProperty(Champ)
-    reg_id = db.StringProperty()
-    car_class = db.StringProperty()
+    plugin_id = db.StringProperty()
+    car_class = db.StringProperty(choices = ('A8', 'A7', 'A6', 'N4', 'N3'), required = True, default = 'A8')
+    car = db.StringProperty()
 
-    def __str__(self):
-        return self.name
+    def __unicode__(self):
+        if self.member:
+            return u'%s (%s)' % (self.plugin_id, unicode(self.member))
+        return self.plugin_id
     
-class Rally(db.Model):
+class Rally(MyModel):
     name = db.StringProperty(required = True)
     champ = db.ReferenceProperty(Champ)
     start_date = db.DateProperty()
@@ -47,15 +57,23 @@ class Rally(db.Model):
     stage_count = db.IntegerProperty(default = 6)
     stage_names = db.StringListProperty()
     
-    def __str__(self):
+    def __unicode__(self):
         return self.name
     
-class RallyResult(db.Model):
-    rally = db.ReferenceProperty(Rally)
+#class RallyResult(MyModel):
+    #rally = db.ReferenceProperty(Rally)
+    #driver = db.ReferenceProperty(Driver)
+    #stage_times = db.ListProperty(long)
+
+class StageResult(MyModel):
     driver = db.ReferenceProperty(Driver)
-    stage_times = db.ListProperty(long)
-    
-    
+    rally = db.ReferenceProperty(Rally)
+    stage = db.IntegerProperty()
+    split1 = db.IntegerProperty()
+    split2 = db.IntegerProperty()
+    time = db.IntegerProperty()
+
+
 def is_current_user_result_manager():
     return ResultManager.all().filter('user = ', users.get_current_user()).get() is not None
 

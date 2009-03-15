@@ -10,9 +10,9 @@
 <h1>{{ title }}</h1>
 
 <table class="member">
-  <tr><th>name</th></tr>
+  <tr><th colspan="2">Name</th></tr>
   {% for obj in objects %}
-    <tr><td>{{ obj.name|escape }}</td></tr>
+    <tr><td><img src="/images/flags/{{ obj.country }}.gif" alt="{{ obj.country }}"/></td><td>{{ obj.name|escape }}</td></tr>
   {% endfor %}
 </table>
 {% endblock %}

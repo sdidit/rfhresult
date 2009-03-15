@@ -1,0 +1,15 @@
+{% extends "../base.html" %}
+
+{% block css %}
+{{ block.super }}
+{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ object.champ|escape }}: {{ object.name|escape }}</p>
+<table class="object">
+  {% for stage in stages %}
+    <tr><td>{{ stage }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -28,9 +28,10 @@ class ManagerHandler(webapp.RequestHandler):
 
 class RallyHandler(webapp.RequestHandler):
     def get(self, obj_id):
+        rally = models.Rally.get(obj_id)
         self.response.out.write(template.render(
             settings.manager_template_path('rally_enter.html'), create_props({
                 'title': 'Enter Rally Results',
-                'object': models.Rally.get(obj_id),
-                'results': models.RallyResult.all().filter('rally = ', obj_id).order('driver'),
+                'object': rally,
+                'stages': map(lambda x: 'SS%d' % x, range(1, rally.stage_count + 1)),
             })))

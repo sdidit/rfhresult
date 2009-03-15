@@ -12,6 +12,8 @@ def main():
         ('/logout/', views.LogoutHandler),
         ('/members/', views.MemberListHandler),
         ('/champs/', views.ChampListHandler),
+        ('/results/(\d\d?)/', views.StageResultsHandler),
+        ('/results/', views.ResultsHandler),
         ], debug = settings.DEBUG)
     wsgiref.handlers.CGIHandler().run(application)
 
