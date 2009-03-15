@@ -80,14 +80,11 @@ class RallyResultsHandler(webapp.RequestHandler):
         champ = models.Champ.get(champ_id)
         rally = models.Rally.get(rally_id)
         
-        rallyname = rally.name
-        # hardcoded for testing
-        rallyname = 'Rali da Camacha'
-        
         self.response.out.write(template.render(
             settings.template_path('rally_results.html'), create_props({
-                'title': 'Results for ' + rallyname,
+                'title': 'Results for ' + rally.name,
                 'champ': champ,
+                'rally': rally,
                 'stages': range(1, rally.stage_count + 1),
                 'results': [],
             })))
@@ -120,6 +117,7 @@ class RallyStageResultsHandler(webapp.RequestHandler):
             settings.template_path('stage_results.html'), create_props({
                 'title': 'Results for ' + rallyname + ' SS' + str(ss),
                 'champ': champ,
+                'rally': rally,
                 'stages': range(1, rally.stage_count + 1),
                 'results': results,
             })))
