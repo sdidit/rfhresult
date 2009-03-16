@@ -10,21 +10,26 @@
 <h1>{{ title }}</h1>
 
 <p>
-Stage: {% for stage in stages %}<a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/{{ stage }}/">{{ stage }}</a>&nbsp;|&nbsp;{% endfor %}<a href="/champ/{{ champ.key }}/results/">All</a> 
+Stage: {% for stage in stages %}<a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/{{ stage }}/">{{ stage }}</a>&nbsp;|&nbsp;{% endfor %}
+<a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">All</a> 
 </p>
-<table class="result">
-  <tr><th>Pos</th><th colspan="2">Name</th><th>#</th><th>Class</th><th>Car</th><th>Split1</th><th>Split2</th><th>Time</th></tr>
-  {% for result in results %}
-    <tr>
-      <td>{{ forloop.counter }}</td>
-      {% for a in result %}{% if forloop.first %}
-        <td><img src="/images/flags/{{ a }}.gif" alt="{{ a }}"/></td>
-        {% else %}
-        <td>{{ a|escape }}</td>
-      {% endif %}{% endfor %}
-    </tr>
-  {% endfor %}
-</table>
+{% if results %}
+  <table class="result">
+    <tr><th>Pos</th><th colspan="2">Name</th><th>#</th><th>Class</th><th>Car</th><th>Split1</th><th>Split2</th><th>Time</th></tr>
+    {% for result in results %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        {% for a in result %}{% if forloop.first %}
+          <td><img src="/images/flags/{{ a }}.gif" alt="{{ a }}"/></td>
+          {% else %}
+          <td>{{ a|escape }}</td>
+        {% endif %}{% endfor %}
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p>No stage results available.</p>
+{% endif %}
 
 <p><a href="/champ/{{ champ.key }}/">Back</a></p>
 
