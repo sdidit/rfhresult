@@ -93,28 +93,13 @@ class RallyStageResultsHandler(webapp.RequestHandler):
     def get(self, champ_id, rally_id, stage):
         champ = models.Champ.get(champ_id)
         rally = models.Rally.get(rally_id)
-        ss = int(stage)
 
-        # hardcoded for testing
-        #rally.name = 'Rali da Camacha'
+        # get results from plugin site
+        results = rally_util.cached_stage_results(champ, rally, stage)
 
-        # get results from rsrbr site
-        results = rally_util.stage_results(champ, rally, ss)
-
-        # filter on our own registered drivers
-        plugin_ids = set(map(lambda d: d.plugin_id, champ.driver_set))
-        filtered_results = filter(lambda r: r[0] in plugin_ids, results)
-
-        # convert to template parameters
-        def full_result(r):
-            plugin_id, split1, split2, time = r
-            driver = champ.driver_set.filter('plugin_id = ', plugin_id).get()
-            return (driver.member.country, driver.member.name, plugin_id, driver.car_class, driver.car, split1, split2, time)
-        results = map(full_result, filtered_results)
-        
         self.response.out.write(template.render(
             settings.template_path('stage_results.html'), create_props({
-                'title': 'Results for ' + rally.name + ' SS' + str(ss),
+                'title': 'Results for ' + rally.name + ' SS' + stage,
                 'champ': champ,
                 'rally': rally,
                 'stages': range(1, rally.stage_count + 1),
