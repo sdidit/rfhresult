@@ -2,15 +2,19 @@ import urllib
 import urllib2
 import re
 
-url = 'http://rallyesim.com/rsrbrlive09/classement_general.asp'
+stage_url = 'http://rallyesim.com/rsrbrlive09/classement_general.asp'
+
+# temporarily get rally results from here, else we get a timeout
+rally_url = 'http://www.xs4all.nl/~rsdi/rfh/'
+
 
 # plugin_id, country/name, mod/pack, car, time
-#all_regex = re.compile( \
-    #'<td align="right" nowrap class="filets"><b>(\d+)</b></td>\s*' + \
-    #'<td .*<img src=.*/(\w+)\.jpg .*> (.+)</b></td>\s*' + \
-    #'<td .*>(.+)&nbsp;</td>\s*' + \
-    #'<td .*>(.+)&nbsp;</td>\s*' + \
-    #'<td .*><b>\s*(.+)\s*&nbsp;\s*</b></td>')
+all_regex = re.compile( \
+    '<td align="right" nowrap class="filets"><b>(\d+)</b></td>\s*' + \
+    '<td .*<img src=.*/(\w+)\.jpg .*> (.+)</b></td>\s*' + \
+    '<td .*>(.+) - (.+)&nbsp;</td>\s*' + \
+    '<td .*>(.+)&nbsp;</td>\s*' + \
+    '<td .*><b>\s*(.+)\s*&nbsp;\s*</b></td>')
 
 # plugin_id, country/name, mod/pack, car, split1, split2, time
 stage_regex = re.compile( \
@@ -32,18 +36,26 @@ def parse_time(s):
     return (int(m.group(1)) * 60 + int(m.group(2))) * 100 + int(m.group(3))
 
 
-def convert(result):
-    plugin_id, country, name, mod, pack, car, split1, split2, time = result
-    return (plugin_id, parse_time(split1), parse_time(split2), parse_time(time))
-
-
 def stage_results(name, stage):
+    def convert(result):
+        plugin_id, country, name, mod, pack, car, split1, split2, time = result
+        return (plugin_id, parse_time(split1), parse_time(split2), parse_time(time))
     params = { 'cmbNumero': name, 'cmbNumber': stage, 'cmbAfter': 'All', 'Submit': 'Send' }
-    content = urllib2.urlopen(url, data = urllib.urlencode(params)).read()
-    return map(convert, stage_regex.findall(content))
+    try:
+        content = urllib2.urlopen(stage_url, data = urllib.urlencode(params)).read()
+        return map(convert, stage_regex.findall(content))
+    except urllib2.URLError:
+        return ()
 
   
-#def rally_results(name):
+def rally_results(name):
+    def convert(result):
+        plugin_id, country, name, mod, pack, car, time = result
+        return (plugin_id, parse_time(time))
     #params = { 'cmbNumero': name, 'cmbNumber': 'All', 'cmbAfter': 'All', 'Submit': 'Send' }
-    #content = urllib2.urlopen(url, data = urllib.urlencode(params)).read()
-    #return all_regex.findall(content)
+    #content = urllib2.urlopen(rally_url, data = urllib.urlencode(params)).read()
+    try:
+        content = urllib2.urlopen(rally_url + urllib.quote(name) + '.html').read()
+        return map(convert, all_regex.findall(content))
+    except urllib2.URLError:
+        return ()

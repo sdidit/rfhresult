@@ -33,6 +33,9 @@ class Champ(MyModel):
 
     def find(self):
         return Champ.all().filter('name = ', self.name).get()
+
+    def plugin_ids(self):
+        return set(map(lambda driver: driver.plugin_id, self.driver_set))
     
     def __unicode__(self):
         return self.name

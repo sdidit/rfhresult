@@ -1,13 +1,15 @@
 import logging
 from google.appengine.ext import webapp
-from google.appengine.ext.webapp import template
+from google.appengine.api import memcache
 from google.appengine.api import users
+from google.appengine.ext.webapp import template
 from google.appengine.ext.db import djangoforms
 from views import create_props
 import settings
 import models
 import admin_forms
 import rally_util
+
 
 def notify_result_manager_added(user):
     from google.appengine.api import mail
@@ -38,12 +40,29 @@ class AdminFormHandler(webapp.RequestHandler):
 
 class AdminHandler(webapp.RequestHandler):
     def get(self):
-        self.response.out.write(template.render(
-            settings.admin_template_path('admin.html'), create_props({
+        stats = memcache.get_stats()
+        hits = stats['hits']
+        misses = stats['misses']
+        total = hits + misses
+        if total:
+            hit_ratio = (hits * 100) / total
+        else:
+            hit_ratio = 0
+        stats['hit_ratio'] = hit_ratio
+        stats['oldest_item_age'] = int(stats['oldest_item_age'] / 60)
+        props = create_props({
                 'title': 'Admin Console',
-                'objects': models.Member.all().order('name'),
-            })))
+            })
+        props.update(stats)
+        self.response.out.write(template.render(
+            settings.admin_template_path('admin.html'), props))
 
+
+class FlushCacheHandler(webapp.RequestHandler):
+    def get(self):
+        memcache.flush_all()
+        message = 'Cache has been flushed'
+        self.redirect('/admin/')
         
 class ResultManagerListHandler(webapp.RequestHandler):
     def get(self):
@@ -102,7 +121,6 @@ class AddMemberHandler(AdminFormHandler):
             old_obj = obj.find()
             if not old_obj:
                 obj.put()
-                rally_util.clear_cache()
                 self.redirect('/admin/member/')
             else:
                 form.errors['__all__'] = 'Error adding member: A member with this name already exists'
@@ -124,7 +142,7 @@ class EditMemberHandler(AdminFormHandler):
             old_obj = obj.find()
             if not old_obj or obj.key() == old_obj.key():
                 obj.put()
-                rally_util.clear_cache()
+                #rally_util.clear_cache()
                 self.redirect('/admin/member/')
             else:
                 form.errors['__all__'] = 'Error editing member: A member with this name already exists'
@@ -144,7 +162,7 @@ class DeleteMemberHandler(webapp.RequestHandler):
         obj = models.Member.get(obj_id)
         if obj:
             obj.delete()
-            rally_util.clear_cache()
+            #rally_util.clear_cache()
         self.redirect('/admin/member/')
 
         
@@ -168,7 +186,6 @@ class AddChampHandler(AdminFormHandler):
             old_obj = obj.find()
             if not old_obj:
                 obj.put()
-                rally_util.clear_cache()
                 self.redirect('/admin/champ/')
             else:
                 form.errors['__all__'] = 'Error adding championship: A championship with this name already exists'
@@ -196,7 +213,6 @@ class EditChampHandler(webapp.RequestHandler):
             old_obj = obj.find()
             if not old_obj:
                 obj.put()
-                rally_util.clear_cache()
                 self.redirect('/admin/champ/')
             else:
                 form.errors['__all__'] = 'Error editing championship: A championship with this name already exists'
@@ -216,7 +232,6 @@ class DeleteChampHandler(webapp.RequestHandler):
         obj = models.Champ.get(obj_id)
         if obj:
             obj.delete()
-            rally_util.clear_cache()
         self.redirect('/admin/champ/')
 
         
@@ -233,7 +248,6 @@ class AddRallyHandler(AdminFormHandler):
             obj = form.save(commit = False)
             obj.champ = models.Champ.get(champ_id)
             obj.put()
-            rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form)
@@ -251,7 +265,7 @@ class EditRallyHandler(AdminFormHandler):
             obj = form.save(commit = False)
             obj.champ = models.Champ.get(champ_id)
             obj.put()
-            rally_util.clear_cache()
+            #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form)
@@ -268,7 +282,6 @@ class DeleteRallyHandler(AdminFormHandler):
         obj = models.Rally.get(obj_id)
         if obj:
             obj.delete()
-            rally_util.clear_cache()
         self.redirect('/admin/champ/' + champ_id + '/')
 
         
@@ -285,7 +298,7 @@ class AddDriverHandler(AdminFormHandler):
             obj = form.save(commit = False)
             obj.champ = models.Champ.get(champ_id)
             obj.put()
-            rally_util.clear_cache()
+            #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form)
@@ -303,7 +316,7 @@ class EditDriverHandler(AdminFormHandler):
             obj = form.save(commit = False)
             obj.champ = models.Champ.get(champ_id)
             obj.put()
-            rally_util.clear_cache()
+            #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form)
@@ -320,5 +333,5 @@ class DeleteDriverHandler(AdminFormHandler):
         obj = models.Driver.get(obj_id)
         if obj:
             obj.delete()
-            rally_util.clear_cache()
+            #rally_util.clear_cache()
         self.redirect('/admin/champ/' + champ_id + '/')

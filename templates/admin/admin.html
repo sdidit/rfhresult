@@ -6,10 +6,20 @@
 
 {% block content %}
 <h1>{{ title }}</h1>
-Choose your action:
+
+<h2>Site management</h2>
+<p>Choose your action:</p>
 <ul>
   <li><a href="member/">Edit members</a></li>
   <li><a href="champ/">Edit championships</a></li>
   <li><a href="manager/">Edit result managers</a></li>
 </ul>
+
+<h2>Cache statistics</h2>
+<ul>
+  <li>Hit ratio: {{ hit_ratio }}% ({{ hits }} hits and {{ misses }} misses)</li>
+  <li>Size of cache: {{ items }} items, {{ bytes }} bytes  <input type="button" value="Flush cache" onclick="self.location='_flushcache/'" /></li>
+  <li>Cache contains items up to {{ oldest_item_age }} minutes old.</li>
+</ul>
+
 {% endblock %}

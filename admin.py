@@ -8,6 +8,7 @@ import admin_views
 def main():
     application = webapp.WSGIApplication([
         ('/admin/', admin_views.AdminHandler),
+        ('/admin/_flushcache/', admin_views.FlushCacheHandler),
         ('/admin/manager/', admin_views.ResultManagerListHandler),
         ('/admin/manager/add/', admin_views.AddResultManagerHandler),
         ('/admin/manager/(.*)/delete/', admin_views.DeleteResultManagerHandler),

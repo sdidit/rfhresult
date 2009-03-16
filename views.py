@@ -80,13 +80,16 @@ class RallyResultsHandler(webapp.RequestHandler):
         champ = models.Champ.get(champ_id)
         rally = models.Rally.get(rally_id)
         
+        # get results from plugin site
+        results = rally_util.cached_rally_displayable_results(champ, rally)
+
         self.response.out.write(template.render(
             settings.template_path('rally_results.html'), create_props({
                 'title': 'Results for ' + rally.name,
                 'champ': champ,
                 'rally': rally,
                 'stages': range(1, rally.stage_count + 1),
-                'results': [],
+                'results': results,
             })))
 
 class RallyStageResultsHandler(webapp.RequestHandler):
