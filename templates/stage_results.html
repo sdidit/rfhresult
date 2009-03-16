@@ -10,7 +10,15 @@
 <h1>{{ title }}</h1>
 
 <p>
-Stage: {% for stage in stages %}<a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/{{ stage }}/">{{ stage }}</a>&nbsp;|&nbsp;{% endfor %}
+Stage:
+{% for stage in stages %}
+  {% ifequal stage ss %}
+    {{ stage }}
+  {% else %}
+    <a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/{{ stage }}/">{{ stage }}</a>
+  {% endifequal %}
+  &nbsp;|&nbsp;
+{% endfor %}
 <a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">All</a> 
 </p>
 {% if results %}
