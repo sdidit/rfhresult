@@ -19,11 +19,11 @@ Stage: {% for stage in stages %}&nbsp;<a href="{{ stage }}/">{{ stage }}</a>{% i
     {% for result in results %}
       <tr>
         <td>{{ forloop.counter }}</td>
-        {% for a in result %}{% if forloop.first %}
-          <td><img src="/images/flags/{{ a }}.gif" alt="{{ a }}"/></td>
+        {% for a in result %}<td>{% if forloop.first %}
+            <img src="/images/flags/{{ a }}.gif" alt="{{ a }}"/>
           {% else %}
-          <td>{% ifequal forloop.counter 6 %}<b>{{ a|escape }}</b>{% else %}{{ a|escape }}{% endifequal %}</td>
-        {% endif %}{% endfor %}
+            {% ifequal forloop.counter 6 %}<b>{{ a|escape }}</b>{% else %}{{ a|escape }}{% endifequal %}
+        {% endif %}</td>{% endfor %}
       </tr>
     {% endfor %}
   </table>

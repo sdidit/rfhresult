@@ -62,7 +62,7 @@ class ChampDriversHandler(webapp.RequestHandler):
             settings.template_path('champ_drivers.html'), create_props({
                 'title': 'Participants of ' + unicode(champ),
                 'champ': champ,
-                'drivers': champ.driver_set.order('plugin_id'),
+                'drivers': champ.participants().order('plugin_id'),
             })))
 
 class ChampResultsHandler(webapp.RequestHandler):

@@ -34,8 +34,13 @@ class Champ(MyModel):
     def find(self):
         return Champ.all().filter('name = ', self.name).get()
 
+    def participants(self):
+        return self.driver_set.filter('active = ', True)
+    
     def plugin_ids(self):
-        return set(map(lambda driver: driver.plugin_id, self.driver_set))
+        return set(map(lambda driver: driver.plugin_id, self.participants()))
+        #dutch_members = list(Member.all().filter('country IN ', ('nl', 'be')))
+        #return set(map(lambda driver: driver.plugin_id, self.driver_set.filter('member IN ', dutch_members)))
     
     def __unicode__(self):
         return self.name
@@ -43,6 +48,7 @@ class Champ(MyModel):
 class Driver(MyModel):
     member = db.ReferenceProperty(Member)
     champ = db.ReferenceProperty(Champ)
+    active = db.BooleanProperty(default = True)
     plugin_id = db.StringProperty()
     car_class = db.StringProperty(choices = ('A8', 'A7', 'A6', 'N4', 'N3'), required = True, default = 'A8')
     car = db.StringProperty()

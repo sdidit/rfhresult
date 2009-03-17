@@ -96,9 +96,9 @@ def rally_results(champ, rally):
 
 
 def process_results(champ, results):
+    results = list(filter_results(results, champ.plugin_ids()))
     if not results:
         return results
-    results = list(filter_results(results, champ.plugin_ids()))
     first = results[0]
     rlen = len(first)
     first_t = first[rlen - 1]
