@@ -19,7 +19,7 @@ class ResultManager(MyModel):
     
 class Member(MyModel):
     name = db.StringProperty(required = True)
-    country = db.StringProperty(choices = ('be', 'de', 'es', 'fr', 'it', 'nl'))
+    country = db.StringProperty(choices = ('be', 'de', 'es', 'fr', 'it', 'nl'), default = 'nl', required = True)
 
     def find(self):
         return Member.all().filter('name = ', self.name).get()

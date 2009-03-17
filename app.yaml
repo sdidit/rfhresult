@@ -14,8 +14,9 @@ handlers:
   static_dir: static/js
 - url: /images
   static_dir: static/images
-- url: /RPC2
-  script: xmlrpc.py
+- url: /remote_api
+  script: $PYTHON_LIB/google/appengine/ext/remote_api/handler.py
+  login: admin
 - url: /(admin)/.*
   script: \1.py
   login: admin
