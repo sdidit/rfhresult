@@ -17,7 +17,7 @@ Stage:
   {% else %}
     <a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/{{ stage }}/">{{ stage }}</a>
   {% endifequal %}
-  &nbsp;|&nbsp;
+  |
 {% endfor %}
 <a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">All</a> 
 </p>
@@ -40,6 +40,6 @@ Stage:
   <p>No stage results available.</p>
 {% endif %}
 
-<p><a href="/champ/{{ champ.key }}/">Back</a></p>
+<p><a href="/champ/{{ champ.key }}/results/">Back</a></p>
 
 {% endblock %}

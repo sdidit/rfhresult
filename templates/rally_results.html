@@ -10,7 +10,7 @@
 <h1>{{ title }}</h1>
 
 <p>
-Stage: {% for stage in stages %}&nbsp;<a href="{{ stage }}/">{{ stage }}</a>{% if not forloop.last %}&nbsp;|{% endif %}{% endfor %}
+Stage: {% for stage in stages %} <a href="{{ stage }}/">{{ stage }}</a>{% if not forloop.last %} | {% endif %}{% endfor %}
 </p>
 
 {% if results %}
@@ -31,6 +31,6 @@ Stage: {% for stage in stages %}&nbsp;<a href="{{ stage }}/">{{ stage }}</a>{% i
   <p>No overall results available.</p>
 {% endif %}
 
-<p><a href="/champ/{{ champ.key }}/">Back</a></p>
+<p><a href="/champ/{{ champ.key }}/results/">Back</a></p>
 
 {% endblock %}
