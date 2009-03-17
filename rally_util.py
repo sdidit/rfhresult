@@ -12,7 +12,10 @@ def make_stage_key(rally, stage):
 def make_rally_key(rally):
     return 'rally_results_' + rally.name
 
+def clear_cache():
+    memcache.flush_all()
 
+    
 def cached_stage_displayable_results(champ, rally, stage):
     key = 'stage_displayable_results_' + rally.name + stage
     results = memcache.get(key)
@@ -35,14 +38,14 @@ def cached_rally_displayable_results(champ, rally):
 
 def stage_displayable_results(champ, rally, stage):
     def full_result(result):
-        plugin_id, t1, t2, t3, d1, d2 = result
+        plugin_id, car_class, car, t1, t2, t3, d1, d2 = result
         driver = champ.driver_set.filter('plugin_id = ', plugin_id).get()
         split1 = time_util.format_time(t1)
         split2 = time_util.format_time(t2)
         time = time_util.format_time(t3)
         diff1 = time_util.format_time(d1)
         diff2 = time_util.format_time(d2)
-        return (driver.member.country, driver.member.name, plugin_id, driver.car_class, driver.car, split1, split2, time, diff1, diff2)
+        return (driver.member.country, driver.member.name, plugin_id, car_class, car, split1, split2, time, diff1, diff2)
 
     results = cached_stage_results(champ, rally, stage)
     
@@ -51,12 +54,12 @@ def stage_displayable_results(champ, rally, stage):
 
 def rally_displayable_results(champ, rally):
     def full_result(result):
-        plugin_id, t, d1, d2 = result
+        plugin_id, car_class, car, t, d1, d2 = result
         driver = champ.driver_set.filter('plugin_id = ', plugin_id).get()
         time = time_util.format_time(t)
         diff1 = time_util.format_time(d1)
         diff2 = time_util.format_time(d2)
-        return (driver.member.country, driver.member.name, plugin_id, driver.car_class, driver.car, time, diff1, diff2)
+        return (driver.member.country, driver.member.name, plugin_id, car_class, car, time, diff1, diff2)
 
     results = cached_rally_results(champ, rally)
     
@@ -85,37 +88,29 @@ def cached_rally_results(champ, rally):
 
 def stage_results(champ, rally, stage):
     results = plugins[champ.plugin].stage_results(rally.name, stage)
-
-    # filter on our own registered drivers
-    return process_results(champ, results)
+    return _process_results(champ, results)
 
 def rally_results(champ, rally):
     results = plugins[champ.plugin].rally_results(rally.name)
+    return _process_results(champ, results)
 
-    return process_results(champ, results)
 
+def _process_results(champ, results):
+    results = _filter_results(results, champ.plugin_ids())
+    return results and _expand_results_with_diff(list(results))
 
-def process_results(champ, results):
-    results = list(filter_results(results, champ.plugin_ids()))
-    if not results:
-        return results
-    first = results[0]
-    rlen = len(first)
-    first_t = first[rlen - 1]
-    prev_t = first_t
-    pr = []
-    for i, result in enumerate(results):
-        t = result[rlen - 1]
-        diff_first = t - first_t
-        diff_prev = t - prev_t
-        prev_t = t
-        results[i] = result + (diff_first, diff_prev)
-    return results
-
-def filter_results(results, plugin_ids):
+def _filter_results(results, plugin_ids):
     # filter on our own registered drivers
     return filter(lambda result: result[0] in plugin_ids, results)
 
-
-def clear_cache():
-    memcache.flush_all()
+def _expand_results_with_diff(results):
+    # append diff to first and diff to prev to each result
+    first = results[0]
+    t_idx = len(first) - 1
+    first_t = first[t_idx]
+    prev_t = first_t
+    for i, result in enumerate(results):
+        t = result[t_idx]
+        results[i] += (t - first_t, t - prev_t)
+        prev_t = t
+    return results
