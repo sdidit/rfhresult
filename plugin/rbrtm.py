@@ -22,11 +22,5 @@ url = 'http://rbr.onlineracing.cz/tools.php?act=tour_stages_res_csv'
 
 # todo: get tournament id
 
-def stage_results(name, stage):
-    return ()
-
-def stage_results(name):
-    return ()
-
 def results(name, ss = 0):
     return ()

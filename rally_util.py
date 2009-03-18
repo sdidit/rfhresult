@@ -8,40 +8,29 @@ PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
 RESULT_TAGS = ('country', 'member', 'plugin_id', 'car_class', 'car', 'split1', 'split2', 'time', 'diff_first', 'diff_prev')
 
 
-def make_stage_key(rally, stage):
-    return 'stage_results_' + rally.name + stage
-
-def make_rally_key(rally):
-    return 'rally_results_' + rally.name
+def make_results_key(rally, stage):
+    return 'results_%s_%s' % (rally.name, stage)
 
 def clear_cache():
     memcache.flush_all()
 
     
-def cached_stage_displayable_results(champ, rally, stage):
-    key = 'stage_displayable_results_' + rally.name + stage
+def cached_displayable_results(champ, rally, stage):
+    key = 'displayable_results_%s_%s' % (rally.name, stage)
     results = memcache.get(key)
     if results is None:
-        results = stage_displayable_results(champ, rally, stage)
+        results = displayable_results(champ, rally, stage)
         # do not cache empty results
         if results:
             memcache.add(key, results, 3600)
     return results
 
-def cached_rally_displayable_results(champ, rally):
-    key = 'rally_displayable_results_' + rally.name
-    results = memcache.get(key)
-    if results is None:
-        results = rally_displayable_results(champ, rally)
-        # do not cache empty results
-        if results:
-            memcache.add(key, results, 3600)
-    return results
-
-def stage_displayable_results(champ, rally, stage):
+def displayable_results(champ, rally, stage):
     def full_result(result):
         plugin_id, car_class, car, t1, t2, t3, d1, d2 = result
         driver = champ.get_driver(plugin_id, car_class)
+        if driver is None:
+            return None
         split1 = time_util.format_time(t1)
         split2 = time_util.format_time(t2)
         time = time_util.format_time(t3)
@@ -49,56 +38,28 @@ def stage_displayable_results(champ, rally, stage):
         diff2 = time_util.format_time(d2)
         return _result_to_dict(driver.member.country, driver.member.name, plugin_id, car_class, car, split1, split2, time, diff1, diff2)
 
-    results = cached_stage_results(champ, rally, stage)
+    results = cached_results(champ, rally, stage)
     
     # convert to full result
-    return map(full_result, results)
+    return filter(lambda d: d is not None, map(full_result, results))
 
-def rally_displayable_results(champ, rally):
-    def full_result(result):
-        plugin_id, car_class, car, t, d1, d2 = result
-        driver = champ.get_driver(plugin_id, car_class)
-        split1 = time_util.format_time(time_util.INVALID_TIME)
-        split2 = time_util.format_time(time_util.INVALID_TIME)
-        time = time_util.format_time(t)
-        diff1 = time_util.format_time(d1)
-        diff2 = time_util.format_time(d2)
-        return _result_to_dict(driver.member.country, driver.member.name, plugin_id, car_class, car, split1, split2, time, diff1, diff2)
-
-    results = cached_rally_results(champ, rally)
-    
-    # convert to full result
-    return map(full_result, results)
 
 def _result_to_dict(*result):
     return dict(zip(RESULT_TAGS, result))
 
-def cached_stage_results(champ, rally, stage):
-    key = make_stage_key(rally, stage)
+def cached_results(champ, rally, stage):
+    key = make_results_key(rally, stage)
     results = memcache.get(key)
     if results is None:
-        results = stage_results(champ, rally, stage)
+        results = plugin_results(champ, rally, stage)
         # do not cache empty results
         if results:
             memcache.add(key, results)
     return results
 
-def cached_rally_results(champ, rally):
-    key = make_rally_key(rally)
-    results = memcache.get(key)
-    if results is None:
-        results = rally_results(champ, rally)
-        # do not cache empty results
-        if results:
-            memcache.add(key, results)
-    return results
 
-def stage_results(champ, rally, stage):
-    results = PLUGINS[champ.plugin].stage_results(rally.name, stage)
-    return _process_results(champ, results)
-
-def rally_results(champ, rally):
-    results = PLUGINS[champ.plugin].rally_results(rally.name)
+def plugin_results(champ, rally, stage):
+    results = PLUGINS[champ.plugin].results(rally.name, stage)
     return _process_results(champ, results)
 
 

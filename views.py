@@ -79,16 +79,17 @@ class RallyResultsHandler(webapp.RequestHandler):
     def get(self, champ_id, rally_id):
         champ = models.Champ.get(champ_id)
         rally = models.Rally.get(rally_id)
+        ss = 0
         
         # get results from plugin site
-        results = rally_util.cached_rally_displayable_results(champ, rally)
+        results = rally_util.cached_displayable_results(champ, rally, ss)
 
         self.response.out.write(template.render(
             settings.template_path('rally_results.html'), create_props({
                 'title': 'Results for ' + rally.name,
                 'champ': champ,
                 'rally': rally,
-                'ss': 0,
+                'ss': ss,
                 'stages': range(1, rally.stage_count + 1),
                 'results': results,
             })))
@@ -102,7 +103,7 @@ class RallyStageResultsHandler(webapp.RequestHandler):
             ss = 1
 
         # get results from plugin site
-        results = rally_util.cached_stage_displayable_results(champ, rally, stage)
+        results = rally_util.cached_displayable_results(champ, rally, ss)
 
         self.response.out.write(template.render(
             settings.template_path('rally_results.html'), create_props({
