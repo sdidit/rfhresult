@@ -9,10 +9,10 @@
 
 <h1>{{ title }}</h1>
 
-<table class="champ">{% resetcycle %}
+<table class="champ">
   <tr><th>Name</th><th>Plugin</th></tr>
   {% for obj in objects %}
-    <tr class="{% cycle row1,row2 %}">
+    <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
       <td><a href="{{ obj.key }}/">{{ obj.name|escape }}</a></td><td>{{ obj.plugin|escape }}</td>
     </tr>
   {% endfor %}
