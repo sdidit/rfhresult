@@ -9,7 +9,7 @@
 
 <h1>{{ title }}</h1>
 
-<table class="member">
+<table class="member">{% resetcycle %}
   <tr><th colspan="2">Name</th></tr>
   {% for obj in objects %}
     <tr class="{% cycle row1,row2 %}">

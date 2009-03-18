@@ -9,7 +9,7 @@
 
 <h1>{{ title }}</h1>
 
-<table class="champ">
+<table class="champ">{% resetcycle %}
   <tr><th></th><th colspan="2">Name</th><th>ID</th><th>Class</th></tr>
   {% for driver in drivers %}
     <tr class="{% cycle row1,row2 %}">
