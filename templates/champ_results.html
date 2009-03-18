@@ -11,9 +11,20 @@
 
 <h2>Rallies</h2>
 <table class="champ">
-  <tr><th></th><th>Name</th><th>Date</th></tr>
+  <tr><th></th><th>Name</th><th>Date</th><th>Stages</th></tr>
   {% for rally in rallies %}
-    <tr><td>{{ forloop.counter }}</td><td><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">{{ rally.name|escape }}</a></td><td>{{ rally.start_date }} - {{ rally.end_date }}</td></tr>
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">{{ rally.name|escape }}</a></td>
+      <td>{{ rally.start_date }} - {{ rally.end_date }}</td>
+      <td>
+        <table class="stages">
+          {% for stage in rally.stage_names %}
+            <tr><td><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/{{ forloop.counter }}/">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
+          {% endfor %}
+        </table
+      </td>
+    </tr>
   {% endfor %}
 </table>
 
