@@ -12,7 +12,10 @@
 <table class="champ">
   <tr><th>Name</th><th>Plugin</th></tr>
   {% for obj in objects %}
-    <tr><td><a href="{{ obj.key }}/">{{ obj.name|escape }}</a></td><td>{{ obj.plugin|escape }}</td></tr>
+    <tr class="{% cycle row1,row2 %}">
+      <td><a href="{{ obj.key }}/">{{ obj.name|escape }}</a></td><td>{{ obj.plugin|escape }}</td>
+    </tr>
   {% endfor %}
 </table>
+
 {% endblock %}

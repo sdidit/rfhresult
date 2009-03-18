@@ -1,4 +1,6 @@
-table.member { background-color:#fff; }
+table.member { background-color:white; }
 table.member td { font-size:14px; }
-table.champ { background-color:#fff; }
+table.champ { background-color:white; }
 table.champ td { font-size:14px; }
+.row1 { background:#EDF3FE; }
+.row2 { background:white; }

@@ -27,3 +27,6 @@ def stage_results(name, stage):
 
 def stage_results(name):
     return ()
+
+def results(name, ss = 0):
+    return ()

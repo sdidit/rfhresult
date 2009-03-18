@@ -88,6 +88,7 @@ class RallyResultsHandler(webapp.RequestHandler):
                 'title': 'Results for ' + rally.name,
                 'champ': champ,
                 'rally': rally,
+                'ss': 0,
                 'stages': range(1, rally.stage_count + 1),
                 'results': results,
             })))
@@ -104,11 +105,12 @@ class RallyStageResultsHandler(webapp.RequestHandler):
         results = rally_util.cached_stage_displayable_results(champ, rally, stage)
 
         self.response.out.write(template.render(
-            settings.template_path('stage_results.html'), create_props({
-                'title': 'Results for ' + rally.name + ' SS' + stage + ': ' + rally.stage_names[ss - 1],
+            settings.template_path('rally_results.html'), create_props({
+                'title': 'Results for ' + rally.name,
                 'champ': champ,
                 'rally': rally,
                 'ss': ss,
+                'stage_name': rally.stage_names[ss - 1],
                 'stages': range(1, rally.stage_count + 1),
                 'results': results,
             })))

@@ -74,3 +74,30 @@ def rally_results(name):
     except urllib2.URLError, e:
         logging.exception('Could not get rally results', e)
         return ()
+
+def results(name, ss = 0):
+    def convert_stage(result):
+        plugin_id, country, name, mod, pack, car, split1, split2, time = result
+        return (plugin_id, parse_car_class(pack), car, parse_time(split1), parse_time(split2), parse_time(time))
+    def convert_rally(result):
+        plugin_id, country, name, mod, pack, car, time = result
+        return (plugin_id, parse_car_class(pack), car, time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+    if ss == 0:
+        stage = 'All'
+        convert = convert_rally
+    else:
+        stage = str(ss)
+        convert = convert_stage
+    params = { 'cmbNumero': name, 'cmbNumber': stage, 'cmbAfter': 'All', 'Submit': 'Send' }
+    try:
+        if ss == 0:
+            # use different url for now
+            content = urllib2.urlopen(rally_url + urllib.quote(name) + '.html').read()
+        else:
+            content = urllib2.urlopen(stage_url, data = urllib.urlencode(params)).read()
+        return map(convert, stage_regex.findall(content))
+    except urllib2.URLError, e:
+        logging.exception('Could not get results', e)
+        return ()
+
+  

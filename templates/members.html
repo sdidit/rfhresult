@@ -12,7 +12,10 @@
 <table class="member">
   <tr><th colspan="2">Name</th></tr>
   {% for obj in objects %}
-    <tr><td><img src="/images/flags/{{ obj.country }}.gif" alt="{{ obj.country }}"/></td><td>{{ obj.name|escape }}</td></tr>
+    <tr class="{% cycle row1,row2 %}">
+      <td><img src="/images/flags/{{ obj.country }}.gif" alt="{{ obj.country }}"/></td><td>{{ obj.name|escape }}</td>
+    </tr>
   {% endfor %}
 </table>
+
 {% endblock %}

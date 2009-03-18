@@ -9,26 +9,61 @@
 
 <h1>{{ title }}</h1>
 
+<h2>{% if stage_name %}SS{{ ss }}: {{ stage_name}}{% else %}Overall results{% endif %}</h2>
+
 <p>
-Stage: {% for stage in stages %} <a href="{{ stage }}/">{{ stage }}</a>{% if not forloop.last %} | {% endif %}{% endfor %}
+Stage:
+{% for stage in stages %}
+  {% ifequal stage ss %}
+    {{ stage }}
+  {% else %}
+    <a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/{{ stage }}/">{{ stage }}</a>
+  {% endifequal %}
+  |
+{% endfor %}
+{% ifequal ss 0 %}
+  All
+{% else %}
+  <a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">All</a> 
+{% endifequal %}
 </p>
 
 {% if results %}
   <table class="result">
-    <tr><th>Pos</th><th colspan="2">Name</th><th>#</th><th>Class</th><th>Car</th><th>Time</th><th>Diff. first</th><th>Diff. prev.</th></tr>
+    <tr>
+      <th>Pos</th>
+      <th colspan="2">Name</th>
+      <th>ID</th>
+      <th>Class</th>
+      <th>Car</th>
+      {% ifnotequal ss 0 %}
+        <th>Split1</th>
+        <th>Split2</th>
+      {% endifnotequal %}
+      <th>Time</th>
+      <th>Diff. first</th>
+      <th>Diff. prev.</th>
+    </tr>
     {% for result in results %}
-      <tr>
-        <td>{{ forloop.counter }}</td>
-        {% for a in result %}<td>{% if forloop.first %}
-            <img src="/images/flags/{{ a }}.gif" alt="{{ a }}"/>
-          {% else %}
-            {% ifequal forloop.counter 6 %}<b>{{ a|escape }}</b>{% else %}{{ a|escape }}{% endifequal %}
-        {% endif %}</td>{% endfor %}
+      <tr class="{% cycle row1,row2 %}">
+        <td>{{ forloop.counter }}.</td>
+        <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
+        <td>{{ result.member|escape }}</td>
+        <td>{{ result.plugin_id|escape }}</td>
+        <td>{{ result.car_class|escape }}</td>
+        <td>{{ result.car|escape }}</td>
+        {% ifnotequal ss 0 %}
+        <td>{{ result.split1 }}</td>
+        <td>{{ result.split2 }}</td>
+        {% endifnotequal %}
+        <td><b>{{ result.time }}</b></td>
+        <td>+{{ result.diff_first }}</td>
+        <td>+{{ result.diff_prev }}</td>
       </tr>
     {% endfor %}
   </table>
 {% else %}
-  <p>No overall results available.</p>
+  <p>No results available.</p>
 {% endif %}
 
 <p><a href="/champ/{{ champ.key }}/results/">Back</a></p>

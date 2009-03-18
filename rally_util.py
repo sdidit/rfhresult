@@ -4,7 +4,9 @@ import plugin.rbrtm
 import models
 import time_util
 
-plugins = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
+PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
+RESULT_TAGS = ('country', 'member', 'plugin_id', 'car_class', 'car', 'split1', 'split2', 'time', 'diff_first', 'diff_prev')
+
 
 def make_stage_key(rally, stage):
     return 'stage_results_' + rally.name + stage
@@ -39,13 +41,13 @@ def cached_rally_displayable_results(champ, rally):
 def stage_displayable_results(champ, rally, stage):
     def full_result(result):
         plugin_id, car_class, car, t1, t2, t3, d1, d2 = result
-        driver = champ.driver_set.filter('plugin_id = ', plugin_id).get()
+        driver = champ.get_driver(plugin_id, car_class)
         split1 = time_util.format_time(t1)
         split2 = time_util.format_time(t2)
         time = time_util.format_time(t3)
         diff1 = time_util.format_time(d1)
         diff2 = time_util.format_time(d2)
-        return (driver.member.country, driver.member.name, plugin_id, car_class, car, split1, split2, time, diff1, diff2)
+        return _result_to_dict(driver.member.country, driver.member.name, plugin_id, car_class, car, split1, split2, time, diff1, diff2)
 
     results = cached_stage_results(champ, rally, stage)
     
@@ -55,16 +57,21 @@ def stage_displayable_results(champ, rally, stage):
 def rally_displayable_results(champ, rally):
     def full_result(result):
         plugin_id, car_class, car, t, d1, d2 = result
-        driver = champ.driver_set.filter('plugin_id = ', plugin_id).get()
+        driver = champ.get_driver(plugin_id, car_class)
+        split1 = time_util.format_time(time_util.INVALID_TIME)
+        split2 = time_util.format_time(time_util.INVALID_TIME)
         time = time_util.format_time(t)
         diff1 = time_util.format_time(d1)
         diff2 = time_util.format_time(d2)
-        return (driver.member.country, driver.member.name, plugin_id, car_class, car, time, diff1, diff2)
+        return _result_to_dict(driver.member.country, driver.member.name, plugin_id, car_class, car, split1, split2, time, diff1, diff2)
 
     results = cached_rally_results(champ, rally)
     
     # convert to full result
     return map(full_result, results)
+
+def _result_to_dict(*result):
+    return dict(zip(RESULT_TAGS, result))
 
 def cached_stage_results(champ, rally, stage):
     key = make_stage_key(rally, stage)
@@ -87,11 +94,11 @@ def cached_rally_results(champ, rally):
     return results
 
 def stage_results(champ, rally, stage):
-    results = plugins[champ.plugin].stage_results(rally.name, stage)
+    results = PLUGINS[champ.plugin].stage_results(rally.name, stage)
     return _process_results(champ, results)
 
 def rally_results(champ, rally):
-    results = plugins[champ.plugin].rally_results(rally.name)
+    results = PLUGINS[champ.plugin].rally_results(rally.name)
     return _process_results(champ, results)
 
 
