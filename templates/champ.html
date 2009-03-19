@@ -17,7 +17,7 @@
     <th>ID</th>
     <th colspan="2">Name</th>
     {% for rally in rallies %}
-      <th>{{ forloop.counter }}</th>
+      <th><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">{{ forloop.counter }}</a></th>
     {% endfor %}
     <th>Total</th>
   </tr>
