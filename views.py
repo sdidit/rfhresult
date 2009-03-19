@@ -38,6 +38,14 @@ class MemberListHandler(webapp.RequestHandler):
                 'objects': models.Member.all().order('name'),
             })))
 
+class ChampListHandler(webapp.RequestHandler):
+    def get(self):
+        self.response.out.write(template.render(
+            settings.template_path('champ_list.html'), create_props({
+                'title': 'Championships',
+                'objects': models.Champ.all().order('name'),
+            })))
+
 class ChampHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
@@ -45,14 +53,6 @@ class ChampHandler(webapp.RequestHandler):
             settings.template_path('champ.html'), create_props({
                 'title': unicode(champ),
                 'object': champ,
-            })))
-
-class ChampListHandler(webapp.RequestHandler):
-    def get(self):
-        self.response.out.write(template.render(
-            settings.template_path('champ_list.html'), create_props({
-                'title': 'Championships',
-                'objects': models.Champ.all().order('name'),
             })))
 
 class ChampDriversHandler(webapp.RequestHandler):
@@ -68,11 +68,13 @@ class ChampDriversHandler(webapp.RequestHandler):
 class ChampResultsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
+        standings =  rally_util.cached_displayable_standings(champ)
         self.response.out.write(template.render(
             settings.template_path('champ_results.html'), create_props({
-                'title': 'Results for ' + unicode(champ),
+                'title': unicode(champ),
                 'champ': champ,
                 'rallies': champ.rally_set.order('start_date'),
+                'standings': standings,
             })))
 
 class RallyResultsHandler(webapp.RequestHandler):

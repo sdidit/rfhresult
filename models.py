@@ -35,10 +35,8 @@ class Champ(MyModel):
     def find(self):
         return Champ.all().filter('name = ', self.name).get()
 
-    def get_driver(self, plugin_id, car_class):
-        q = self.driver_set.filter('plugin_id = ', plugin_id)
-        #q = q.filter('car_class = ', car_class)
-        return q.get()
+    def get_driver(self, plugin_id):
+        return self.driver_set.filter('plugin_id = ', plugin_id).get()
     
     def participants(self):
         return self.driver_set.filter('active = ', True)

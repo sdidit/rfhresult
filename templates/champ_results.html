@@ -9,6 +9,20 @@
 
 <h1>{{ title }}</h1>
 
+<h2>Standings</h2>
+<table class="standings">
+  <tr><th>Pos</th><th>ID</th><th colspan="2">Name</th><th>Points</th></tr>
+  {% for s in standings %}
+    <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+      <td>{{ forloop.counter }}.</td>
+      <td>{{ s.plugin_id|escape }}</td>
+      <td><img src="/images/flags/{{ s.country }}.gif" alt="{{ s.country }}"/></td>
+      <td>{{ s.name|escape }}</td>
+      <td><b>{{ s.points }}</b></td>
+    </tr>
+  {% endfor %}
+</table>
+
 <h2>Rallies</h2>
 <table class="champ">
   <tr><th></th><th>Name</th><th>Date</th><th>Stages</th></tr>

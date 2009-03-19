@@ -1,4 +1,5 @@
 from google.appengine.api import memcache
+import datetime
 import plugin.rsrbr
 import plugin.rbrtm
 import models
@@ -6,7 +7,7 @@ import time_util
 
 PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
 RESULT_TAGS = ('country', 'member', 'plugin_id', 'car_class', 'car', 'split1', 'split2', 'time', 'diff_first', 'diff_prev')
-
+POINTS = range(100, 1, -2)
 
 def make_results_key(rally, stage):
     return 'results_%s_%s' % (rally.name, stage)
@@ -15,20 +16,62 @@ def clear_cache():
     memcache.flush_all()
 
     
+def cached_displayable_standings(champ):
+    key = 'displayable_standings_%s' % champ.name
+    value = memcache.get(key)
+    if value is None:
+        value = displayable_standings(champ)
+        # do not cache empty standings
+        if value:
+            memcache.add(key, value)
+    return value
+    
+def displayable_standings(champ):
+    def full_standing(standing):
+        plugin_id, points = standing
+        driver = champ.get_driver(plugin_id)
+        if driver is None:
+            return None
+        return {'name': driver.member.name, 'country': driver.member.country, 'plugin_id': driver.plugin_id, 'points': points}
+    return map(full_standing, cached_standings(champ))
+
+def cached_standings(champ):
+    key = 'standings_%s' % champ.name
+    value = memcache.get(key)
+    if value is None:
+        value = standings(champ)
+        # do not cache empty standings
+        if value:
+            memcache.add(key, value)
+    return value
+    
+def standings(champ):
+    rallies = champ.rally_set.filter('end_date < ', datetime.date.today())
+    standings = {}
+    for rally in rallies:
+        results = cached_results(champ, rally, 0)[:len(POINTS)]
+        for i, result in enumerate(results):
+            plugin_id = result[0]
+            cur = standings.get(plugin_id) or 0
+            cur += POINTS[i]
+            standings[plugin_id] = cur
+    return sorted(standings.items(), key = lambda entry: entry[1], reverse = True)
+        
+    
 def cached_displayable_results(champ, rally, stage):
     key = 'displayable_results_%s_%s' % (rally.name, stage)
-    results = memcache.get(key)
-    if results is None:
-        results = displayable_results(champ, rally, stage)
+    value = memcache.get(key)
+    if value is None:
+        value = displayable_results(champ, rally, stage)
         # do not cache empty results
-        if results:
-            memcache.add(key, results, 3600)
-    return results
+        if value:
+            memcache.add(key, value, 3600)
+    return value
 
 def displayable_results(champ, rally, stage):
     def full_result(result):
         plugin_id, car_class, car, t1, t2, t3, d1, d2 = result
-        driver = champ.get_driver(plugin_id, car_class)
+        driver = champ.get_driver(plugin_id)
         if driver is None:
             return None
         split1 = time_util.format_time(t1)
@@ -49,18 +92,17 @@ def _result_to_dict(*result):
 
 def cached_results(champ, rally, stage):
     key = make_results_key(rally, stage)
-    results = memcache.get(key)
-    if results is None:
-        results = plugin_results(champ, rally, stage)
+    value = memcache.get(key)
+    if value is None:
+        value = results(champ, rally, stage)
         # do not cache empty results
-        if results:
-            memcache.add(key, results)
-    return results
+        if value:
+            memcache.add(key, value)
+    return value
 
 
-def plugin_results(champ, rally, stage):
-    results = PLUGINS[champ.plugin].results(rally.name, stage)
-    return _process_results(champ, results)
+def results(champ, rally, stage):
+    return _process_results(champ, PLUGINS[champ.plugin].results(rally.name, stage))
 
 
 def _process_results(champ, results):
