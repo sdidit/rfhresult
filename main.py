@@ -13,8 +13,8 @@ def main():
         ('/members/', views.MemberListHandler),
         ('/champ/(.*)/rally/(.*)/results/', views.RallyResultsHandler),
         ('/champ/(.*)/rally/(.*)/results/(\d\d?)/', views.RallyStageResultsHandler),
-        ('/champ/(.*)/drivers/', views.ChampDriversHandler),
-        ('/champ/(.*)/results/', views.ChampResultsHandler),
+        #('/champ/(.*)/drivers/', views.ChampDriversHandler),
+        #('/champ/(.*)/results/', views.ChampResultsHandler),
         ('/champ/(.*)/', views.ChampHandler),
         ('/champ/', views.ChampListHandler),
         ], debug = settings.DEBUG)

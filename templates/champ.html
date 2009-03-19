@@ -8,11 +8,66 @@
 {% block content %}
 
 <h1>{{ title }}</h1>
+<p>Plugin: {{ champ.plugin|escape }}</p>
 
-<h2>Plugin: {{ object.plugin|escape }}</h2>
-<ul>
-  <li><a href="results/">Standings and results</a></li>
-  <li><a href="drivers/">Participants</a></li>
-</ul>
+<h2>Overall standings</h2>
+<table class="standings">
+  <tr>
+    <th>Pos</th>
+    <th>ID</th>
+    <th colspan="2">Name</th>
+    {% for rally in rallies %}
+      <th>{{ forloop.counter }}</th>
+    {% endfor %}
+    <th>Total</th>
+  </tr>
+  {% for s in standings %}
+    <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+      <td>{{ forloop.counter }}.</td>
+      <td>{{ s.plugin_id|escape }}</td>
+      <td><img src="/images/flags/{{ s.country }}.gif" alt="{{ s.country }}"/></td>
+      <td>{{ s.name|escape }}</td>
+      {% for rp in s.rally_points %}
+        <td>{% ifequal rp 0 %}-{% else %}{{ rp }}{% endifequal %}</td>
+      {% endfor %}
+      <td><b>{{ s.points }}</b></td>
+    </tr>
+  {% endfor %}
+</table>
+
+<h2>Results</h2>
+<table class="results">
+  <tr><th></th><th>Name</th><th>Date</th><th>Stages</th></tr>
+  {% for rally in rallies %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">{{ rally.name|escape }}</a></td>
+      <td>{{ rally.start_date }} - {{ rally.end_date }}</td>
+      <td>
+        <table class="stages">
+          {% for stage in rally.stage_names %}
+            <tr><td><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/{{ forloop.counter }}/">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
+          {% endfor %}
+        </table
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+
+<h2>Participants</h2>
+<table class="participants">
+  <tr><th></th><th>ID</th><th colspan="2">Name</th><th>Class</th></tr>
+  {% for driver in drivers %}
+    <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+      <td>{{ forloop.counter }}</td>
+      <td>{{ driver.plugin_id|escape }}</td>
+      <td><img src="/images/flags/{{ driver.member.country }}.gif" alt="{{ obj.country }}"/></td>
+      <td>{{ driver.member.name|escape }}</td>
+      <td>{{ driver.car_class|escape }}</td>
+    </tr>
+  {% endfor %}
+</table>
+
+<p><a href="/champ/">Back</a></p>
 
 {% endblock %}

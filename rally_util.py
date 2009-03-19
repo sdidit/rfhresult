@@ -6,7 +6,6 @@ import models
 import time_util
 
 PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
-RESULT_TAGS = ('country', 'member', 'plugin_id', 'car_class', 'car', 'split1', 'split2', 'time', 'diff_first', 'diff_prev')
 POINTS = range(100, 1, -2)
 
 def make_results_key(rally, stage):
@@ -23,16 +22,18 @@ def cached_displayable_standings(champ):
         value = displayable_standings(champ)
         # do not cache empty standings
         if value:
-            memcache.add(key, value)
+            memcache.add(key, value, 3600)
     return value
     
 def displayable_standings(champ):
     def full_standing(standing):
-        plugin_id, points = standing
+        plugin_id, plist = standing
         driver = champ.get_driver(plugin_id)
         if driver is None:
             return None
-        return {'name': driver.member.name, 'country': driver.member.country, 'plugin_id': driver.plugin_id, 'points': points}
+        return {'name': driver.member.name, 'country': driver.member.country, 'plugin_id': driver.plugin_id,
+                'rally_points': plist[:-1], 'points': plist[-1]}
+
     return map(full_standing, cached_standings(champ))
 
 def cached_standings(champ):
@@ -42,20 +43,25 @@ def cached_standings(champ):
         value = standings(champ)
         # do not cache empty standings
         if value:
-            memcache.add(key, value)
+            memcache.add(key, value, 3600)
     return value
     
 def standings(champ):
-    rallies = champ.rally_set.filter('end_date < ', datetime.date.today())
+    points_len = len(POINTS)
+    today = datetime.date.today()
+    rallies = champ.rally_set.order('start_date')
+    count = rallies.count()
     standings = {}
-    for rally in rallies:
-        results = cached_results(champ, rally, 0)[:len(POINTS)]
+    for r, rally in enumerate(rallies):
+        results = cached_results(champ, rally, 0)
         for i, result in enumerate(results):
             plugin_id = result[0]
-            cur = standings.get(plugin_id) or 0
-            cur += POINTS[i]
-            standings[plugin_id] = cur
-    return sorted(standings.items(), key = lambda entry: entry[1], reverse = True)
+            points = i < points_len and POINTS[i] or 0
+            plist = standings.get(plugin_id) or [0] * (count + 1)
+            plist[r] = points
+            plist[-1] += points
+            standings[plugin_id] = plist
+    return sorted(standings.items(), key = lambda entry: entry[1][-1], reverse = True)
         
     
 def cached_displayable_results(champ, rally, stage):
@@ -79,16 +85,14 @@ def displayable_results(champ, rally, stage):
         time = time_util.format_time(t3)
         diff1 = time_util.format_time(d1)
         diff2 = time_util.format_time(d2)
-        return _result_to_dict(driver.member.country, driver.member.name, plugin_id, car_class, car, split1, split2, time, diff1, diff2)
+        return {'country': driver.member.country, 'member': driver.member.name, 'plugin_id': plugin_id, 'car_class': car_class,
+                'car': car, 'split1': split1, 'split2': split2, 'time': time, 'diff_first': diff1, 'diff_prev': diff2}
 
     results = cached_results(champ, rally, stage)
     
     # convert to full result
     return filter(lambda d: d is not None, map(full_result, results))
 
-
-def _result_to_dict(*result):
-    return dict(zip(RESULT_TAGS, result))
 
 def cached_results(champ, rally, stage):
     key = make_results_key(rally, stage)

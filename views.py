@@ -52,30 +52,12 @@ class ChampHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ.html'), create_props({
                 'title': unicode(champ),
-                'object': champ,
-            })))
-
-class ChampDriversHandler(webapp.RequestHandler):
-    def get(self, obj_id):
-        champ = models.Champ.get(obj_id)
-        self.response.out.write(template.render(
-            settings.template_path('champ_drivers.html'), create_props({
-                'title': 'Participants of ' + unicode(champ),
                 'champ': champ,
+                'rallies': champ.rally_set.order('start_date'),
+                'standings': rally_util.cached_displayable_standings(champ),
                 'drivers': champ.participants().order('plugin_id'),
             })))
 
-class ChampResultsHandler(webapp.RequestHandler):
-    def get(self, obj_id):
-        champ = models.Champ.get(obj_id)
-        standings =  rally_util.cached_displayable_standings(champ)
-        self.response.out.write(template.render(
-            settings.template_path('champ_results.html'), create_props({
-                'title': unicode(champ),
-                'champ': champ,
-                'rallies': champ.rally_set.order('start_date'),
-                'standings': standings,
-            })))
 
 class RallyResultsHandler(webapp.RequestHandler):
     def get(self, champ_id, rally_id):
