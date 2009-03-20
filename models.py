@@ -3,6 +3,8 @@ from google.appengine.api import users
 from django.conf import settings
 import datetime
 
+ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
+
 class MyModel(db.Model):
     def __str__(self):
         return unicode(self).encode(settings.DEFAULT_CHARSET)
@@ -30,6 +32,7 @@ class Member(MyModel):
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ('RSRBR', 'RBRTM'), default = 'RSRBR')
+    car_classes = db.StringListProperty()
 #    points = db.ListProperty(int)
 
     def find(self):
@@ -54,7 +57,7 @@ class Driver(MyModel):
     champ = db.ReferenceProperty(Champ)
     active = db.BooleanProperty(default = True)
     plugin_id = db.StringProperty()
-    car_class = db.StringProperty(choices = ('A8', 'A7', 'A6', 'N4', 'N3'), required = True, default = 'A8')
+    car_class = db.StringProperty(choices = ALL_CLASSES, required = True, default = 'A8')
     car = db.StringProperty()
 
     def __unicode__(self):

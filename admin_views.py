@@ -184,7 +184,7 @@ class AddChampHandler(AdminFormHandler):
         if form.is_valid():
             obj = form.save(commit = False)
             old_obj = obj.find()
-            if not old_obj:
+            if not old_obj or obj.key() == old_obj.key():
                 obj.put()
                 self.redirect('/admin/champ/')
             else:
@@ -211,7 +211,7 @@ class EditChampHandler(webapp.RequestHandler):
         if form.is_valid():
             obj = form.save(commit = False)
             old_obj = obj.find()
-            if not old_obj:
+            if not old_obj or obj.key() == old_obj.key():
                 obj.put()
                 self.redirect('/admin/champ/')
             else:
@@ -263,7 +263,6 @@ class EditRallyHandler(AdminFormHandler):
         form = admin_forms.RallyForm(self.request.POST, instance = obj)
         if form.is_valid():
             obj = form.save(commit = False)
-            obj.champ = models.Champ.get(champ_id)
             obj.put()
             #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
@@ -314,7 +313,6 @@ class EditDriverHandler(AdminFormHandler):
         form = admin_forms.DriverForm(self.request.POST, instance = obj)
         if form.is_valid():
             obj = form.save(commit = False)
-            obj.champ = models.Champ.get(champ_id)
             obj.put()
             #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')

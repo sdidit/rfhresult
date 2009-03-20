@@ -8,7 +8,7 @@
 {% block content %}
 
 <h1>{{ title }}</h1>
-<p>Plugin: {{ champ.plugin|escape }}</p>
+<ul><li>Plugin: {{ champ.plugin|escape }}</li><li>Allowed classes: {{ champ.car_classes|join:", "|escape }}</li></ul>
 
 <h2>Overall standings</h2>
 <table class="standings">
@@ -17,7 +17,7 @@
     <th>ID</th>
     <th colspan="2">Name</th>
     {% for rally in rallies %}
-      <th><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">{{ forloop.counter }}</a></th>
+      <th><a href="rally/{{ rally.key }}/results/">{{ forloop.counter }}</a></th>
     {% endfor %}
     <th>Total</th>
   </tr>
@@ -41,12 +41,12 @@
   {% for rally in rallies %}
     <tr>
       <td>{{ forloop.counter }}</td>
-      <td><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">{{ rally.name|escape }}</a></td>
+      <td><a href="rally/{{ rally.key }}/results/">{{ rally.name|escape }}</a></td>
       <td>{{ rally.start_date }} - {{ rally.end_date }}</td>
       <td>
         <table class="stages">
           {% for stage in rally.stage_names %}
-            <tr><td><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/{{ forloop.counter }}/">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
+            <tr><td><a href="rally/{{ rally.key }}/results/{{ forloop.counter }}/">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
           {% endfor %}
         </table
       </td>
