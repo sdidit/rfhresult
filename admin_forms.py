@@ -22,4 +22,4 @@ class RallyForm(djangoforms.ModelForm):
 class DriverForm(djangoforms.ModelForm):
     class Meta:
         model = models.Driver
-        exclude = ['champ']
+        exclude = ['champ', 'car']
