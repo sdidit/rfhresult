@@ -44,11 +44,11 @@ class Champ(MyModel):
     
     def participants(self):
         return self.driver_set.filter('active = ', True)
+        #dutch_members = list(Member.all().filter('country IN ', ('nl', 'be')))
+        #return set(map(lambda driver: driver.plugin_id, self.driver_set.filter('member IN ', dutch_members)))
     
     def plugin_ids(self):
         return set(map(lambda driver: driver.plugin_id, self.participants()))
-        #dutch_members = list(Member.all().filter('country IN ', ('nl', 'be')))
-        #return set(map(lambda driver: driver.plugin_id, self.driver_set.filter('member IN ', dutch_members)))
     
     def __unicode__(self):
         return self.name

@@ -1,17 +1,20 @@
-body { margin:5px; padding:0; font-size:12px; font-family:"Lucida Grande","DejaVu Sans","Bitstream Vera Sans",Verdana,Arial,sans-serif; color:#333; background:#fff; }
+body { margin:5px; padding:0; font-size:12px; font-family:"Lucida Grande","DejaVu Sans","Bitstream Vera Sans",Verdana,Arial,sans-serif; color:#333; background:#fd7; }
 table { border-collapse:collapse; border-color:#ccc; }
-#header { position:relative; margin:2px; padding:0px; white-space:nowrap; }
+#header { position:relative; margin:2px; padding:0px; white-space:nowrap; background-color:#000; color:#fff; }
+#header a:link { color: #ccf; text-decoration:none; }
+#header a:visited { color: #ccf; text-decoration:none; }
+#header a:hover { color: #ccf; text-decoration:underline; }
 #logo { position:relative; left:0; text-align:left; }
 #logo img { border-width:0px; }
 #acc { position:absolute; top:0; right:0; width:100%; text-align:right; vertical-align:top; }
-#topnav { position:relative; top:2px; background-color:#E5ECF9; border-top:1px solid #3366CC; font-size:1em; margin-top:5; padding:0.1em 0; white-space:nowrap; width:100%; }
+#topnav { position:relative; top:2px; background-color:#fa4; border-top:1px solid #840; font-size:1em; margin-top:5; padding:0.1em 0; white-space:nowrap; width:100%; }
 #topnav h1 { background-color:transparent; border:0 none; float:left; font-size:1.5em; font-weight:bold; line-height:1.3em; margin:0; padding:0 0 0 0.3em; }
 #topnav ul { line-height:1em; list-style-image:none; list-style-position:outside; list-style-type:none; margin:0; padding:0.47em 0; text-align:right; }
 #topnav ul li { display:inline; float:none; margin:0; padding:5px; }
 #footer { text-align:center; font-size:7pt; color:#888; margin-top:50px; }
-a:link { color: #00f; text-decoration:none; }
-a:visited { color: #00f; text-decoration:none; }
-a:hover { color: #00f; text-decoration:underline; }
+a:link { color: #008; text-decoration:none; }
+a:visited { color: #008; text-decoration:none; }
+a:hover { color: #008; text-decoration:underline; }
 th { border:1px solid #444; vertical-align:top; padding:5px; background:#ddd; }
 td { border:1px solid #888; vertical-align:top; padding:3px; font-family:"Lucida Grande", Verdana, Arial, sans-serif; }
 .code { background:#ffe; width:640px; height:400px; overflow:auto; border:1px solid black; margin-left:10px; padding:10px; }
