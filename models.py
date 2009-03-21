@@ -33,6 +33,7 @@ class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ('RSRBR', 'RBRTM'), default = 'RSRBR')
     car_classes = db.StringListProperty()
+    external_link = db.LinkProperty()
 #    points = db.ListProperty(int)
 
     def find(self):
