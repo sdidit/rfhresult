@@ -35,7 +35,7 @@ class MemberListHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('members.html'), create_props({
                 'title': 'Members',
-                'objects': models.Member.all().order('name'),
+                'objects': models.Member.all().filter('country in ', ['nl', 'be']).order('name'),
             })))
 
 class ChampListHandler(webapp.RequestHandler):
