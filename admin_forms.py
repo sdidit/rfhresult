@@ -63,7 +63,7 @@ class RallyForm(djangoforms.ModelForm):
             raise ValidationError('Start date must lie before end date')
         count = self.clean_data['stage_count']
         names = self.clean_data.get('stage_names')
-        names_count = len(names.split()) if names else 0
+        names_count = len(names.splitlines()) if names else 0
         if names_count != count:
             raise ValidationError('Stage count (%d) does not match number of stage names (%d)' % (count, names_count))
         return self.clean_data
