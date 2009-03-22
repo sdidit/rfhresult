@@ -8,24 +8,43 @@ import time_util
 PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
 POINTS = range(100, 1, -2)
 
-def make_results_key(rally, stage):
-    return 'results_%s_%s' % (rally.name, stage)
+def _make_results_key(prefix, rally, cls, stage):
+    if cls:
+        return '%s_%s_%s_%s' % (prefix, rally.name, cls, stage)
+    return '%s_%s_%s' % (prefix, rally.name, stage)
+
+def make_results_key(rally, cls, stage):
+    return _make_results_key('results', rally, cls, stage)
+
+def make_displayable_results_key(rally, cls, stage):
+    return _make_results_key('displayable_results', rally, cls, stage)
+
+def _make_standings_key(prefix, champ, cls):
+    if cls:
+        return '%s_%s_%s' % (prefix, champ.name, cls)
+    return '%s_%s' % (prefix, champ.name)
+
+def make_standings_key(champ, cls):
+    return _make_standings_key('standings', champ, cls)
+
+def make_displayable_standings_key(champ, cls):
+    return _make_standings_key('displayable_standings', champ, cls)
 
 def clear_cache():
     memcache.flush_all()
 
-    
-def cached_displayable_standings(champ):
-    key = 'displayable_standings_%s' % champ.name
+
+def cached_displayable_standings(champ, cls):
+    key = make_displayable_standings_key(champ, cls)
     value = memcache.get(key)
     if value is None:
-        value = displayable_standings(champ)
+        value = displayable_standings(champ, cls)
         # do not cache empty standings
         if value:
             memcache.add(key, value, 3600)
     return value
     
-def displayable_standings(champ):
+def displayable_standings(champ, cls):
     def full_standing(standing):
         plugin_id, plist = standing
         driver = champ.get_driver(plugin_id)
@@ -34,26 +53,26 @@ def displayable_standings(champ):
         return {'name': driver.member.name, 'country': driver.member.country, 'plugin_id': driver.plugin_id,
                 'rally_points': plist[:-1], 'points': plist[-1]}
 
-    return map(full_standing, cached_standings(champ))
+    return map(full_standing, cached_standings(champ, cls))
 
-def cached_standings(champ):
-    key = 'standings_%s' % champ.name
+def cached_standings(champ, cls):
+    key = make_standings_key(champ, cls)
     value = memcache.get(key)
     if value is None:
-        value = standings(champ)
+        value = standings(champ, cls)
         # do not cache empty standings
         if value:
             memcache.add(key, value, 3600)
     return value
     
-def standings(champ):
+def standings(champ, cls):
     points_len = len(POINTS)
     today = datetime.date.today()
     rallies = champ.rally_set.order('start_date')
     count = rallies.count()
     standings = {}
     for r, rally in enumerate(rallies):
-        results = cached_results(champ, rally, 0)
+        results = cached_results(champ, rally, cls, 0)
         for i, result in enumerate(results):
             plugin_id = result[0]
             points = i < points_len and POINTS[i] or 0
@@ -64,17 +83,17 @@ def standings(champ):
     return sorted(standings.items(), key = lambda entry: entry[1][-1], reverse = True)
         
     
-def cached_displayable_results(champ, rally, stage):
-    key = 'displayable_results_%s_%s' % (rally.name, stage)
+def cached_displayable_results(champ, rally, cls, stage):
+    key = make_displayable_results_key(rally, cls, stage)
     value = memcache.get(key)
     if value is None:
-        value = displayable_results(champ, rally, stage)
+        value = displayable_results(champ, rally, cls, stage)
         # do not cache empty results
         if value:
             memcache.add(key, value, 3600)
     return value
 
-def displayable_results(champ, rally, stage):
+def displayable_results(champ, rally, cls, stage):
     def full_result(result):
         plugin_id, car_class, car, t1, t2, t3, d1, d2 = result
         driver = champ.get_driver(plugin_id)
@@ -88,34 +107,35 @@ def displayable_results(champ, rally, stage):
         return {'country': driver.member.country, 'member': driver.member.name, 'plugin_id': plugin_id, 'car_class': car_class,
                 'car': car, 'split1': split1, 'split2': split2, 'time': time, 'diff_first': diff1, 'diff_prev': diff2}
 
-    results = cached_results(champ, rally, stage)
+    results = cached_results(champ, rally, cls, stage)
     
     # convert to full result
     return filter(lambda d: d is not None, map(full_result, results))
 
 
-def cached_results(champ, rally, stage):
-    key = make_results_key(rally, stage)
+def cached_results(champ, rally, cls, stage):
+    key = make_results_key(rally, cls, stage)
     value = memcache.get(key)
     if value is None:
-        value = results(champ, rally, stage)
+        value = results(champ, rally, cls, stage)
         # do not cache empty results
         if value:
             memcache.add(key, value)
     return value
 
 
-def results(champ, rally, stage):
-    return _process_results(champ, PLUGINS[champ.plugin].results(rally.name, stage))
+def results(champ, rally, cls, stage):
+    return _process_results(champ, cls, PLUGINS[champ.plugin].results(rally.name, stage))
 
 
-def _process_results(champ, results):
-    results = _filter_results(results, champ.plugin_ids())
+def _process_results(champ, cls, results):
+    results = _filter_results(results, champ, cls)
     return results and _expand_results_with_diff(list(results))
 
-def _filter_results(results, plugin_ids):
-    # filter on our own registered drivers
-    return filter(lambda result: result[0] in plugin_ids, results)
+def _filter_results(results, champ, cls):
+    # filter on our own registered drivers and on car class
+    plugin_ids = champ.plugin_ids()
+    return filter(lambda result: (not cls or cls == result[1]) and result[0] in plugin_ids, results)
 
 def _expand_results_with_diff(results):
     # append diff to first and diff to prev to each result

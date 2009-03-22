@@ -14,7 +14,25 @@
   {% if champ.external_link %}<li><a href="{{ champ.external_link }}" target="_blank">External link</a></li>{% endif %}
 </ul>
 
-<h2>Overall standings</h2>
+<p class="navclass">
+<b>class</b>:
+{% if class %}
+  <a href="?class=">Overall</a> 
+{% else %}
+  Overall
+{% endif %}
+{% for cls in champ.car_classes %}
+  |
+  {% ifequal cls class %}
+    {{ cls }}
+  {% else %}
+    <a href="?class={{ cls }}">{{ cls }}</a>
+  {% endifequal %}
+{% endfor %}
+</p>
+
+<h2>{% if class %}{{ class }}{% else %}Overall{% endif %} standings</h2>
+
 {% if standings %}
 <table class="standings">
   <colgroup span="4" width="0*">
@@ -28,7 +46,7 @@
     <th>ID</th>
     <th colspan="2">Name</th>
     {% for rally in rallies %}
-      <th><a href="rally/{{ rally.key }}/results/">{{ forloop.counter }}</a></th>
+      <th><a href="rally/{{ rally.key }}/results/?class={{ class }}">{{ forloop.counter }}{% if rally.short_name %}<br>{{ rally.short_name }}{% endif %}</a></th>
     {% endfor %}
     <th>Total</th>
   </tr>
@@ -46,21 +64,21 @@
   {% endfor %}
 </table>
 {% else %}
-  <p>Not available yet.</p>
+  <p>Not available.</p>
 {% endif %}
 
-<h2>Results</h2>
+<h2>{% if class %}{{ class }} results{% else %}Results{% endif %}</h2>
 <table class="results">
   <tr><th></th><th>Name</th><th>Date</th><th>Stages</th></tr>
   {% for rally in rallies %}
     <tr>
       <td>{{ forloop.counter }}</td>
-      <td><a href="rally/{{ rally.key }}/results/">{{ rally.name|escape }}</a></td>
+      <td><a href="rally/{{ rally.key }}/results/?class={{ class }}">{{ rally.name|escape }}</a></td>
       <td>{{ rally.start_date }} - {{ rally.end_date }}</td>
       <td>
         <table class="stages">
           {% for stage in rally.stage_names %}
-            <tr><td><a href="rally/{{ rally.key }}/results/?stage={{ forloop.counter }}">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
+            <tr><td><a href="rally/{{ rally.key }}/results/?class={{ class }}&stage={{ forloop.counter }}">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
           {% endfor %}
         </table
       </td>
@@ -68,7 +86,8 @@
   {% endfor %}
 </table>
 
-<h2>Participants</h2>
+<h2>{% if class %}{{ class }} participants{% else %}Participants{% endif %}</h2>
+{% if drivers.count %}
 <table class="participants">
   <tr><th></th><th>ID</th><th colspan="2">Name</th><th>Class</th></tr>
   {% for driver in drivers %}
@@ -81,6 +100,9 @@
     </tr>
   {% endfor %}
 </table>
+{% else %}
+  <p>Not available.</p>
+{% endif %}
 
 <p><a href="/champ/">Back</a></p>
 

@@ -49,13 +49,17 @@ class ChampListHandler(webapp.RequestHandler):
 class ChampHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
+        cls = self.request.get('class')
+        if cls and not cls in champ.car_classes:
+            cls = None
         self.response.out.write(template.render(
             settings.template_path('champ.html'), create_props({
                 'title': unicode(champ),
                 'champ': champ,
+                'class': cls,
                 'rallies': champ.rally_set.order('start_date'),
-                'standings': rally_util.cached_displayable_standings(champ),
-                'drivers': champ.participants().order('plugin_id'),
+                'standings': rally_util.cached_displayable_standings(champ, cls),
+                'drivers': champ.participants(cls).order('plugin_id'),
             })))
 
 
@@ -63,6 +67,9 @@ class RallyResultsHandler(webapp.RequestHandler):
     def get(self, champ_id, rally_id):
         champ = models.Champ.get(champ_id)
         rally = models.Rally.get(rally_id)
+        cls = self.request.get('class')
+        if cls and not cls in champ.car_classes:
+            cls = None
         stage = self.request.get('stage')
         try:
             ss = int(stage) if stage else 0
@@ -72,14 +79,15 @@ class RallyResultsHandler(webapp.RequestHandler):
             ss = 0
         
         # get results from plugin site
-        results = rally_util.cached_displayable_results(champ, rally, ss)
+        results = rally_util.cached_displayable_results(champ, rally, cls, ss)
 
         self.response.out.write(template.render(
             settings.template_path('rally_results.html'), create_props({
                 'title': 'Results for ' + rally.name,
                 'champ': champ,
                 'rally': rally,
-                'ss': ss,
+                'class': cls,
+                'stage': ss,
                 'stage_name': rally.stage_names[ss - 1] if ss else None,
                 'stages': range(1, rally.stage_count + 1),
                 'results': results,

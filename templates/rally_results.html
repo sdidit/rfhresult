@@ -8,25 +8,44 @@
 {% block content %}
 
 <h1>{{ title }}</h1>
-
-<h2>{% if stage_name %}SS{{ ss }}: {{ stage_name}}{% else %}Overall results{% endif %}</h2>
-
-<p>
-Stage:
-{% for stage in stages %}
-  {% ifequal stage ss %}
-    {{ stage }}
-  {% else %}
-    <a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/?stage={{ stage }}">{{ stage }}</a>
-  {% endifequal %}
+<p class="navclass">
+<b>class</b>:
+{% if class %}
+  <a href="?stage={{ stage }}">All</a> 
+{% else %}
+  All
+{% endif %}
+{% for cls in champ.car_classes %}
   |
+  {% ifequal cls class %}
+    {{ cls }}
+  {% else %}
+    <a href="?class={{ cls }}&stage={{ stage }}">{{ cls }}</a>
+  {% endifequal %}
 {% endfor %}
-{% ifequal ss 0 %}
+</p>
+
+<p class="navstage">
+<b>stage</b>:
+{% ifequal stage 0 %}
   All
 {% else %}
-  <a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/">All</a> 
+  <a href="?class={{ class }}">All</a> 
 {% endifequal %}
+{% for ss in stages %}
+  |
+  {% ifequal ss stage %}
+    {{ ss }}
+  {% else %}
+    <a href="?class={{ class }}&stage={{ ss }}">{{ ss }}</a>
+  {% endifequal %}
+{% endfor %}
 </p>
+
+<h2>
+  {% if stage %}SS{{ stage }}: {{ stage_name}}{% else %}Overall{% endif %} results
+  {% if class %}for class {{ class }}{% endif %}
+</h2>
 
 {% if results %}
   <table class="result">
@@ -36,7 +55,7 @@ Stage:
       <th>ID</th>
       <th>Class</th>
       <th>Car</th>
-      {% ifnotequal ss 0 %}
+      {% ifnotequal stage 0 %}
         <th>Split1</th>
         <th>Split2</th>
       {% endifnotequal %}
@@ -52,7 +71,7 @@ Stage:
         <td>{{ result.plugin_id|escape }}</td>
         <td>{{ result.car_class|escape }}</td>
         <td>{{ result.car|escape }}</td>
-        {% ifnotequal ss 0 %}
+        {% ifnotequal stage 0 %}
         <td>{{ result.split1 }}</td>
         <td>{{ result.split2 }}</td>
         {% endifnotequal %}
@@ -66,6 +85,6 @@ Stage:
   <p>No results available.</p>
 {% endif %}
 
-<p><a href="/champ/{{ champ.key }}/">Back</a></p>
+<p><a href="/champ/{{ champ.key }}/?class={{ class }}">Back</a></p>
 
 {% endblock %}

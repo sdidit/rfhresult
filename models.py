@@ -33,8 +33,11 @@ class Champ(MyModel):
     def get_driver(self, plugin_id):
         return self.driver_set.filter('plugin_id = ', plugin_id).get()
     
-    def participants(self):
-        return self.driver_set.filter('active = ', True)
+    def participants(self, cls = None):
+        members = self.driver_set.filter('active = ', True)
+        if cls:
+            members.filter('car_class = ', cls)
+        return members
         #dutch_members = list(Member.all().filter('country IN ', ('nl', 'be')))
         #return set(map(lambda driver: driver.plugin_id, self.driver_set.filter('member IN ', dutch_members)))
     
