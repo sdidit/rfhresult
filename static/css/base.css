@@ -1,5 +1,7 @@
 body { margin:5px; padding:0; font-size:12px; font-family:"Lucida Grande","DejaVu Sans","Bitstream Vera Sans",Verdana,Arial,sans-serif; color:#333; background:#fd7; }
-table { border-collapse:collapse; border-color:#ccc; }
+table { border-collapse:collapse; border-color:#c80; background-color:#fe9; }
+table th { background-color:#fa4; border:1px solid #c80; vertical-align:top; padding:5px; }
+table td { border:1px solid #c80; vertical-align:top; padding:3px; font-family:"Lucida Grande", Verdana, Arial, sans-serif; font-size:14px; }
 #header { position:relative; margin:2px; padding:0px; white-space:nowrap; background-color:#000; color:#fff; }
 #header a:link { color: #ccf; text-decoration:none; }
 #header a:visited { color: #ccf; text-decoration:none; }
@@ -15,6 +17,3 @@ table { border-collapse:collapse; border-color:#ccc; }
 a:link { color: #008; text-decoration:none; }
 a:visited { color: #008; text-decoration:none; }
 a:hover { color: #008; text-decoration:underline; }
-th { border:1px solid #444; vertical-align:top; padding:5px; background:#ddd; }
-td { border:1px solid #888; vertical-align:top; padding:3px; font-family:"Lucida Grande", Verdana, Arial, sans-serif; }
-.code { background:#ffe; width:640px; height:400px; overflow:auto; border:1px solid black; margin-left:10px; padding:10px; }

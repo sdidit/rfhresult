@@ -17,6 +17,12 @@
 <h2>Overall standings</h2>
 {% if standings %}
 <table class="standings">
+  <colgroup span="4" width="0*">
+  </colgroup>
+  <colgroup span="{{ rallies.count }}" width="50">
+  </colgroup>
+  <colgroup width="0*">
+  </colgroup>
   <tr>
     <th>Pos</th>
     <th>ID</th>
@@ -33,9 +39,9 @@
       <td><img src="/images/flags/{{ s.country }}.gif" alt="{{ s.country }}"/></td>
       <td>{{ s.name|escape }}</td>
       {% for rp in s.rally_points %}
-        <td>{% ifequal rp 0 %}-{% else %}{{ rp }}{% endifequal %}</td>
+        <td class="points">{% ifequal rp 0 %}-{% else %}{{ rp }}{% endifequal %}</td>
       {% endfor %}
-      <td><b>{{ s.points }}</b></td>
+      <td class="points"><b>{{ s.points }}</b></td>
     </tr>
   {% endfor %}
 </table>

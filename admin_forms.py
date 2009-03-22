@@ -1,25 +1,90 @@
 from google.appengine.ext.db import djangoforms
+from django.newforms.util import ValidationError
 import models
+
+
+def already_exists(found_obj, edit_obj):
+    # if found then already exists if not same obj
+    return found_obj is not None and (edit_obj is None or found_obj.key() != edit_obj.key())
 
 
 class ResultManagerForm(djangoforms.ModelForm):
     class Meta:
         model = models.ResultManager
 
+    def clean(self):
+        obj = models.ResultManager.all().filter('user = ', self.clean_data['user']).get()
+        if already_exists(obj, self.instance):
+            raise ValidationError('A result manager with this account already exists')
+        return self.clean_data
+
 class MemberForm(djangoforms.ModelForm):
     class Meta:
         model = models.Member
 
+    def clean(self):
+        name = self.clean_data.get('name')
+        if name:
+            obj = models.Member.all().filter('name = ', name).get()
+            if already_exists(obj, self.instance):
+                raise ValidationError('A member with this name already exists')
+        return self.clean_data
+
 class ChampForm(djangoforms.ModelForm):
     class Meta:
         model = models.Champ
+
+    def clean(self):
+        name = self.clean_data.get('name')
+        if name:
+            obj = models.Champ.all().filter('name = ', name).get()
+            if already_exists(obj, self.instance):
+                raise ValidationError('A championship with this name already exists')
+        return self.clean_data
 
 class RallyForm(djangoforms.ModelForm):
     class Meta:
         model = models.Rally
         exclude = ['champ']
 
+    def clean(self):
+        name = self.clean_data.get('name')
+        if not name:
+            raise ValidationError('Name field is required')
+        champ = self.instance.champ
+        obj = champ.rally_set.filter('name = ', name).get()
+        if already_exists(obj, self.instance):
+            raise ValidationError('A rally with this name already exists')
+        sdate = self.clean_data.get('start_date')
+        edate = self.clean_data.get('end_date')
+        if not sdate or not edate:
+            raise ValidationError('Start and end date fields are required (format yyyy-mm-dd)')
+        if sdate > edate:
+            raise ValidationError('Start date must lie before end date')
+        count = self.clean_data['stage_count']
+        names = self.clean_data.get('stage_names')
+        names_count = len(names.split()) if names else 0
+        if names_count != count:
+            raise ValidationError('Stage count (%d) does not match number of stage names (%d)' % (count, names_count))
+        return self.clean_data
+
 class DriverForm(djangoforms.ModelForm):
     class Meta:
         model = models.Driver
         exclude = ['champ', 'car']
+    
+    def clean(self):
+        member = self.clean_data.get('member')
+        if not member:
+            raise ValidationError('Member field is required')
+        champ = self.instance.champ
+        obj = champ.driver_set.filter('member = ', member).get()
+        if already_exists(obj, self.instance):
+            raise ValidationError('A driver for this member already exists')
+        obj = champ.driver_set.filter('plugin_id = ', self.clean_data['plugin_id']).get()
+        if already_exists(obj, self.instance):
+            raise ValidationError('A driver with this plugin id already exists')
+        car_class = self.clean_data['car_class']
+        if not car_class in champ.car_classes:
+            raise ValidationError('Car class %s not allowed in this championship' % car_class)
+        return self.clean_data

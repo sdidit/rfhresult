@@ -28,6 +28,19 @@ def notify_result_manager_deleted(user):
               % (user, user.email()))
 
 
+def stat_props():
+    stats = memcache.get_stats()
+    hits = stats['hits']
+    misses = stats['misses']
+    total = hits + misses
+    if total:
+        hit_ratio = (hits * 100) / total
+    else:
+        hit_ratio = 0
+    stats['hit_ratio'] = hit_ratio
+    stats['oldest_item_age'] = int(stats['oldest_item_age'] / 60)
+    return stats
+
     
 # base form for admin forms
 class AdminFormHandler(webapp.RequestHandler):
@@ -38,31 +51,22 @@ class AdminFormHandler(webapp.RequestHandler):
                 'form': form,
             })))
 
+
 class AdminHandler(webapp.RequestHandler):
     def get(self):
-        stats = memcache.get_stats()
-        hits = stats['hits']
-        misses = stats['misses']
-        total = hits + misses
-        if total:
-            hit_ratio = (hits * 100) / total
-        else:
-            hit_ratio = 0
-        stats['hit_ratio'] = hit_ratio
-        stats['oldest_item_age'] = int(stats['oldest_item_age'] / 60)
         props = create_props({
                 'title': 'Admin Console',
             })
-        props.update(stats)
+        props.update(stat_props())
         self.response.out.write(template.render(
             settings.admin_template_path('admin.html'), props))
-
 
 class FlushCacheHandler(webapp.RequestHandler):
     def get(self):
         memcache.flush_all()
         message = 'Cache has been flushed'
         self.redirect('/admin/')
+
         
 class ResultManagerListHandler(webapp.RequestHandler):
     def get(self):
@@ -80,15 +84,9 @@ class AddResultManagerHandler(AdminFormHandler):
     def post(self):
         form = admin_forms.ResultManagerForm(self.request.POST)
         if form.is_valid():
-            obj = form.save(commit = False)
-            old_obj = obj.find()
-            if not old_obj:
-                obj.put()
-                notify_result_manager_added(obj.user)
-                self.redirect('/admin/manager/')
-            else:
-                form.errors['__all__'] = 'Error adding result manager: A result manager with this account already exists'
-                self.render_form(form)
+            obj = form.save()
+            notify_result_manager_added(obj.user)
+            self.redirect('/admin/manager/')
         else:
             self.render_form(form)
         
@@ -100,7 +98,7 @@ class DeleteResultManagerHandler(webapp.RequestHandler):
             notify_result_manager_deleted(obj.user)
         self.redirect('/admin/manager/')
 
-
+        
 class MemberListHandler(webapp.RequestHandler):
     def get(self):
         self.response.out.write(template.render(
@@ -117,14 +115,8 @@ class AddMemberHandler(AdminFormHandler):
     def post(self):
         form = admin_forms.MemberForm(self.request.POST)
         if form.is_valid():
-            obj = form.save(commit = False)
-            old_obj = obj.find()
-            if not old_obj:
-                obj.put()
-                self.redirect('/admin/member/')
-            else:
-                form.errors['__all__'] = 'Error adding member: A member with this name already exists'
-                self.render_form(form)
+            form.save()
+            self.redirect('/admin/member/')
         else:
             self.render_form(form)
         
@@ -132,21 +124,13 @@ class EditMemberHandler(AdminFormHandler):
     def render_form(self, form):
         super(EditMemberHandler, self).render_form(form, 'member_edit.html', 'Edit Member')
     def get(self, obj_id):
-        obj = models.Member.get(obj_id)
-        self.render_form(admin_forms.MemberForm(instance = obj))
+        self.render_form(admin_forms.MemberForm(instance = models.Member.get(obj_id)))
     def post(self, obj_id):
-        obj = models.Member.get(obj_id)
-        form = admin_forms.MemberForm(self.request.POST, instance = obj)
+        form = admin_forms.MemberForm(self.request.POST, instance = models.Member.get(obj_id))
         if form.is_valid():
-            obj = form.save(commit = False)
-            old_obj = obj.find()
-            if not old_obj or obj.key() == old_obj.key():
-                obj.put()
-                #rally_util.clear_cache()
-                self.redirect('/admin/member/')
-            else:
-                form.errors['__all__'] = 'Error editing member: A member with this name already exists'
-                self.render_form(form)
+            form.save()
+            #rally_util.clear_cache()
+            self.redirect('/admin/member/')
         else:
             self.render_form(form)
         
@@ -165,7 +149,7 @@ class DeleteMemberHandler(webapp.RequestHandler):
             #rally_util.clear_cache()
         self.redirect('/admin/member/')
 
-        
+
 class ChampListHandler(webapp.RequestHandler):
     def get(self):
         self.response.out.write(template.render(
@@ -182,14 +166,8 @@ class AddChampHandler(AdminFormHandler):
     def post(self):
         form = admin_forms.ChampForm(self.request.POST)
         if form.is_valid():
-            obj = form.save(commit = False)
-            old_obj = obj.find()
-            if not old_obj or obj.key() == old_obj.key():
-                obj.put()
-                self.redirect('/admin/champ/')
-            else:
-                form.errors['__all__'] = 'Error adding championship: A championship with this name already exists'
-                self.render_form(form)
+            form.save()
+            self.redirect('/admin/champ/')
         else:
             self.render_form(form)
         
@@ -203,20 +181,12 @@ class EditChampHandler(webapp.RequestHandler):
                 'drivers': form.instance.driver_set.order('plugin_id'),
             })))
     def get(self, obj_id):
-        obj = models.Champ.get(obj_id)
-        self.render_form(admin_forms.ChampForm(instance = obj))
+        self.render_form(admin_forms.ChampForm(instance = models.Champ.get(obj_id)))
     def post(self, obj_id):
-        obj = models.Champ.get(obj_id)
-        form = admin_forms.ChampForm(self.request.POST, instance = obj)
+        form = admin_forms.ChampForm(self.request.POST, instance = models.Champ.get(obj_id))
         if form.is_valid():
-            obj = form.save(commit = False)
-            old_obj = obj.find()
-            if not old_obj or obj.key() == old_obj.key():
-                obj.put()
-                self.redirect('/admin/champ/')
-            else:
-                form.errors['__all__'] = 'Error editing championship: A championship with this name already exists'
-                self.render_form(form)
+            form.save()
+            self.redirect('/admin/champ/')
         else:
             self.render_form(form)
 
@@ -235,35 +205,40 @@ class DeleteChampHandler(webapp.RequestHandler):
         self.redirect('/admin/champ/')
 
         
-class AddRallyHandler(AdminFormHandler):
-    def render_form(self, form):
-        super(AddRallyHandler, self).render_form(form, 'rally_add.html', 'Add Rally')
+
+class ChampSubFormHandler(webapp.RequestHandler):
+    def render_form(self, form, champ, tmpl, title):
+        self.response.out.write(template.render(
+            settings.admin_template_path(tmpl), create_props({
+                'title': title,
+                'form': form,
+                'champ': champ,
+            })))
+        
+class AddRallyHandler(ChampSubFormHandler):
+    def render_form(self, form, champ):
+        super(AddRallyHandler, self).render_form(form, champ, 'rally_add.html', 'Add Rally')
     def get(self, champ_id):
-        rally = models.Rally(name = 'New rally', champ = models.Champ.get(champ_id))
-        self.render_form(admin_forms.RallyForm(instance = rally))
+        self.render_form(admin_forms.RallyForm(), models.Champ.get(champ_id))
     def post(self, champ_id):
-        form = admin_forms.RallyForm(self.request.POST)
-        form.champ = champ_id
+        champ = models.Champ.get(champ_id)
+        form = admin_forms.RallyForm(self.request.POST, instance = models.Rally(champ = champ))
         if form.is_valid():
-            obj = form.save(commit = False)
-            obj.champ = models.Champ.get(champ_id)
-            obj.put()
+            form.save()
+            #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
-            self.render_form(form)
+            self.render_form(form, champ)
         
-class EditRallyHandler(AdminFormHandler):
+class EditRallyHandler(ChampSubFormHandler):
     def render_form(self, form):
-        super(EditRallyHandler, self).render_form(form, 'rally_edit.html', 'Edit Rally')
+        super(EditRallyHandler, self).render_form(form, form.instance.champ, 'rally_edit.html', 'Edit Rally')
     def get(self, champ_id, obj_id):
-        rally = models.Rally.get(obj_id)
-        self.render_form(admin_forms.RallyForm(instance = rally))
+        self.render_form(admin_forms.RallyForm(instance = models.Rally.get(obj_id)))
     def post(self, champ_id, obj_id):
-        obj = models.Rally.get(obj_id)
-        form = admin_forms.RallyForm(self.request.POST, instance = obj)
+        form = admin_forms.RallyForm(self.request.POST, instance = models.Rally.get(obj_id))
         if form.is_valid():
-            obj = form.save(commit = False)
-            obj.put()
+            form.save()
             #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
@@ -283,37 +258,32 @@ class DeleteRallyHandler(AdminFormHandler):
             obj.delete()
         self.redirect('/admin/champ/' + champ_id + '/')
 
-        
-class AddDriverHandler(AdminFormHandler):
-    def render_form(self, form):
-        super(AddDriverHandler, self).render_form(form, 'driver_add.html', 'Add Driver')
+
+class AddDriverHandler(ChampSubFormHandler):
+    def render_form(self, form, champ):
+        super(AddDriverHandler, self).render_form(form, champ, 'driver_add.html', 'Add Driver')
     def get(self, champ_id):
-        driver = models.Driver(champ = models.Champ.get(champ_id))
-        self.render_form(admin_forms.DriverForm(instance = driver))
+        champ = models.Champ.get(champ_id)
+        self.render_form(admin_forms.DriverForm(), champ)
     def post(self, champ_id):
-        form = admin_forms.DriverForm(self.request.POST)
-        form.champ = champ_id
+        champ = models.Champ.get(champ_id)
+        form = admin_forms.DriverForm(self.request.POST, instance = models.Driver(champ = champ))
         if form.is_valid():
-            obj = form.save(commit = False)
-            obj.champ = models.Champ.get(champ_id)
-            obj.put()
+            form.save()
             #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
-            self.render_form(form)
-        
-class EditDriverHandler(AdminFormHandler):
+            self.render_form(form, champ)
+
+class EditDriverHandler(ChampSubFormHandler):
     def render_form(self, form):
-        super(EditDriverHandler, self).render_form(form, 'driver_edit.html', 'Edit Driver')
+        super(EditDriverHandler, self).render_form(form, form.instance.champ, 'driver_edit.html', 'Edit Driver')
     def get(self, champ_id, obj_id):
-        driver = models.Driver.get(obj_id)
-        self.render_form(admin_forms.DriverForm(instance = driver))
+        self.render_form(admin_forms.DriverForm(instance = models.Driver.get(obj_id)))
     def post(self, champ_id, obj_id):
-        obj = models.Driver.get(obj_id)
-        form = admin_forms.DriverForm(self.request.POST, instance = obj)
+        form = admin_forms.DriverForm(self.request.POST, instance = models.Driver.get(obj_id))
         if form.is_valid():
-            obj = form.save(commit = False)
-            obj.put()
+            form.save()
             #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
         else:

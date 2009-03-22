@@ -13,18 +13,12 @@ class MyModel(db.Model):
 class ResultManager(MyModel):
     user = db.UserProperty(required = True)
 
-    def find(self):
-        return ResultManager.all().filter('user = ', self.user).get()
-    
     def __unicode__(self):
         return self.user
     
 class Member(MyModel):
     name = db.StringProperty(required = True)
     country = db.StringProperty(choices = ('be', 'de', 'es', 'fr', 'it', 'nl'), default = 'nl', required = True)
-
-    def find(self):
-        return Member.all().filter('name = ', self.name).get()
 
     def __unicode__(self):
         return self.name
@@ -35,9 +29,6 @@ class Champ(MyModel):
     car_classes = db.StringListProperty()
     external_link = db.LinkProperty()
 #    points = db.ListProperty(int)
-
-    def find(self):
-        return Champ.all().filter('name = ', self.name).get()
 
     def get_driver(self, plugin_id):
         return self.driver_set.filter('plugin_id = ', plugin_id).get()
@@ -55,7 +46,7 @@ class Champ(MyModel):
     
 class Driver(MyModel):
     member = db.ReferenceProperty(Member)
-    champ = db.ReferenceProperty(Champ)
+    champ = db.ReferenceProperty(Champ, required = True)
     active = db.BooleanProperty(default = True)
     plugin_id = db.StringProperty()
     car_class = db.StringProperty(choices = ALL_CLASSES, required = True, default = 'A8')
@@ -67,8 +58,9 @@ class Driver(MyModel):
         return self.plugin_id
     
 class Rally(MyModel):
-    name = db.StringProperty(required = True)
-    champ = db.ReferenceProperty(Champ)
+    name = db.StringProperty()
+    short_name = db.StringProperty()
+    champ = db.ReferenceProperty(Champ, required = True)
     start_date = db.DateProperty()
     end_date = db.DateProperty()
     stage_count = db.IntegerProperty(default = 6)

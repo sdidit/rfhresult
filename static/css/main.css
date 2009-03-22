@@ -1,7 +1,3 @@
-table th { background-color:#fa4; }
-table.member { background-color:#fff; }
-table.member td { font-size:14px; }
-table.champ { background-color:#fff; }
-table.champ td { font-size:14px; }
 .row1 { background:#fe7; }
 .row2 { background:#fe9; }
+table.standings td.points { text-align:right; }
