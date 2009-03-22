@@ -12,7 +12,6 @@ def main():
         ('/logout/', views.LogoutHandler),
         ('/members/', views.MemberListHandler),
         ('/champ/(.*)/rally/(.*)/results/', views.RallyResultsHandler),
-        ('/champ/(.*)/rally/(.*)/results/(\d\d?)/', views.RallyStageResultsHandler),
         #('/champ/(.*)/drivers/', views.ChampDriversHandler),
         #('/champ/(.*)/results/', views.ChampResultsHandler),
         ('/champ/(.*)/', views.ChampHandler),

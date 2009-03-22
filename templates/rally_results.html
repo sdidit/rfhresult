@@ -17,7 +17,7 @@ Stage:
   {% ifequal stage ss %}
     {{ stage }}
   {% else %}
-    <a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/{{ stage }}/">{{ stage }}</a>
+    <a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/?stage={{ stage }}">{{ stage }}</a>
   {% endifequal %}
   |
 {% endfor %}

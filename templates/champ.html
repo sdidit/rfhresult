@@ -60,7 +60,7 @@
       <td>
         <table class="stages">
           {% for stage in rally.stage_names %}
-            <tr><td><a href="rally/{{ rally.key }}/results/{{ forloop.counter }}/">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
+            <tr><td><a href="rally/{{ rally.key }}/results/?stage={{ forloop.counter }}">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
           {% endfor %}
         </table
       </td>
