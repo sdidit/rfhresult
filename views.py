@@ -123,21 +123,24 @@ class RawRallyResultsHandler(webapp.RequestHandler):
                 'results': results,
             })))
 
-#class CSVRallyResultsHandler(webapp.RequestHandler):
-    #def get(self, champ_id, rally_id):
-        #champ = models.Champ.get(champ_id)
-        #rally = models.Rally.get(rally_id)
-        #cls = self.request.get('class')
-        #if cls and not cls in champ.car_classes:
-            #cls = None
-        #stage = self.request.get('stage')
-        #try:
-            #ss = int(stage) if stage else 0
-        #except ValueError:
-            #ss = 0
-        #if ss < 0 or ss > rally.stage_count:
-            #ss = 0
+class CSVRallyResultsHandler(webapp.RequestHandler):
+    def get(self, champ_id, rally_id):
+        champ = models.Champ.get(champ_id)
+        rally = models.Rally.get(rally_id)
+        cls = self.request.get('class')
+        if cls and not cls in champ.car_classes:
+            cls = None
+        stage = self.request.get('stage')
+        try:
+            ss = int(stage) if stage else 0
+        except ValueError:
+            ss = 0
+        if ss < 0 or ss > rally.stage_count:
+            ss = 0
         
-        ## get results from plugin site
-        #results = rally_util.csv_results(champ, rally, cls, ss)
-        #self.response.out.write(results)
+        self.response.headers['Content-Type'] = 'text/csv'
+
+        results = rally_util.csv_results(champ, rally, cls, True)
+        for result in results:
+            self.response.out.write(', '.join(result) + '\n')
+                

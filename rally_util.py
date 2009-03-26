@@ -119,8 +119,32 @@ def displayable_results(champ, rally, cls, stage, raw):
     results = cached_results(champ, rally, cls, stage, raw)
     
     # convert to full result
-    return filter(lambda d: d is not None, map(full_result, results))
+    #return filter(lambda d: d is not None, map(full_result, results))
+    return map(full_result, results)
 
+def csv_results(champ, rally, cls, raw = False):
+    drivers = champ.plugin_id_driver_map()
+    def full_result(result):
+        plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2 = result
+        if not country in models.ALL_COUNTRIES:
+            country = '-'
+        if not raw:
+            driver = drivers.get(plugin_id)
+            if driver is not None:
+                name = driver.member.name
+                country = driver.member.country
+        #split1 = time_util.format_time(t1)
+        #split2 = time_util.format_time(t2)
+        time = time_util.format_time(t3)
+        diff1 = time_util.format_time(d1)
+        diff2 = time_util.format_time(d2)
+        return (name, plugin_id, country, car_class, car, time, diff1, diff2)
+
+    results = cached_results(champ, rally, cls, 0, raw)
+    
+    # convert to full result
+    return map(full_result, results)
+    
 
 def cached_results(champ, rally, cls, stage, raw):
     key = make_results_key(rally, cls, stage, raw)
