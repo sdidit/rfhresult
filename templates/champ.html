@@ -3,7 +3,6 @@
 {% block champ_sub %}
 
 <h2>{% if class %}{{ class }}{% else %}Overall{% endif %} standings</h2>
-
 {% if standings %}
 <table class="standings">
   <colgroup span="4" width="0*">
@@ -31,50 +30,6 @@
         <td class="points">{% ifequal rp 0 %}-{% else %}{{ rp }}{% endifequal %}</td>
       {% endfor %}
       <td class="points"><b>{{ s.points }}</b></td>
-    </tr>
-  {% endfor %}
-</table>
-{% else %}
-  <p>Not available.</p>
-{% endif %}
-
-<h2>{% if class %}{{ class }} results{% else %}Results{% endif %}</h2>
-<table class="results">
-  <tr><th></th><th>Name</th><th>Date</th><th>Stages</th></tr>
-  {% for rally in rallies %}
-    <tr>
-      <td>{{ forloop.counter }}</td>
-      <td>
-        {{ rally.name|escape }}
-        <ul>
-        <li><a href="rally/{{ rally.key }}/results/?class={{ class }}">Results</a></li>
-        <li><a href="rally/{{ rally.key }}/results/raw/?class={{ class }}">Raw results</a></li>
-        <li><a href="rally/{{ rally.key }}/results/csv/?class={{ class }}">CSV results</a></li>
-        </ul>
-      </td>
-      <td>{{ rally.start_date }} - {{ rally.end_date }}</td>
-      <td>
-        <table class="stages">
-          {% for stage in rally.stage_names %}
-            <tr><td><a href="rally/{{ rally.key }}/results/?class={{ class }}&stage={{ forloop.counter }}">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
-          {% endfor %}
-        </table
-      </td>
-    </tr>
-  {% endfor %}
-</table>
-
-<h2>{% if class %}{{ class }} participants{% else %}Participants{% endif %}</h2>
-{% if drivers.count %}
-<table class="participants">
-  <tr><th></th><th>ID</th><th colspan="2">Name</th><th>Class</th></tr>
-  {% for driver in drivers %}
-    <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
-      <td>{{ forloop.counter }}</td>
-      <td>{{ driver.plugin_id|escape }}</td>
-      <td><img src="/images/flags/{{ driver.member.country }}.gif" alt="{{ obj.country }}"/></td>
-      <td>{{ driver.member.name|escape }}</td>
-      <td>{{ driver.car_class|escape }}</td>
     </tr>
   {% endfor %}
 </table>

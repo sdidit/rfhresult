@@ -1,5 +1,6 @@
 .row1 { background:#fe7; }
 .row2 { background:#fe9; }
 table.standings td.points { text-align:right; }
-.navclass { font-size:11pt; white-space:nowrap; background-color:#fe9; border-top:solid 1px #840; }
-.navstage { font-size:11pt; white-space:nowrap; background-color:#fe7; border-top:solid 1px #840; }
+.navsub { font-size:13pt; white-space:nowrap; background-color:#fa4; border-top:solid 1px #840; padding:6px; }
+.navclass { font-size:11pt; white-space:nowrap; background-color:#fe9; border-top:solid 1px #840; padding:2px; }
+.navstage { font-size:11pt; white-space:nowrap; background-color:#fe7; border-top:solid 1px #840; padding:2px; }

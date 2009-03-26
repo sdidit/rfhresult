@@ -8,6 +8,12 @@
   {% if champ.external_link %}<li><a href="{{ champ.external_link }}" target="_blank">External link</a></li>{% endif %}
 </ul>
 
+<p class="navsub">
+<a href="/champ/{{ champ.key }}/?class={{ class }}"><b>Standings</b></a>&nbsp;&nbsp;&nbsp;
+<a href="/champ/{{ champ.key }}/results/?class={{ class }}"><b>Results</b></a>&nbsp;&nbsp;&nbsp;
+<a href="/champ/{{ champ.key }}/drivers/?class={{ class }}"><b>Participants</b></a>
+</p>
+
 <p class="navclass">
 <b>class</b>:
 {% if class %}

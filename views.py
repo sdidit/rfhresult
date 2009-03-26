@@ -46,7 +46,7 @@ class ChampListHandler(webapp.RequestHandler):
                 'objects': models.Champ.all().order('name'),
             })))
 
-class ChampHandler(webapp.RequestHandler):
+class ChampStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
         cls = self.request.get('class')
@@ -59,7 +59,35 @@ class ChampHandler(webapp.RequestHandler):
                 'class': cls,
                 'rallies': champ.rally_set.order('start_date'),
                 'standings': rally_util.cached_displayable_standings(champ, cls),
+            })))
+
+class ChampDriversHandler(webapp.RequestHandler):
+    def get(self, obj_id):
+        champ = models.Champ.get(obj_id)
+        cls = self.request.get('class')
+        if cls and not cls in champ.car_classes:
+            cls = None
+        self.response.out.write(template.render(
+            settings.template_path('champ_drivers.html'), create_props({
+                'title': unicode(champ),
+                'champ': champ,
+                'class': cls,
+                'rallies': champ.rally_set.order('start_date'),
                 'drivers': champ.participants(cls).order('plugin_id'),
+            })))
+
+class ChampResultsHandler(webapp.RequestHandler):
+    def get(self, obj_id):
+        champ = models.Champ.get(obj_id)
+        cls = self.request.get('class')
+        if cls and not cls in champ.car_classes:
+            cls = None
+        self.response.out.write(template.render(
+            settings.template_path('champ_results.html'), create_props({
+                'title': unicode(champ),
+                'champ': champ,
+                'class': cls,
+                'rallies': champ.rally_set.order('start_date'),
             })))
 
 
