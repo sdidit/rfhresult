@@ -1,16 +1,9 @@
-{% extends "base.html" %}
+{% extends "main_base.html" %}
 
-{% block css %}
-{{ block.super }}
-<link rel="stylesheet" href="/css/main.css" type="text/css"/>
-{% endblock %}
-
-{% block content %}
-
-<h1>Welcome</h1>
+{% block main_sub %}
 
 <p>
-This is the Rallying For Holland Results site.
+Welcome to the Rallying For Holland Results site.
 </p>
 
 <h2>Results</h2>
@@ -29,6 +22,5 @@ You will be identified using your Google User account. Result managers can only 
 If you are an administrator you can login to the <a href="/admin/">admin console page</a> to manage drivers, championships and rallies.
 You will be identified using your Google User account.
 </p>
-
 
 {% endblock %}

@@ -92,3 +92,52 @@ class RallyResultsHandler(webapp.RequestHandler):
                 'stages': range(1, rally.stage_count + 1),
                 'results': results,
             })))
+
+class RawRallyResultsHandler(webapp.RequestHandler):
+    def get(self, champ_id, rally_id):
+        champ = models.Champ.get(champ_id)
+        rally = models.Rally.get(rally_id)
+        cls = self.request.get('class')
+        if cls and not cls in champ.car_classes:
+            cls = None
+        stage = self.request.get('stage')
+        try:
+            ss = int(stage) if stage else 0
+        except ValueError:
+            ss = 0
+        if ss < 0 or ss > rally.stage_count:
+            ss = 0
+        
+        # get results from plugin site
+        results = rally_util.cached_displayable_results(champ, rally, cls, ss, True)
+
+        self.response.out.write(template.render(
+            settings.template_path('rally_results.html'), create_props({
+                'title': 'Raw results for ' + rally.name,
+                'champ': champ,
+                'rally': rally,
+                'class': cls,
+                'stage': ss,
+                'stage_name': rally.stage_names[ss - 1] if ss else None,
+                'stages': range(1, rally.stage_count + 1),
+                'results': results,
+            })))
+
+#class CSVRallyResultsHandler(webapp.RequestHandler):
+    #def get(self, champ_id, rally_id):
+        #champ = models.Champ.get(champ_id)
+        #rally = models.Rally.get(rally_id)
+        #cls = self.request.get('class')
+        #if cls and not cls in champ.car_classes:
+            #cls = None
+        #stage = self.request.get('stage')
+        #try:
+            #ss = int(stage) if stage else 0
+        #except ValueError:
+            #ss = 0
+        #if ss < 0 or ss > rally.stage_count:
+            #ss = 0
+        
+        ## get results from plugin site
+        #results = rally_util.csv_results(champ, rally, cls, ss)
+        #self.response.out.write(results)

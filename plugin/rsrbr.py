@@ -28,8 +28,10 @@ stage_regex = re.compile( \
     '<td .*>\s*(\S+)\s*&nbsp;\s*</td>\s*' + \
     '<td .*><b>\s*(\S+)\s*&nbsp;\s*</b></td>')
 
+# mmm:ss.hh (hours are not included)
 time_regex = re.compile('(\d+):(\d\d)\.(\d\d)')
 
+# all packs not in this dict will have a class equal to first 2 characters of pack
 pack_to_class = {
     'GT10_1'    : 'A8',
     'F2000_12_1': 'N1',
@@ -40,8 +42,18 @@ pack_to_class = {
     'F2000_14_2': 'N3',
     }
 
+country_to_code = {
+    'pay': 'nl',
+    'hog': 'hu',
+    'all': 'ge',
+    'sui': 'ch',
+    }
+
 def parse_car_class(pack):
     return pack_to_class.get(pack) or pack[:2]
+
+def parse_country(country):
+    return country_to_code.get(country) or country[:2]
 
 def parse_time(s):
     m = time_regex.match(s)
@@ -54,22 +66,24 @@ def results(name, ss = 0):
     if ss == 0:
         def convert_rally(result):
             plugin_id, country, name, mod, pack, car, time = result
-            return (plugin_id, parse_car_class(pack), car, time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+            return (plugin_id, name, parse_country(country), parse_car_class(pack), car, time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
         convert = convert_rally
         stage = 'All'
+        suffix = ''
         regex = all_regex
     else:
         def convert_stage(result):
             plugin_id, country, name, mod, pack, car, split1, split2, time = result
-            return (plugin_id, parse_car_class(pack), car, parse_time(split1), parse_time(split2), parse_time(time))
+            return (plugin_id, name, parse_country(country), parse_car_class(pack), car, parse_time(split1), parse_time(split2), parse_time(time))
         convert = convert_stage
         stage = str(ss)
+        suffix = ' SS' + stage
         regex = stage_regex
     params = { 'cmbNumero': name, 'cmbNumber': stage, 'cmbAfter': 'All', 'Submit': 'Send' }
     try:
-        if ss == 0 and tmp_rally_url:
+        if tmp_rally_url:
             # use different url for now
-            content = urllib2.urlopen(tmp_rally_url + urllib.quote(name) + '.html').read()
+            content = urllib2.urlopen(tmp_rally_url + urllib.quote(name + suffix) + '.html').read()
         else:
             content = urllib2.urlopen(plugin_url, data = urllib.urlencode(params)).read()
         return map(convert, regex.findall(content))

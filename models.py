@@ -4,6 +4,9 @@ from django.conf import settings
 import datetime
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
+ALL_COUNTRIES = ('-', 'be', 'ch', 'de', 'dk', 'es', 'fi', 'fr', 'hu', 'it', 'nl')
+ALL_PLUGINS = ('RSRBR', 'RBRTM')
+
 
 class MyModel(db.Model):
     def __str__(self):
@@ -18,14 +21,14 @@ class ResultManager(MyModel):
     
 class Member(MyModel):
     name = db.StringProperty(required = True)
-    country = db.StringProperty(choices = ('be', 'de', 'es', 'fr', 'it', 'nl'), default = 'nl', required = True)
+    country = db.StringProperty(choices = ALL_COUNTRIES, default = 'nl', required = True)
 
     def __unicode__(self):
         return self.name
     
 class Champ(MyModel):
     name = db.StringProperty(required = True)
-    plugin = db.StringProperty(required = True, choices = ('RSRBR', 'RBRTM'), default = 'RSRBR')
+    plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
     car_classes = db.StringListProperty()
     external_link = db.LinkProperty()
 #    points = db.ListProperty(int)
@@ -40,6 +43,9 @@ class Champ(MyModel):
         return members
         #dutch_members = list(Member.all().filter('country IN ', ('nl', 'be')))
         #return set(map(lambda driver: driver.plugin_id, self.driver_set.filter('member IN ', dutch_members)))
+    
+    def plugin_id_driver_map(self):
+        return dict(map(lambda driver: (driver.plugin_id, driver), self.participants()))
     
     def plugin_ids(self):
         return set(map(lambda driver: driver.plugin_id, self.participants()))

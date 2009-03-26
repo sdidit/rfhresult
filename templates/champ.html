@@ -1,35 +1,6 @@
-{% extends "base.html" %}
+{% extends "champ_base.html" %}
 
-{% block css %}
-{{ block.super }}
-<link rel="stylesheet" href="/css/main.css" type="text/css"/>
-{% endblock %}
-
-{% block content %}
-
-<h1>{{ title }}</h1>
-<ul>
-  <li>Plugin: {{ champ.plugin|escape }}</li>
-  <li>Allowed classes: {{ champ.car_classes|join:", "|escape }}</li>
-  {% if champ.external_link %}<li><a href="{{ champ.external_link }}" target="_blank">External link</a></li>{% endif %}
-</ul>
-
-<p class="navclass">
-<b>class</b>:
-{% if class %}
-  <a href="?class=">Overall</a> 
-{% else %}
-  Overall
-{% endif %}
-{% for cls in champ.car_classes %}
-  |
-  {% ifequal cls class %}
-    {{ cls }}
-  {% else %}
-    <a href="?class={{ cls }}">{{ cls }}</a>
-  {% endifequal %}
-{% endfor %}
-</p>
+{% block champ_sub %}
 
 <h2>{% if class %}{{ class }}{% else %}Overall{% endif %} standings</h2>
 
@@ -73,7 +44,13 @@
   {% for rally in rallies %}
     <tr>
       <td>{{ forloop.counter }}</td>
-      <td><a href="rally/{{ rally.key }}/results/?class={{ class }}">{{ rally.name|escape }}</a></td>
+      <td>
+        {{ rally.name|escape }}
+        <ul>
+        <li><a href="rally/{{ rally.key }}/results/?class={{ class }}">Results</a></li>
+        <li><a href="rally/{{ rally.key }}/results/raw/?class={{ class }}">Raw results</a></li>
+        </ul>
+      </td>
       <td>{{ rally.start_date }} - {{ rally.end_date }}</td>
       <td>
         <table class="stages">
@@ -103,7 +80,5 @@
 {% else %}
   <p>Not available.</p>
 {% endif %}
-
-<p><a href="/champ/">Back</a></p>
 
 {% endblock %}

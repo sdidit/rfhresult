@@ -1,13 +1,7 @@
-{% extends "base.html" %}
+{% extends "main_base.html" %}
 
-{% block css %}
-{{ block.super }}
-<link rel="stylesheet" href="/css/main.css" type="text/css"/>
-{% endblock %}
+{% block main_sub %}
 
-{% block content %}
-
-<h1>{{ title }}</h1>
 <p class="navclass">
 <b>class</b>:
 {% if class %}
