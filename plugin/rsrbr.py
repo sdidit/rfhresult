@@ -4,7 +4,8 @@ import logging
 import re
 import time_util
 
-plugin_url = 'http://rallyesim.com/rsrbrlive09/classement_general.asp'
+#plugin_url = 'http://rallyesim.com/rsrbrlive09/classement_general.asp'
+plugin_url = 'http://94.125.163.37/rsrbrlive09/classement_general.asp'
 
 # temporarily get rally results from here, else we get a timeout
 tmp_rally_url = 'http://www.xs4all.nl/~rsdi/rfh/'
@@ -83,12 +84,17 @@ def results(name, ss = 0):
     try:
         if tmp_rally_url:
             # use different url for now
-            content = urllib2.urlopen(tmp_rally_url + urllib.quote(name + suffix) + '.html').read()
+            try:
+                content = urllib2.urlopen(tmp_rally_url + urllib.quote(name + suffix) + '.html').read()
+            except urllib2.URLError, e:
+                if ss == 0:
+                    return ()
+                content = urllib2.urlopen(plugin_url, data = urllib.urlencode(params)).read()
         else:
             content = urllib2.urlopen(plugin_url, data = urllib.urlencode(params)).read()
         return map(convert, regex.findall(content))
     except urllib2.URLError, e:
-        logging.exception('Could not get results', e)
+        #logging.exception('Could not get results', e)
         return ()
 
   
