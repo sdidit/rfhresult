@@ -30,6 +30,7 @@ class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
     car_classes = db.StringListProperty()
+    relevant_rally_count = db.IntegerProperty()
     external_link = db.LinkProperty()
 #    points = db.ListProperty(int)
 

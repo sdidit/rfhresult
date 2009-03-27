@@ -75,15 +75,21 @@ def standings(champ, cls):
     rallies = champ.rally_set.order('start_date')
     count = rallies.count()
     standings = {}
+    # calculate driver points for each rally
     for r, rally in enumerate(rallies):
         results = cached_results(champ, rally, cls, 0, False)
         for i, result in enumerate(results):
             plugin_id = result[0]
             points = i < points_len and POINTS[i] or 0
-            plist = standings.get(plugin_id) or [0] * (count + 1)
+            plist = standings.get(plugin_id) or [0] * count
             plist[r] = points
-            plist[-1] += points
             standings[plugin_id] = plist
+    # calculate total points, including the best relevant rally results only
+    # total points are appended to the end of the rally points list
+    relevant_rally_count = champ.relevant_rally_count or count
+    for plist in standings.values():
+        plist.append(sum(sorted(plist, reverse = True)[:relevant_rally_count]))
+    # sort on drivers with most total points
     return sorted(standings.items(), key = lambda entry: entry[1][-1], reverse = True)
         
     
