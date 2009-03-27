@@ -32,6 +32,7 @@ class Champ(MyModel):
     car_classes = db.StringListProperty()
     relevant_rally_count = db.IntegerProperty()
     external_link = db.LinkProperty()
+    rules_link = db.LinkProperty()
 #    points = db.ListProperty(int)
 
     def get_driver(self, plugin_id):
