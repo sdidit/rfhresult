@@ -152,7 +152,7 @@ class RawRallyResultsHandler(webapp.RequestHandler):
             })))
 
 class CSVRallyResultsHandler(webapp.RequestHandler):
-    def get(self, champ_id, rally_id):
+    def get(self, champ_id, rally_id, name):
         champ = models.Champ.get(champ_id)
         rally = models.Rally.get(rally_id)
         cls = self.request.get('class')
@@ -170,5 +170,5 @@ class CSVRallyResultsHandler(webapp.RequestHandler):
 
         results = rally_util.csv_results(champ, rally, cls, True)
         for result in results:
-            self.response.out.write(', '.join(result) + '\n')
+            self.response.out.write(', '.join(result) + '\r\n')
                 

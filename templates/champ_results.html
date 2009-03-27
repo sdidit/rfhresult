@@ -12,16 +12,16 @@
       <td>
         {{ rally.name|escape }}
         <ul>
-        <li><a href="rally/{{ rally.key }}/results/?class={{ class }}">Results</a></li>
-        <li><a href="rally/{{ rally.key }}/results/raw/?class={{ class }}">Raw results</a></li>
-        <li><a href="rally/{{ rally.key }}/results/csv/?class={{ class }}">CSV results</a></li>
+        <li><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/?class={{ class }}">Results</a></li>
+        <li><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/raw/?class={{ class }}">Raw results</a></li>
+        <li><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/csv/{{ rally.name|escape }}{% if class %} {{ class }}{% endif %}.csv?class={{ class }}">CSV results</a></li>
         </ul>
       </td>
       <td>{{ rally.start_date }} - {{ rally.end_date }}</td>
       <td>
         <table class="stages">
           {% for stage in rally.stage_names %}
-            <tr><td><a href="rally/{{ rally.key }}/results/?class={{ class }}&stage={{ forloop.counter }}">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
+            <tr><td><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/?class={{ class }}&stage={{ forloop.counter }}">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
           {% endfor %}
         </table
       </td>
