@@ -5,7 +5,6 @@
 <ul>
   <li>Plugin: {{ champ.plugin|escape }}</li>
   <li>Allowed classes: {{ champ.car_classes|join:", "|escape }}</li>
-  {% if champ.rules_link %}<li><a href="{{ champ.rules_link }}">Rules</a></li>{% endif %}
   {% if champ.external_link %}<li><a href="{{ champ.external_link }}">External link</a></li>{% endif %}
 </ul>
 
