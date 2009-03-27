@@ -86,7 +86,7 @@ def standings(champ, cls):
             standings[plugin_id] = plist
     # calculate total points, including the best relevant rally results only
     # total points are appended to the end of the rally points list
-    relevant_rally_count = champ.relevant_rally_count or count
+    relevant_rally_count = min(count, champ.relevant_rally_count) if champ.relevant_rally_count > 0 else count
     for plist in standings.values():
         plist.append(sum(sorted(plist, reverse = True)[:relevant_rally_count]))
     # sort on drivers with most total points
