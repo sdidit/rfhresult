@@ -111,7 +111,7 @@ class RallyResultsHandler(webapp.RequestHandler):
 
         self.response.out.write(template.render(
             settings.template_path('rally_results.html'), create_props({
-                'title': 'Results for ' + rally.name,
+                'title': unicode(champ),
                 'champ': champ,
                 'rally': rally,
                 'class': cls,

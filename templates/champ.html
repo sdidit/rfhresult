@@ -1,6 +1,7 @@
-{% extends "champ_base.html" %}
+{% extends "champ_main_base.html" %}
 
 {% block champ_sub %}
+{{ block.super }}
 
 <h2>{% if class %}{{ class }}{% else %}Overall{% endif %} standings</h2>
 {% if standings %}

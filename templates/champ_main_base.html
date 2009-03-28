@@ -1,0 +1,20 @@
+{% extends "champ_base.html" %}
+
+{% block champ_sub %}
+<p class="navclass">
+<b>class</b>:
+{% if class %}
+  <a href="?class=">All</a> 
+{% else %}
+  All
+{% endif %}
+{% for cls in champ.car_classes %}
+  |
+  {% ifequal cls class %}
+    {{ cls }}
+  {% else %}
+    <a href="?class={{ cls }}">{{ cls }}</a>
+  {% endifequal %}
+{% endfor %}
+</p>
+{% endblock %}

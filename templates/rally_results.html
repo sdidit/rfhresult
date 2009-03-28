@@ -1,6 +1,6 @@
-{% extends "main_base.html" %}
+{% extends "champ_base.html" %}
 
-{% block main_sub %}
+{% block champ_sub %}
 
 <p class="navclass">
 <b>class</b>:
@@ -37,8 +37,7 @@
 </p>
 
 <h2>
-  {% if stage %}SS{{ stage }}: {{ stage_name}}{% else %}Overall{% endif %} results
-  {% if class %}for class {{ class }}{% endif %}
+  {{ rally.name }} {% if stage %}SS{{ stage }}: {{ stage_name}}{% else %}overall{% endif %} results{% if class %} for class {{ class }}{% endif %}
 </h2>
 
 {% if results %}
@@ -78,7 +77,5 @@
 {% else %}
   <p>No results available.</p>
 {% endif %}
-
-<p><a href="/champ/{{ champ.key }}/?class={{ class }}">Back</a></p>
 
 {% endblock %}

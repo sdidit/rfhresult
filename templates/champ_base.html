@@ -8,32 +8,15 @@
   {% if champ.external_link %}<li><a href="{{ champ.external_link }}">External link</a></li>{% endif %}
 </ul>
 
+<p><a href="/champ/">Back to list of championships</a></p>
+
 <p class="navsub">
 <a href="/champ/{{ champ.key }}/?class={{ class }}"><b>Standings</b></a>&nbsp;&nbsp;&nbsp;
 <a href="/champ/{{ champ.key }}/results/?class={{ class }}"><b>Results</b></a>&nbsp;&nbsp;&nbsp;
 <a href="/champ/{{ champ.key }}/drivers/?class={{ class }}"><b>Participants</b></a>
 </p>
 
-<p class="navclass">
-<b>class</b>:
-{% if class %}
-  <a href="?class=">Overall</a> 
-{% else %}
-  Overall
-{% endif %}
-{% for cls in champ.car_classes %}
-  |
-  {% ifequal cls class %}
-    {{ cls }}
-  {% else %}
-    <a href="?class={{ cls }}">{{ cls }}</a>
-  {% endifequal %}
-{% endfor %}
-</p>
-
 {% block champ_sub %}
 {% endblock %}
-
-<p><a href="/champ/">Back</a></p>
 
 {% endblock %}

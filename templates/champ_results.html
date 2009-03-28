@@ -1,6 +1,7 @@
-{% extends "champ_base.html" %}
+{% extends "champ_main_base.html" %}
 
 {% block champ_sub %}
+{{ block.super }}
 
 <h2>{% if class %}{{ class }} results{% else %}Results{% endif %}</h2>
 {% if rallies.count %}
