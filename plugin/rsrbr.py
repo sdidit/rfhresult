@@ -85,7 +85,7 @@ def results(name, ss = 0):
         if tmp_rally_url:
             # use different url for now
             try:
-                content = urllib2.urlopen(tmp_rally_url + urllib.quote(name + suffix) + '.html').read()
+                content = urllib2.urlopen(tmp_rally_url + urllib.quote(name) + '/' + urllib.quote(name + suffix) + '.html').read()
             except urllib2.URLError, e:
                 if ss == 0:
                     return ()
