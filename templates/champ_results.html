@@ -6,23 +6,26 @@
 <h2>{% if class %}{{ class }} results{% else %}Results{% endif %}</h2>
 {% if rallies.count %}
 <table class="results">
-  <tr><th></th><th>Name</th><th>Date</th><th>Stages</th></tr>
+  <tr><th></th><th colspan="2">Rally</th><th>Stages</th></tr>
   {% for rally in rallies %}
     <tr>
       <td>{{ forloop.counter }}</td>
+      <td>{% if rally.image_link %}<img src='{{ rally.image_link }}' />{% endif %}</td>
       <td>
         {{ rally.name|escape }}
+        <p>{{ rally.start_date }} - {{ rally.end_date }}</p>
         <ul>
         <li><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/?class={{ class }}">Results</a></li>
         <li><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/raw/?class={{ class }}">Raw results</a></li>
         <li><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/csv/{{ rally.name|escape }}{% if class %} {{ class }}{% endif %}.csv?class={{ class }}">CSV results</a></li>
         </ul>
       </td>
-      <td>{{ rally.start_date }} - {{ rally.end_date }}</td>
       <td>
         <table class="stages">
-          {% for stage in rally.stage_names %}
-            <tr><td><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/?class={{ class }}&stage={{ forloop.counter }}">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td></tr>
+          {% for stage in rally.stages %}
+            <tr>
+              <td><a href="/champ/{{ champ.key }}/rally/{{ rally.key }}/results/?class={{ class }}&stage={{ forloop.counter }}">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td>
+            </tr>
           {% endfor %}
         </table
       </td>

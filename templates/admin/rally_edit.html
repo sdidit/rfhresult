@@ -14,4 +14,23 @@
   <input type="button" value="Cancel" onclick="self.location='/admin/champ/{{ champ.key }}/'" />
   </p>
 </form>
+
+<h2>Stages</h2>
+<p>Stage names are taken from the list of stage names above (number of lines must match number of stages).</p>
+<p>If no stage names are given, they will be called SS1, SS2, etc.</p>
+
+<table>
+<tr><th>Nr.</th><th>Name</th><th>RBR name</th><th>Mod</th><th>Weather</th><th>Time of day</th></tr>
+{% for stage in stages %}
+  <tr>
+    <td>{{ stage.nr }}</td>
+    <td>{{ stage.name }}</td>
+    <td>{{ stage.rbr_name }}</td>
+    <td>{{ stage.mod }}</td>
+    <td>{{ stage.weather }}</td>
+    <td>{{ stage.time_of_day }}</td>
+  </tr>
+{% endfor %}
+</table>
+
 {% endblock %}

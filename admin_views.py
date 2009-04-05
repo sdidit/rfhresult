@@ -224,25 +224,57 @@ class AddRallyHandler(ChampSubFormHandler):
         champ = models.Champ.get(champ_id)
         form = admin_forms.RallyForm(self.request.POST, instance = models.Rally(champ = champ))
         if form.is_valid():
-            form.save()
+            rally = form.save()
+            rally.generate_stages()
             #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form, champ)
         
-class EditRallyHandler(ChampSubFormHandler):
+class EditRallyHandler(webapp.RequestHandler):
     def render_form(self, form):
-        super(EditRallyHandler, self).render_form(form, form.instance.champ, 'rally_edit.html', 'Edit Rally')
+        self.response.out.write(template.render(
+            settings.admin_template_path('rally_edit.html'), create_props({
+                'title': 'Edit Rally',
+                'form': form,
+                'champ': form.instance.champ,
+                'stages': form.instance.stages()
+            })))
     def get(self, champ_id, obj_id):
         self.render_form(admin_forms.RallyForm(instance = models.Rally.get(obj_id)))
     def post(self, champ_id, obj_id):
         form = admin_forms.RallyForm(self.request.POST, instance = models.Rally.get(obj_id))
         if form.is_valid():
-            form.save()
+            rally = form.save()
+            rally.generate_stages()
             #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form)
+        
+class ImportRallyHandler(webapp.RequestHandler):
+    def render_form(self, champ, error = None):
+        self.response.out.write(template.render(
+            settings.admin_template_path('rally_import.html'), create_props({
+                'title': 'Import Rally',
+                'champ': champ,
+                'error': error,
+            })))
+    def get(self, champ_id):
+        self.render_form(models.Champ.get(champ_id))
+    def post(self, champ_id):
+        champ = models.Champ.get(champ_id)
+        name = self.request.POST.get('name')
+        if name:
+            rally = champ.rally_set.filter('name = ', name).get()
+            if not rally:
+                rally = models.Rally(champ = champ, name = name)
+            if rally_util.import_rally(rally):
+                self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
+            else:
+                self.render_form(champ, 'Roadbook not found')
+        else:
+            self.render_form(champ, 'Please enter a rally name')
         
 class DeleteRallyHandler(AdminFormHandler):
     def get(self, champ_id, obj_id):

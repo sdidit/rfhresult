@@ -17,3 +17,4 @@ table td { border:1px solid #c80; vertical-align:top; padding:3px; font-family:"
 a:link { color: #008; text-decoration:none; }
 a:visited { color: #008; text-decoration:none; }
 a:hover { color: #008; text-decoration:underline; }
+.error { color:#c00; }

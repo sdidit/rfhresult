@@ -38,6 +38,19 @@ def clear_cache():
     memcache.flush_all()
 
 
+    
+def import_rally(rally):
+    roadbook = PLUGINS[rally.champ.plugin].roadbook(rally.name)
+    if not roadbook:
+        return False
+    rally_info, stages = roadbook
+    rally.start_date, rally.end_date, rally.image_link = rally_info
+    rally.stage_count = len(stages)
+    rally.put()
+    rally.import_stages(stages)
+    return True
+    
+    
 def cached_displayable_standings(champ, cls):
     key = make_displayable_standings_key(champ, cls)
     value = memcache.get(key)

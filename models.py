@@ -35,6 +35,13 @@ class Champ(MyModel):
     rules_link = db.LinkProperty()
 #    points = db.ListProperty(int)
 
+    def delete(self):
+        for driver in self.stage_set:
+            driver.delete()
+        for rally in self.rally_set:
+            rally.delete()
+        super(Champ, self).delete()
+
     def get_driver(self, plugin_id):
         return self.driver_set.filter('plugin_id = ', plugin_id).get()
     
@@ -76,22 +83,82 @@ class Rally(MyModel):
     end_date = db.DateProperty()
     stage_count = db.IntegerProperty(default = 6)
     stage_names = db.StringListProperty()
+    image_link = db.LinkProperty()
     
+    def delete(self):
+        for stage in self.stage_set:
+            stage.delete()
+        super(Rally, self).delete()
+
+    def stages(self):
+        return self.stage_set.order('nr')
+    
+    def get_stage(self, nr):
+        return nr and self.stage_set.filter('nr = ', nr).get()
+    
+    def generate_stages(self):
+        stage_map = {}
+        for stage in self.stage_set:
+            stage_map[stage.nr] = stage
+        name_count = len(self.stage_names)
+        for nr in range(1, self.stage_count + 1):
+            stage = stage_map.get(nr)
+            if not stage:
+                stage = Stage(nr = nr, rally = self)
+                stage.name = self.stage_names[nr - 1] if nr <= name_count else 'SS' + str(nr)
+                stage_map[nr] = stage
+                stage.put()
+            elif nr <= name_count:
+                stage_name = self.stage_names[nr - 1]
+                if stage.name != stage_name:
+                    stage.name = stage_name
+                    stage.put()
+            
+    def import_stages(self, stages):
+        stage_map = {}
+        for stage in self.stage_set:
+            stage_map[stage.nr] = stage
+        for sd in stages:
+            ss, stage_name, rbr_stage_name, mod, weather, time_of_day = sd
+            nr = int(ss)
+            stage = stage_map.get(nr)
+            if not stage:
+                stage = Stage(nr = nr, rally = self)
+                stage_map[nr] = stage
+            stage.name = stage_name
+            stage.rbr_name = rbr_stage_name
+            stage.mod = mod or 'Normal'
+            stage.weather = weather or 'Good'
+            stage.time_of_day = (time_of_day or 'day').capitalize()
+            stage.put()
+            
     def __unicode__(self):
         return self.name
-    
+
+class Stage(MyModel):
+    nr = db.IntegerProperty(required = True)
+    name = db.StringProperty()
+    rbr_name = db.StringProperty()
+    rally = db.ReferenceProperty(Rally, required = True)
+    mod = db.StringProperty()
+    weather = db.StringProperty()
+    time_of_day = db.StringProperty()
+
+    def __unicode__(self):
+        return ('%s (%s)' % (self.name, self.rbr_name)) if self.rbr_name else self.name
+
 #class RallyResult(MyModel):
     #rally = db.ReferenceProperty(Rally)
     #driver = db.ReferenceProperty(Driver)
     #stage_times = db.ListProperty(long)
 
-class StageResult(MyModel):
-    driver = db.ReferenceProperty(Driver)
-    rally = db.ReferenceProperty(Rally)
-    stage = db.IntegerProperty()
-    split1 = db.IntegerProperty()
-    split2 = db.IntegerProperty()
-    time = db.IntegerProperty()
+#class StageResult(MyModel):
+    #driver = db.ReferenceProperty(Driver)
+    #rally = db.ReferenceProperty(Rally)
+    #stage = db.IntegerProperty()
+    #split1 = db.IntegerProperty()
+    #split2 = db.IntegerProperty()
+    #time = db.IntegerProperty()
 
 
 def is_current_user_result_manager():

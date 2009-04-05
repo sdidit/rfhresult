@@ -116,7 +116,7 @@ class RallyResultsHandler(webapp.RequestHandler):
                 'rally': rally,
                 'class': cls,
                 'stage': ss,
-                'stage_name': rally.stage_names[ss - 1] if ss else None,
+                'stage_obj': rally.get_stage(ss),
                 'stages': range(1, rally.stage_count + 1),
                 'results': results,
             })))
@@ -146,7 +146,7 @@ class RawRallyResultsHandler(webapp.RequestHandler):
                 'rally': rally,
                 'class': cls,
                 'stage': ss,
-                'stage_name': rally.stage_names[ss - 1] if ss else None,
+                'stage_obj': rally.get_stage(ss),
                 'stages': range(1, rally.stage_count + 1),
                 'results': results,
             })))

@@ -42,32 +42,6 @@ class ChampForm(djangoforms.ModelForm):
                 raise ValidationError('A championship with this name already exists')
         return self.clean_data
 
-class RallyForm(djangoforms.ModelForm):
-    class Meta:
-        model = models.Rally
-        exclude = ['champ']
-
-    def clean(self):
-        name = self.clean_data.get('name')
-        if not name:
-            raise ValidationError('Name field is required')
-        champ = self.instance.champ
-        obj = champ.rally_set.filter('name = ', name).get()
-        if already_exists(obj, self.instance):
-            raise ValidationError('A rally with this name already exists')
-        sdate = self.clean_data.get('start_date')
-        edate = self.clean_data.get('end_date')
-        if not sdate or not edate:
-            raise ValidationError('Start and end date fields are required (format yyyy-mm-dd)')
-        if sdate > edate:
-            raise ValidationError('Start date must lie before end date')
-        count = self.clean_data['stage_count']
-        names = self.clean_data.get('stage_names')
-        names_count = len(names.splitlines()) if names else 0
-        if names_count != count:
-            raise ValidationError('Stage count (%d) does not match number of stage names (%d)' % (count, names_count))
-        return self.clean_data
-
 class DriverForm(djangoforms.ModelForm):
     class Meta:
         model = models.Driver
@@ -88,3 +62,38 @@ class DriverForm(djangoforms.ModelForm):
         if not car_class in champ.car_classes:
             raise ValidationError('Car class %s not allowed in this championship' % car_class)
         return self.clean_data
+
+class RallyForm(djangoforms.ModelForm):
+    class Meta:
+        model = models.Rally
+        exclude = ['champ']
+
+    def clean(self):
+        name = self.clean_data.get('name')
+        if not name:
+            raise ValidationError('Name field is required')
+        champ = self.instance.champ
+        obj = champ.rally_set.filter('name = ', name).get()
+        if already_exists(obj, self.instance):
+            raise ValidationError('A rally with this name already exists')
+        sdate = self.clean_data.get('start_date')
+        edate = self.clean_data.get('end_date')
+        if not sdate or not edate:
+            raise ValidationError('Start and end date fields are required (format yyyy-mm-dd)')
+        if sdate > edate:
+            raise ValidationError('Start date must lie before end date')
+        count = self.clean_data['stage_count']
+        if count > 50:
+            raise ValidationError('Stage count (%d) too high (max = 50)' % count)
+        names = self.clean_data.get('stage_names')
+        names_count = len(names.splitlines()) if names else 0
+        if names_count and names_count != count:
+            raise ValidationError('Stage count (%d) does not match number of stage names (%d)' % (count, names_count))
+        return self.clean_data
+
+class StageForm(djangoforms.ModelForm):
+    class Meta:
+        model = models.Stage
+        exclude = ['rally']
+
+    

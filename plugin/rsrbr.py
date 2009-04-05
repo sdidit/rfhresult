@@ -2,10 +2,16 @@ import urllib
 import urllib2
 import logging
 import re
+import datetime
 import time_util
 
-#plugin_url = 'http://rallyesim.com/rsrbrlive09/classement_general.asp'
-plugin_url = 'http://94.125.163.37/rsrbrlive09/classement_general.asp'
+#domain = 'rallyesim.com'
+#domain = '94.125.163.37'
+domain = 'www.rallyesim.eu'
+
+plugin_url = 'http://' + domain + '/rsrbrlive09/classement_general.asp'
+roadbook_list_url = 'http://' + domain + '/rsrbrlive09/roadbook_view.asp'
+roadbook_url = 'http://' + domain + '/rsrbrlive09/mod_select_roadbook.asp'
 
 # temporarily get rally results from here, else we get a timeout
 tmp_rally_url = 'http://www.xs4all.nl/~rsdi/rfh/'
@@ -97,4 +103,25 @@ def results(name, ss = 0):
         #logging.exception('Could not get results', e)
         return ()
 
-  
+    
+def roadbook(name):
+    roadbook = ()
+    if name:
+        # find id
+        content = urllib2.urlopen(roadbook_list_url).read()
+        rallies = re.findall('<option value="([1-9]\d*)">(.*) \(.*\) .*</option>', content)
+        for nr, rally in rallies:
+            if rally == name:
+                # now nr is the roadbook id
+                content = urllib2.urlopen(roadbook_url + '?id=' + nr).read()
+                m = re.search('<br>Rally:\t([^<\t]*)\t*<br><br><img src=\'(.+)\' border=\'0\'>\s*<br>\s*<br>From\s+(\d\d)-(\d\d)\s+to\s+(\d\d)-(\d\d)\s*-\s*(\d\d\d\d)\s*<br>', content)
+                if m and m.group(1) == name:
+                    rallyname, img_link, sday, smon, eday, emon, year = m.groups()
+                    sdate = datetime.date(int(year), int(smon), int(sday))
+                    edate = datetime.date(int(year), int(emon), int(eday))
+                    if sdate > edate:
+                        sdate = datetime.date(int(year) + 1, int(smon), int(sday))
+                    stages = re.findall('<br>ES\s*:\s*(\d+)\s*<span style=" font-style: italic;">\s*([\w,\. ]+)\s*</span> /\s*([\w/ ]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
+                    roadbook = ((sdate, edate, img_link), stages)
+                break;
+    return roadbook
