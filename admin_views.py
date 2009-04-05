@@ -253,12 +253,13 @@ class EditRallyHandler(webapp.RequestHandler):
             self.render_form(form)
         
 class ImportRallyHandler(webapp.RequestHandler):
-    def render_form(self, champ, error = None):
+    def render_form(self, champ, name = '', error = None):
         self.response.out.write(template.render(
             settings.admin_template_path('rally_import.html'), create_props({
                 'title': 'Import Rally',
                 'champ': champ,
                 'error': error,
+                'name': name,
             })))
     def get(self, champ_id):
         self.render_form(models.Champ.get(champ_id))
@@ -272,9 +273,9 @@ class ImportRallyHandler(webapp.RequestHandler):
             if rally_util.import_rally(rally):
                 self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
             else:
-                self.render_form(champ, 'Roadbook not found')
+                self.render_form(champ, name = name, error = 'Roadbook not found')
         else:
-            self.render_form(champ, 'Please enter a rally name')
+            self.render_form(champ, error = 'Please enter a rally name')
         
 class DeleteRallyHandler(AdminFormHandler):
     def get(self, champ_id, obj_id):

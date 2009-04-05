@@ -44,7 +44,15 @@ def import_rally(rally):
     if not roadbook:
         return False
     rally_info, stages = roadbook
-    rally.start_date, rally.end_date, rally.image_link = rally_info
+    start_date, end_date, rally.image_link = rally_info
+    if start_date:
+        rally.start_date = start_date
+    elif not rally.start_date:
+        rally.start_date = datetime.today()
+    if end_date:
+        rally.end_date = end_date
+    elif not rally.end_date:
+        rally.end_date = rally.start_date
     rally.stage_count = len(stages)
     rally.put()
     rally.import_stages(stages)

@@ -118,9 +118,9 @@ class Rally(MyModel):
         stage_map = {}
         for stage in self.stage_set:
             stage_map[stage.nr] = stage
-        for sd in stages:
-            ss, stage_name, rbr_stage_name, mod, weather, time_of_day = sd
-            nr = int(ss)
+        for nr, sd in enumerate(stages):
+            nr += 1
+            stage_name, rbr_stage_name, mod, weather, time_of_day = sd
             stage = stage_map.get(nr)
             if not stage:
                 stage = Stage(nr = nr, rally = self)

@@ -92,14 +92,14 @@ def results(name, ss = 0):
             # use different url for now
             try:
                 content = urllib2.urlopen(tmp_rally_url + urllib.quote(name) + '/' + urllib.quote(name + suffix) + '.html').read()
-            except urllib2.URLError, e:
+            except Exception, e:
                 if ss == 0:
                     return ()
                 content = urllib2.urlopen(plugin_url, data = urllib.urlencode(params)).read()
         else:
             content = urllib2.urlopen(plugin_url, data = urllib.urlencode(params)).read()
         return map(convert, regex.findall(content))
-    except urllib2.URLError, e:
+    except Exception, e:
         #logging.exception('Could not get results', e)
         return ()
 
@@ -114,14 +114,19 @@ def roadbook(name):
             if rally == name:
                 # now nr is the roadbook id
                 content = urllib2.urlopen(roadbook_url + '?id=' + nr).read()
-                m = re.search('<br>Rally:\t([^<\t]*)\t*<br><br><img src=\'(.+)\' border=\'0\'>\s*<br>\s*<br>From\s+(\d\d)-(\d\d)\s+to\s+(\d\d)-(\d\d)\s*-\s*(\d\d\d\d)\s*<br>', content)
-                if m and m.group(1) == name:
-                    rallyname, img_link, sday, smon, eday, emon, year = m.groups()
+                m = re.search('<img src=\'\s*(.+)\s*\' border=\'0\'>', content)
+                img_link = m.group(1) if m else ''
+                m = re.search('<br>From\s+(\d\d)-(\d\d)\s+to\s+(\d\d)-(\d\d)\s*-\s*(\d\d\d\d)\s*<br>', content)
+                if m:
+                    sday, smon, eday, emon, year = m.groups()
                     sdate = datetime.date(int(year), int(smon), int(sday))
                     edate = datetime.date(int(year), int(emon), int(eday))
                     if sdate > edate:
                         sdate = datetime.date(int(year) + 1, int(smon), int(sday))
-                    stages = re.findall('<br>ES\s*:\s*(\d+)\s*<span style=" font-style: italic;">\s*([\w,\. ]+)\s*</span> /\s*([\w/ ]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
-                    roadbook = ((sdate, edate, img_link), stages)
+                else:
+                    sdate = None
+                    edate = None
+                stages = re.findall('<br>\s*ES\s*:\s*\d+\s*<span style=" font-style: italic;">\s*([\w,\. ]+)\s*</span> /\s*([\w/ ]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
+                roadbook = ((sdate, edate, img_link), stages)
                 break;
     return roadbook
