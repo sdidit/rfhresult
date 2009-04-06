@@ -85,10 +85,10 @@ class RallyForm(djangoforms.ModelForm):
         count = self.clean_data['stage_count']
         if count > 50:
             raise ValidationError('Stage count (%d) too high (max = 50)' % count)
-        names = self.clean_data.get('stage_names')
-        names_count = len(names.splitlines()) if names else 0
-        if names_count and names_count != count:
-            raise ValidationError('Stage count (%d) does not match number of stage names (%d)' % (count, names_count))
+        #names = self.clean_data.get('stage_names')
+        #names_count = len(names.splitlines()) if names else 0
+        #if names_count and names_count != count:
+            #raise ValidationError('Stage count (%d) does not match number of stage names (%d)' % (count, names_count))
         return self.clean_data
 
 class StageForm(djangoforms.ModelForm):
