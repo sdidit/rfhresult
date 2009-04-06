@@ -7,7 +7,6 @@ ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
 ALL_COUNTRIES = ('-', 'be', 'ch', 'de', 'dk', 'es', 'fi', 'fr', 'hu', 'it', 'nl')
 ALL_PLUGINS = ('RSRBR', 'RBRTM')
 
-
 class MyModel(db.Model):
     def __str__(self):
         return unicode(self).encode(settings.DEFAULT_CHARSET)
@@ -134,11 +133,11 @@ class Rally(MyModel):
             if not stage:
                 stage = Stage(nr = nr, rally = self)
                 stage_map[nr] = stage
-            stage.name = unicode(stage_name, 'latin-1')
-            stage.rbr_name = unicode(rbr_stage_name, 'latin-1')
-            stage.mod = unicode(mod, 'latin-1') or u'Normal'
-            stage.weather = unicode(weather, 'latin-1') or 'uGood'
-            stage.time_of_day = (unicode(time_of_day, 'latin-1') if time_of_day else u'day').capitalize()
+            stage.name = stage_name
+            stage.rbr_name = rbr_stage_name
+            stage.mod = mod or u'Normal'
+            stage.weather = weather or 'uGood'
+            stage.time_of_day = (time_of_day if time_of_day else u'day').capitalize()
             stage.put()
             stage_names.append(stage.name)
         if stage_names:
@@ -158,7 +157,7 @@ class Stage(MyModel):
     time_of_day = db.StringProperty()
 
     def __unicode__(self):
-        return ('%s (%s)' % (self.name, self.rbr_name)) if self.rbr_name else self.name
+        return (u'%s (%s)' % (self.name, self.rbr_name)) if self.rbr_name else self.name
 
 #class RallyResult(MyModel):
     #rally = db.ReferenceProperty(Rally)

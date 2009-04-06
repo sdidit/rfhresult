@@ -9,6 +9,7 @@ import time_util
 #domain = '94.125.163.37'
 domain = 'www.rallyesim.eu'
 
+
 plugin_url = 'http://' + domain + '/rsrbrlive09/classement_general.asp'
 roadbook_list_url = 'http://' + domain + '/rsrbrlive09/roadbook_view.asp'
 roadbook_url = 'http://' + domain + '/rsrbrlive09/mod_select_roadbook.asp'
@@ -40,27 +41,31 @@ time_regex = re.compile('(\d+):(\d\d)\.(\d\d)')
 
 # all packs not in this dict will have a class equal to first 2 characters of pack
 pack_to_class = {
-    'GT10_1'    : 'A8',
-    'F2000_12_1': 'N1',
-    'F2000_12_2': 'N1',
-    'F2000_13_1': 'N2',
-    'F2000_13_2': 'N2',
-    'F2000_14_1': 'N3',
-    'F2000_14_2': 'N3',
+    'GT10_1'    : u'A8',
+    'F2000_12_1': u'N1',
+    'F2000_12_2': u'N1',
+    'F2000_13_1': u'N2',
+    'F2000_13_2': u'N2',
+    'F2000_14_1': u'N3',
+    'F2000_14_2': u'N3',
     }
 
 country_to_code = {
-    'pay': 'nl',
-    'hog': 'hu',
-    'all': 'ge',
-    'sui': 'ch',
+    'pay': u'nl',
+    'hog': u'hu',
+    'all': u'ge',
+    'sui': u'ch',
     }
 
+def _decode(s):
+    return s.decode('latin-1')
+
+
 def parse_car_class(pack):
-    return pack_to_class.get(pack) or pack[:2]
+    return pack_to_class.get(pack) or _decode(pack[:2])
 
 def parse_country(country):
-    return country_to_code.get(country) or country[:2]
+    return country_to_code.get(country) or _decode(country[:2])
 
 def parse_time(s):
     m = time_regex.match(s)
@@ -73,7 +78,7 @@ def results(name, ss = 0):
     if ss == 0:
         def convert_rally(result):
             plugin_id, country, name, mod, pack, car, time = result
-            return (plugin_id, name, parse_country(country), parse_car_class(pack), car, time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+            return (_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
         convert = convert_rally
         stage = 'All'
         suffix = ''
@@ -81,7 +86,7 @@ def results(name, ss = 0):
     else:
         def convert_stage(result):
             plugin_id, country, name, mod, pack, car, split1, split2, time = result
-            return (plugin_id, name, parse_country(country), parse_car_class(pack), car, parse_time(split1), parse_time(split2), parse_time(time))
+            return (_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time))
         convert = convert_stage
         stage = str(ss)
         suffix = ' SS' + stage
@@ -107,26 +112,34 @@ def results(name, ss = 0):
 def roadbook(name):
     roadbook = ()
     if name:
-        # find id
-        content = urllib2.urlopen(roadbook_list_url).read()
-        rallies = re.findall('<option value="([1-9]\d*)">(.*) \(.*\) .*</option>', content)
-        for nr, rally in rallies:
-            if rally == name:
-                # now nr is the roadbook id
-                content = urllib2.urlopen(roadbook_url + '?id=' + nr).read()
-                m = re.search('<img src=\'\s*(.+)\s*\' border=\'0\'>', content)
-                img_link = m.group(1) if m else ''
-                m = re.search('<br>From\s+(\d\d)-(\d\d)\s+to\s+(\d\d)-(\d\d)\s*-\s*(\d\d\d\d)\s*<br>', content)
-                if m:
-                    sday, smon, eday, emon, year = m.groups()
-                    sdate = datetime.date(int(year), int(smon), int(sday))
-                    edate = datetime.date(int(year), int(emon), int(eday))
-                    if sdate > edate:
-                        sdate = datetime.date(int(year) + 1, int(smon), int(sday))
-                else:
-                    sdate = None
-                    edate = None
-                stages = re.findall('<br>\s*ES\s*:\s*\d+\s*<span style=" font-style: italic;">\s*([^\t<]+)\s*</span> /\s*([\w/ ]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
-                roadbook = ((sdate, edate, img_link), stages)
-                break;
+        try:
+            def convert_stage(stage):
+                stage_name, rbr_stage_name, mod, weather, time_of_day = stage
+                return (_decode(stage_name), _decode(rbr_stage_name), _decode(mod), _decode(weather), _decode(time_of_day))
+
+            # find id
+            content = urllib2.urlopen(roadbook_list_url).read()
+            rallies = re.findall('<option value="([1-9]\d*)">(.*) \(.*\) .*</option>', content)
+            for nr, rally in rallies:
+                if rally == name:
+                    # now nr is the roadbook id
+                    content = urllib2.urlopen(roadbook_url + '?id=' + nr).read()
+                    m = re.search('<img src=\'\s*(.+)\s*\' border=\'0\'>', content)
+                    img_link = m.group(1) if m else ''
+                    m = re.search('<br>From\s+(\d\d)-(\d\d)\s+to\s+(\d\d)-(\d\d)\s*-\s*(\d\d\d\d)\s*<br>', content)
+                    if m:
+                        sday, smon, eday, emon, year = m.groups()
+                        sdate = datetime.date(int(year), int(smon), int(sday))
+                        edate = datetime.date(int(year), int(emon), int(eday))
+                        if sdate > edate:
+                            sdate = datetime.date(int(year) + 1, int(smon), int(sday))
+                    else:
+                        sdate = None
+                        edate = None
+                    stages = re.findall('<br>\s*ES\s*:\s*\d+\s*<span style=" font-style: italic;">\s*([^\t<]+)\s*</span> /\s*([\w/ ]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
+                    roadbook = ((sdate, edate, img_link), map(convert_stage, stages))
+                    break;
+        except Exception, e:
+            #logging.exception('Could not get roadbook', e)
+            pass
     return roadbook
