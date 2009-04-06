@@ -292,6 +292,26 @@ class DeleteRallyHandler(AdminFormHandler):
         self.redirect('/admin/champ/' + champ_id + '/')
 
 
+class EditStageHandler(webapp.RequestHandler):
+    def render_form(self, form):
+        self.response.out.write(template.render(
+            settings.admin_template_path('stage_edit.html'), create_props({
+                'title': 'Edit Stage',
+                'form': form,
+                'rally': form.instance.rally,
+                'champ': form.instance.rally.champ,
+            })))
+    def get(self, champ_id, rally_id, obj_id):
+        self.render_form(admin_forms.StageForm(instance = models.Stage.get(obj_id)))
+    def post(self, champ_id, rally_id, obj_id):
+        form = admin_forms.StageForm(self.request.POST, instance = models.Stage.get(obj_id))
+        if form.is_valid():
+            form.save()
+            self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
+        else:
+            self.render_form(form)
+        
+
 class AddDriverHandler(ChampSubFormHandler):
     def render_form(self, form, champ):
         super(AddDriverHandler, self).render_form(form, champ, 'driver_add.html', 'Add Driver')

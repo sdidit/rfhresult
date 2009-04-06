@@ -11,7 +11,7 @@
     <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
       <td>{{ forloop.counter }}</td>
       <td>{{ driver.plugin_id|escape }}</td>
-      <td><img src="/images/flags/{{ driver.member.country }}.gif" alt="{{ obj.country }}"/></td>
+      <td><img src="/images/flags/{{ driver.member.country }}.gif" alt="{{ driver.member.country }}"/></td>
       <td>{{ driver.member.name|escape }}</td>
       <td>{{ driver.car_class|escape }}</td>
     </tr>

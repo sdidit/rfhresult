@@ -1,12 +1,6 @@
-{% extends "../base.html" %}
+{% extends "admin_base.html" %}
 
-{% block css %}
-{{ block.super }}
-<link rel="stylesheet" href="/css/main.css" type="text/css"/>
-{% endblock %}
-
-{% block content %}
-<h1>{{ title }}</h1>
+{% block sub %}
 <table class="object">
   <tr><th>id</th><th colspan="2">Name</th></tr>
   {% for object in objects %}

@@ -94,6 +94,4 @@ class RallyForm(djangoforms.ModelForm):
 class StageForm(djangoforms.ModelForm):
     class Meta:
         model = models.Stage
-        exclude = ['rally']
-
-    
+        exclude = ['nr', 'rally']

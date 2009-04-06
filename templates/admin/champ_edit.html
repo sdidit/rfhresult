@@ -1,7 +1,6 @@
-{% extends "../base.html" %}
+{% extends "admin_base.html" %}
 
-{% block content %}
-<h1>{{ title }}</h1>
+{% block sub %}
 <form action="" method="post">
   <table>
   {{ form.as_table }}
@@ -19,7 +18,7 @@
   <tr><th>id</th><th>Name</th><th>Date</th><th>Stages</th></tr>
   {% for rally in rallies %}
     <tr>
-      <td><a href="/admin/champ/{{ form.instance.key }}/rally/{{ rally.key }}/">{{ rally.key.id }}</a></td>
+      <td><a href="rally/{{ rally.key }}/">{{ rally.key.id }}</a></td>
       <td>{{ rally.name|escape }}</td>
       <td>{{ rally.start_date }} to {{ rally.end_date}}</td>
       <td>{{ rally.stage_count }}</td>
@@ -36,7 +35,7 @@
   <tr><th>id</th><th>Member</th><th>Plugin ID</th><th>Class</th><th>Active</th></tr>
   {% for driver in drivers %}
     <tr>
-      <td><a href="/admin/champ/{{ form.instance.key }}/driver/{{ driver.key }}/">{{ driver.key.id }}</a></td>
+      <td><a href="driver/{{ driver.key }}/">{{ driver.key.id }}</a></td>
       <td>{{ driver.member|escape }}</td>
       <td>{{ driver.plugin_id|escape }}</td>
       <td>{{ driver.car_class|escape }}</td>

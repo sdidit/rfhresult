@@ -1,13 +1,8 @@
-{% extends "../base.html" %}
+{% extends "admin_base.html" %}
 
-{% block css %}
-{{ block.super }}
-<link rel="stylesheet" href="/css/main.css" type="text/css"/>
-{% endblock %}
-
-{% block content %}
-<h1>{{ title }}</h1>
+{% block sub %}
 <p>Result managers are allowed to enter rally results. They are identified by their Google login account.</p>
+<p><strong>This feature is currently not used, because all results are imported automatically!</strong></p>
 <table class="object">
   <tr><th>Name</th><th></th></tr>
   {% for object in objects %}

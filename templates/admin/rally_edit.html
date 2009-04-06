@@ -1,7 +1,6 @@
-{% extends "../base.html" %}
+{% extends "admin_base.html" %}
 
-{% block content %}
-<h1>{{ title }}</h1>
+{% block sub %}
 <p>Championship: {{ champ|escape }}</p>
 <form action="" method="post">
   <table>
@@ -16,13 +15,11 @@
 </form>
 
 <h2>Stages</h2>
-<p>Stage names are taken from the list of stage names above (number of lines must match number of stages).</p>
-<p>If no stage names are given, they will be called SS1, SS2, etc.</p>
-
 <table>
-<tr><th>Nr.</th><th>Name</th><th>RBR name</th><th>Mod</th><th>Weather</th><th>Time of day</th></tr>
+<tr><th>ID</th><th>Nr.</th><th>Name</th><th>RBR name</th><th>Mod</th><th>Weather</th><th>Time of day</th></tr>
 {% for stage in stages %}
   <tr>
+    <td><a href="stage/{{ stage.key }}/">{{ stage.key.id }}</a></td>
     <td>{{ stage.nr }}</td>
     <td>{{ stage.name }}</td>
     <td>{{ stage.rbr_name }}</td>
