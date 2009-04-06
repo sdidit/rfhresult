@@ -116,6 +116,7 @@ class Rally(MyModel):
             
     def import_stages(self, stages):
         stage_map = {}
+        stage_names = []
         for stage in self.stage_set:
             stage_map[stage.nr] = stage
         for nr, sd in enumerate(stages):
@@ -125,12 +126,16 @@ class Rally(MyModel):
             if not stage:
                 stage = Stage(nr = nr, rally = self)
                 stage_map[nr] = stage
-            stage.name = stage_name
-            stage.rbr_name = rbr_stage_name
-            stage.mod = mod or 'Normal'
-            stage.weather = weather or 'Good'
-            stage.time_of_day = (time_of_day or 'day').capitalize()
+            stage.name = unicode(stage_name, 'latin-1')
+            stage.rbr_name = unicode(rbr_stage_name, 'latin-1')
+            stage.mod = unicode(mod, 'latin-1') or u'Normal'
+            stage.weather = unicode(weather, 'latin-1') or 'uGood'
+            stage.time_of_day = (unicode(time_of_day, 'latin-1') if time_of_day else u'day').capitalize()
             stage.put()
+            stage_names.append(stage.name)
+        if stage_names:
+            self.stage_names = stage_names
+            self.put()
             
     def __unicode__(self):
         return self.name
