@@ -55,6 +55,7 @@ country_to_code = {
     'hog': u'hu',
     'all': u'ge',
     'sui': u'ch',
+    'por': u'pt',
     }
 
 def _decode(s):
