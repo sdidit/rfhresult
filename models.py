@@ -81,7 +81,7 @@ class Rally(MyModel):
     start_date = db.DateProperty()
     end_date = db.DateProperty()
     stage_count = db.IntegerProperty(default = 6)
-    stage_names = db.StringListProperty(default = ['SS1', 'SS2', 'SS3', 'SS4', 'SS5', 'SS6'])
+    stage_names = db.StringListProperty(default = ['SS' + str(n) for n in range(1, 7)])
     image_link = db.LinkProperty()
     
     def delete(self):

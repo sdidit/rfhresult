@@ -219,7 +219,8 @@ class AddRallyHandler(ChampSubFormHandler):
     def render_form(self, form, champ):
         super(AddRallyHandler, self).render_form(form, champ, 'rally_add.html', 'Add Rally')
     def get(self, champ_id):
-        self.render_form(admin_forms.RallyForm(), models.Champ.get(champ_id))
+        champ = models.Champ.get(champ_id)
+        self.render_form(admin_forms.RallyForm(instance = models.Rally(champ = champ)), champ)
     def post(self, champ_id):
         champ = models.Champ.get(champ_id)
         form = admin_forms.RallyForm(self.request.POST, instance = models.Rally(champ = champ))
