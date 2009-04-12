@@ -53,7 +53,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
         if cls and not cls in champ.car_classes:
             cls = None
         self.response.out.write(template.render(
-            settings.template_path('champ.html'), create_props({
+            settings.template_path('champ_standings.html'), create_props({
                 'title': unicode(champ),
                 'champ': champ,
                 'class': cls,

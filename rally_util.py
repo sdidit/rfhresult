@@ -77,8 +77,8 @@ def displayable_standings(champ, cls):
         driver = champ.get_driver(plugin_id)
         if driver is None:
             return None
-        return {'name': driver.member.name, 'country': driver.member.country, 'plugin_id': driver.plugin_id,
-                'rally_points': plist[:-1], 'points': plist[-1]}
+        return {'position': plist[-1], 'name': driver.member.name, 'country': driver.member.country, 'plugin_id': driver.plugin_id,
+                'rally_points': plist[:-2], 'points': plist[-2]}
 
     return map(full_standing, cached_standings(champ, cls))
 
@@ -113,9 +113,18 @@ def standings(champ, cls):
     for plist in standings.values():
         plist.append(sum(sorted(plist, reverse = True)[:relevant_rally_count]))
     # sort on drivers with most total points
-    return sorted(standings.items(), key = lambda entry: entry[1][-1], reverse = True)
+    return _expand_standings(sorted(standings.items(), key = lambda entry: entry[1][-1], reverse = True))
         
-    
+def _expand_standings(standings):
+    # append pos to each entry
+    prev_points = -1
+    for i, entry in enumerate(standings):
+        plist = entry[1]
+        points = plist[-1]
+        plist.append('%d.' % (i + 1) if points != prev_points else '=')
+        prev_points = points
+    return standings
+
 def cached_displayable_results(champ, rally, cls, stage, raw = False):
     key = make_displayable_results_key(rally, cls, stage, raw)
     value = memcache.get(key)
@@ -129,7 +138,7 @@ def cached_displayable_results(champ, rally, cls, stage, raw = False):
 def displayable_results(champ, rally, cls, stage, raw):
     drivers = champ.plugin_id_driver_map()
     def full_result(result):
-        plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2 = result
+        plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2, pos = result
         if not country in models.ALL_COUNTRIES:
             country = '-'
         if not raw:
@@ -142,7 +151,7 @@ def displayable_results(champ, rally, cls, stage, raw):
         time = time_util.format_time(t3)
         diff1 = time_util.format_time(d1)
         diff2 = time_util.format_time(d2)
-        return {'country': country, 'member': name, 'plugin_id': plugin_id, 'car_class': car_class,
+        return {'position': pos, 'country': country, 'member': name, 'plugin_id': plugin_id, 'car_class': car_class,
                 'car': car, 'split1': split1, 'split2': split2, 'time': time, 'diff_first': diff1, 'diff_prev': diff2}
 
     results = cached_results(champ, rally, cls, stage, raw)
@@ -154,7 +163,7 @@ def displayable_results(champ, rally, cls, stage, raw):
 def csv_results(champ, rally, cls, raw = False):
     drivers = champ.plugin_id_driver_map()
     def full_result(result):
-        plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2 = result
+        plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2, pos = result
         if not country in models.ALL_COUNTRIES:
             country = '-'
         if not raw:
@@ -167,7 +176,7 @@ def csv_results(champ, rally, cls, raw = False):
         time = time_util.format_time(t3)
         diff1 = time_util.format_time(d1)
         diff2 = time_util.format_time(d2)
-        return (name, plugin_id, country, car_class, car, time, diff1, diff2)
+        return (pos, name, plugin_id, country, car_class, car, time, diff1, diff2)
 
     results = cached_results(champ, rally, cls, 0, raw)
     
@@ -192,7 +201,7 @@ def results(champ, rally, cls, stage, raw):
 
 def _process_results(champ, cls, results, raw):
     results = _filter_results(results, champ, cls, raw)
-    return results and _expand_results_with_diff(list(results))
+    return results and _expand_results(list(results))
 
 def _filter_results(results, champ, cls, raw):
     # filter on car class
@@ -203,14 +212,17 @@ def _filter_results(results, champ, cls, raw):
         results = filter(lambda result: result[0] in plugin_ids, results)
     return results
 
-def _expand_results_with_diff(results):
-    # append diff to first and diff to prev to each result
+def _expand_results(results):
+    # append diff to first, diff to prev and position to each result
+    # position will be equal as long as diff to prev is zero
     first = results[0]
     t_idx = len(first) - 1
     first_t = first[t_idx]
     prev_t = first_t
     for i, result in enumerate(results):
         t = result[t_idx]
-        results[i] += (t - first_t, t - prev_t)
+        diff_prev_t = t - prev_t
+        pos = '%d.' % (i + 1) if diff_prev_t or i == 0 else '='
+        results[i] += (t - first_t, diff_prev_t, pos)
         prev_t = t
     return results

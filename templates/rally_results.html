@@ -68,7 +68,7 @@
     </tr>
     {% for result in results %}
       <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
-        <td>{{ forloop.counter }}.</td>
+        <td>{{ result.position }}</td>
         <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
         <td>{{ result.member|escape }}</td>
         <td>{{ result.plugin_id|escape }}</td>

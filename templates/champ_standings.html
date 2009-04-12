@@ -23,7 +23,7 @@
   </tr>
   {% for s in standings %}
     <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
-      <td>{{ forloop.counter }}.</td>
+      <td>{{ s.position }}</td>
       <td>{{ s.plugin_id|escape }}</td>
       <td><img src="/images/flags/{{ s.country }}.gif" alt="{{ s.country }}"/></td>
       <td>{{ s.name|escape }}</td>
