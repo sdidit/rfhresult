@@ -43,7 +43,7 @@ class ChampListHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ_list.html'), create_props({
                 'title': 'Championships',
-                'objects': models.Champ.all().order('name'),
+                'objects': models.Champ.all().filter('hidden', False).order('name'),
             })))
 
 class ChampStandingsHandler(webapp.RequestHandler):

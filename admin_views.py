@@ -166,8 +166,9 @@ class AddChampHandler(AdminFormHandler):
     def post(self):
         form = admin_forms.ChampForm(self.request.POST)
         if form.is_valid():
-            form.save()
-            self.redirect('/admin/champ/')
+            champ = form.save()
+            champ.generate_participants()
+            self.redirect('/admin/champ/' + str(champ.key()) + '/')
         else:
             self.render_form(form)
         
@@ -228,7 +229,7 @@ class AddRallyHandler(ChampSubFormHandler):
             rally = form.save()
             rally.generate_stages()
             #rally_util.clear_cache()
-            self.redirect('/admin/champ/' + champ_id + '/')
+            self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
         else:
             self.render_form(form, champ)
         

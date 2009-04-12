@@ -4,7 +4,7 @@ from django.conf import settings
 import datetime
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
-ALL_COUNTRIES = ('-', 'be', 'ch', 'de', 'dk', 'es', 'fi', 'fr', 'hu', 'it', 'nl')
+ALL_COUNTRIES = ('-', 'be', 'ch', 'de', 'dk', 'es', 'fi', 'fr', 'hu', 'it', 'nl', 'pt')
 ALL_PLUGINS = ('RSRBR', 'RBRTM')
 
 class MyModel(db.Model):
@@ -21,34 +21,37 @@ class ResultManager(MyModel):
 class Member(MyModel):
     name = db.StringProperty(required = True)
     country = db.StringProperty(choices = ALL_COUNTRIES, default = 'nl', required = True)
-
+    rsrbr_id = db.StringProperty()
+    rbrtm_id = db.StringProperty()
+    
     def __unicode__(self):
         return self.name
     
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
-    car_classes = db.StringListProperty()
+    car_classes = db.StringListProperty(default = ALL_CLASSES)
     relevant_rally_count = db.IntegerProperty()
     external_link = db.LinkProperty()
     rules_link = db.LinkProperty()
+    hidden = db.BooleanProperty(default = False)
 #    points = db.ListProperty(int)
 
     def delete(self):
-        for driver in self.stage_set:
+        for driver in self.driver_set:
             driver.delete()
         for rally in self.rally_set:
             rally.delete()
         super(Champ, self).delete()
 
     def get_driver(self, plugin_id):
-        return self.driver_set.filter('plugin_id = ', plugin_id).get()
+        return self.driver_set.filter('plugin_id', plugin_id).get()
     
     def participants(self, cls = None):
-        members = self.driver_set.filter('active = ', True)
+        drivers = self.driver_set.filter('active', True)
         if cls:
-            members.filter('car_class = ', cls)
-        return members
+            drivers.filter('car_class', cls)
+        return drivers
         #dutch_members = list(Member.all().filter('country IN ', ('nl', 'be')))
         #return set(map(lambda driver: driver.plugin_id, self.driver_set.filter('member IN ', dutch_members)))
     
@@ -58,6 +61,15 @@ class Champ(MyModel):
     def plugin_ids(self):
         return set(map(lambda driver: driver.plugin_id, self.participants()))
     
+    def generate_participants(self):
+        curmembers = set(map(lambda d: d.member, self.participants()))
+        pidname = self.plugin.lower() + '_id'
+        members = filter(lambda m: m not in curmembers, Member.all().filter(pidname + ' != ', ''))
+        car_class = self.car_classes[0]
+        drivers = map(lambda m: Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class), members)
+        for d in drivers:
+            d.put()
+            
     def __unicode__(self):
         return self.name
     
@@ -93,7 +105,7 @@ class Rally(MyModel):
         return self.stage_set.order('nr')
     
     def get_stage(self, nr):
-        return nr and self.stage_set.filter('nr = ', nr).get()
+        return nr and self.stage_set.filter('nr', nr).get()
     
     def generate_stages(self):
         stage_map = {}
@@ -174,7 +186,7 @@ class Stage(MyModel):
 
 
 def is_current_user_result_manager():
-    return ResultManager.all().filter('user = ', users.get_current_user()).get() is not None
+    return ResultManager.all().filter('user', users.get_current_user()).get() is not None
 
 def base_user_props():
     return {
