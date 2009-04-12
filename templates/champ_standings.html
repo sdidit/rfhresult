@@ -5,6 +5,9 @@
 
 <h2>{% if class %}{{ class }}{% else %}Overall{% endif %} standings</h2>
 {% if standings %}
+{% if champ.relevant_rally_count %}
+  <p>The standings include the best {{ champ.relevant_rally_count }} rally results of each participant.<p>
+{% endif %}
 <table class="standings">
   <colgroup span="4" width="0*">
   </colgroup>

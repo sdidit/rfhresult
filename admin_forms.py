@@ -33,6 +33,7 @@ class MemberForm(djangoforms.ModelForm):
 class ChampForm(djangoforms.ModelForm):
     class Meta:
         model = models.Champ
+        exclude = ['rules_link']
 
     def clean(self):
         name = self.clean_data.get('name')

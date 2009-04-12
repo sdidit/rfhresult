@@ -176,7 +176,7 @@ def csv_results(champ, rally, cls, raw = False):
         time = time_util.format_time(t3)
         diff1 = time_util.format_time(d1)
         diff2 = time_util.format_time(d2)
-        return (pos, name, plugin_id, country, car_class, car, time, diff1, diff2)
+        return (name, plugin_id, country, car_class, car, time, diff1, diff2)
 
     results = cached_results(champ, rally, cls, 0, raw)
     
