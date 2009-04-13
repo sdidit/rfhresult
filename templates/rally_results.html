@@ -14,7 +14,7 @@
   {% ifequal cls class %}
     {{ cls }}
   {% else %}
-    <a href="?class={{ cls }}&stage={{ stage }}">{{ cls }}</a>
+    <a href="?class={{ cls }}&filter={{ filter }}&stage={{ stage }}">{{ cls }}</a>
   {% endifequal %}
 {% endfor %}
 </p>
@@ -24,14 +24,14 @@
 {% ifequal stage 0 %}
   All
 {% else %}
-  <a href="?class={{ class }}">All</a> 
+  <a href="?class={{ class }}&filter={{ filter }}">All</a> 
 {% endifequal %}
 {% for ss in stages %}
   |
   {% ifequal ss stage %}
     {{ ss }}
   {% else %}
-    <a href="?class={{ class }}&stage={{ ss }}">{{ ss }}</a>
+    <a href="?class={{ class }}&filter={{ filter }}&stage={{ ss }}">{{ ss }}</a>
   {% endifequal %}
 {% endfor %}
 </p>

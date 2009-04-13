@@ -52,29 +52,29 @@ class ChampStandingsHandler(webapp.RequestHandler):
         cls = self.request.get('class')
         if cls and not cls in champ.car_classes:
             cls = None
+        flt = self.request.get('filter')
+        try:
+            flt = int(flt) if flt else 0
+        except ValueError:
+            flt = 0
         self.response.out.write(template.render(
             settings.template_path('champ_standings.html'), create_props({
                 'title': unicode(champ),
                 'champ': champ,
                 'class': cls,
+                'filter': flt,
                 'rallies': champ.rally_set.order('start_date'),
-                'standings': rally_util.cached_displayable_standings(champ, cls),
+                'standings': rally_util.cached_displayable_standings(champ, cls, flt == 0),
             })))
 
 class RawChampStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
-        champ = models.Champ.get(obj_id)
         cls = self.request.get('class')
         if cls and not cls in champ.car_classes:
             cls = None
-        self.response.out.write(template.render(
-            settings.template_path('champ_standings.html'), create_props({
-                'title': unicode(champ),
-                'champ': champ,
-                'class': cls,
-                'rallies': champ.rally_set.order('start_date'),
-                'standings': rally_util.cached_displayable_standings(champ, cls, True),
-            })))
+        if cls is None:
+            cls = ''
+        self.redirect('/champ/%s/?class=%s?filter=0' % (champ_id, cls))
 
 class ChampDriversHandler(webapp.RequestHandler):
     def get(self, obj_id):
@@ -82,11 +82,17 @@ class ChampDriversHandler(webapp.RequestHandler):
         cls = self.request.get('class')
         if cls and not cls in champ.car_classes:
             cls = None
+        flt = self.request.get('filter')
+        try:
+            flt = int(flt) if flt else 0
+        except ValueError:
+            flt = 0
         self.response.out.write(template.render(
             settings.template_path('champ_drivers.html'), create_props({
                 'title': unicode(champ),
                 'champ': champ,
                 'class': cls,
+                'filter': flt,
                 'rallies': champ.rally_set.order('start_date'),
                 'drivers': champ.participants(cls).order('plugin_id'),
             })))
@@ -97,11 +103,17 @@ class ChampResultsHandler(webapp.RequestHandler):
         cls = self.request.get('class')
         if cls and not cls in champ.car_classes:
             cls = None
+        flt = self.request.get('filter')
+        try:
+            flt = int(flt) if flt else 0
+        except ValueError:
+            flt = 0
         self.response.out.write(template.render(
             settings.template_path('champ_results.html'), create_props({
                 'title': unicode(champ),
                 'champ': champ,
                 'class': cls,
+                'filter': flt,
                 'rallies': champ.rally_set.order('start_date'),
             })))
 
@@ -114,6 +126,11 @@ class RallyResultsHandler(webapp.RequestHandler):
         if cls and not cls in champ.car_classes:
             cls = None
         stage = self.request.get('stage')
+        flt = self.request.get('filter')
+        try:
+            flt = int(flt) if flt else 0
+        except ValueError:
+            flt = 0
         try:
             ss = int(stage) if stage else 0
         except ValueError:
@@ -122,7 +139,7 @@ class RallyResultsHandler(webapp.RequestHandler):
             ss = 0
         
         # get results from plugin site
-        results = rally_util.cached_displayable_results(champ, rally, cls, ss)
+        results = rally_util.cached_displayable_results(champ, rally, cls, ss, flt == 0)
 
         self.response.out.write(template.render(
             settings.template_path('rally_results.html'), create_props({
@@ -130,6 +147,7 @@ class RallyResultsHandler(webapp.RequestHandler):
                 'champ': champ,
                 'rally': rally,
                 'class': cls,
+                'filter': flt,
                 'stage': ss,
                 'stage_obj': rally.get_stage(ss),
                 'stages': range(1, rally.stage_count + 1),
@@ -143,28 +161,12 @@ class RawRallyResultsHandler(webapp.RequestHandler):
         cls = self.request.get('class')
         if cls and not cls in champ.car_classes:
             cls = None
+        if cls is None:
+            cls = ''
         stage = self.request.get('stage')
-        try:
-            ss = int(stage) if stage else 0
-        except ValueError:
-            ss = 0
-        if ss < 0 or ss > rally.stage_count:
-            ss = 0
-        
-        # get results from plugin site
-        results = rally_util.cached_displayable_results(champ, rally, cls, ss, True)
-
-        self.response.out.write(template.render(
-            settings.template_path('rally_results.html'), create_props({
-                'title': 'Raw results for ' + rally.name,
-                'champ': champ,
-                'rally': rally,
-                'class': cls,
-                'stage': ss,
-                'stage_obj': rally.get_stage(ss),
-                'stages': range(1, rally.stage_count + 1),
-                'results': results,
-            })))
+        if stage is None:
+            stage = ''
+        self.redirect('/champ/%s/rally/%s/results/?class=%s&filter=0&stage=%s' % (champ_id, rally_id , cls, stage))
 
 class CSVRallyResultsHandler(webapp.RequestHandler):
     def get(self, champ_id, rally_id, name):

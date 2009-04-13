@@ -13,7 +13,7 @@
   {% ifequal cls class %}
     {{ cls }}
   {% else %}
-    <a href="?class={{ cls }}">{{ cls }}</a>
+    <a href="?class={{ cls }}&filter={{ filter }}">{{ cls }}</a>
   {% endifequal %}
 {% endfor %}
 </p>
