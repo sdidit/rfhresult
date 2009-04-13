@@ -93,7 +93,6 @@ def cached_standings(champ, cls):
     return value
     
 def standings(champ, cls):
-    points_len = len(POINTS)
     today = datetime.date.today()
     rallies = champ.rally_set.order('start_date')
     count = rallies.count()
@@ -103,9 +102,8 @@ def standings(champ, cls):
         results = cached_results(champ, rally, cls, 0, False)
         for i, result in enumerate(results):
             plugin_id = result[0]
-            points = i < points_len and POINTS[i] or 0
             plist = standings.get(plugin_id) or [0] * count
-            plist[r] = points
+            plist[r] = result[-1]  # points
             standings[plugin_id] = plist
     # calculate total points, including the best relevant rally results only
     # total points are appended to the end of the rally points list
