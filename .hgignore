@@ -3,5 +3,6 @@ syntax: glob
 *.pyo
 *.wpr
 *.bat
+*.db
 *~
 index.yaml

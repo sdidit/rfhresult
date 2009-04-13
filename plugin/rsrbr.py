@@ -41,21 +41,31 @@ time_regex = re.compile('(\d+):(\d\d)\.(\d\d)')
 
 # all packs not in this dict will have a class equal to first 2 characters of pack
 pack_to_class = {
-    'GT10_1'    : u'A8',
-    'F2000_12_1': u'N1',
-    'F2000_12_2': u'N1',
-    'F2000_13_1': u'N2',
-    'F2000_13_2': u'N2',
-    'F2000_14_1': u'N3',
-    'F2000_14_2': u'N3',
+    'GT10_1'    : 'A8',
+    'F2000_12_1': 'N1',
+    'F2000_12_2': 'N1',
+    'F2000_13_1': 'N2',
+    'F2000_13_2': 'N2',
+    'F2000_14_1': 'N3',
+    'F2000_14_2': 'N3',
     }
 
 country_to_code = {
-    'pay': u'nl',
-    'hog': u'hu',
-    'all': u'ge',
-    'sui': u'ch',
-    'por': u'pt',
+    'pay': 'nl',
+    'hog': 'hu',
+    'all': 'de',
+    'sui': 'ch',
+    'dan': 'dk',
+    'por': 'pt',
+    'cri': 'hr',
+    'thq': 'cz',
+    'mad': 'mg',
+    'and': 'ad',
+    'mex': 'mx',
+    'pol': 'pl',
+    'tur': 'tr',
+    'maq': 'mq',
+    'slv': 'si',
     }
 
 def _decode(s):
