@@ -1,37 +1,21 @@
-{% extends "champ_base.html" %}
+{% extends "champ_main_base.html" %}
 
 {% block champ_sub %}
-
-<p class="navclass">
-<b>class</b>:
-{% if class %}
-  <a href="?stage={{ stage }}">All</a> 
-{% else %}
-  All
-{% endif %}
-{% for cls in champ.car_classes %}
-  |
-  {% ifequal cls class %}
-    {{ cls }}
-  {% else %}
-    <a href="?class={{ cls }}&filter={{ filter }}&stage={{ stage }}">{{ cls }}</a>
-  {% endifequal %}
-{% endfor %}
-</p>
+{{ block.super }}
 
 <p class="navstage">
 <b>stage</b>:
 {% ifequal stage 0 %}
-  All
+  <span class="navcur">All</span>
 {% else %}
-  <a href="?class={{ class }}&filter={{ filter }}">All</a> 
+  <a href="?class={{ class }}&filter={{ filter }}&stage=">All</a> 
 {% endifequal %}
 {% for ss in stages %}
   |
   {% ifequal ss stage %}
-    {{ ss }}
+    <span class="navcur">{{ ss }}</span>
   {% else %}
-    <a href="?class={{ class }}&filter={{ filter }}&stage={{ ss }}">{{ ss }}</a>
+    <a href="?class={{ class }}&stage={{ ss }}&filter={{ filter }}">{{ ss }}</a>
   {% endifequal %}
 {% endfor %}
 </p>

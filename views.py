@@ -63,6 +63,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
                 'champ': champ,
                 'class': cls,
                 'filter': flt,
+                'filters': models.ALL_FILTERS,
                 'rallies': champ.rally_set.order('start_date'),
                 'standings': rally_util.cached_displayable_standings(champ, cls, flt == 0),
             })))
@@ -93,6 +94,7 @@ class ChampDriversHandler(webapp.RequestHandler):
                 'champ': champ,
                 'class': cls,
                 'filter': flt,
+                'filters': models.ALL_FILTERS,
                 'rallies': champ.rally_set.order('start_date'),
                 'drivers': champ.participants(cls).order('plugin_id'),
             })))
@@ -114,6 +116,7 @@ class ChampResultsHandler(webapp.RequestHandler):
                 'champ': champ,
                 'class': cls,
                 'filter': flt,
+                'filters': models.ALL_FILTERS,
                 'rallies': champ.rally_set.order('start_date'),
             })))
 
@@ -148,6 +151,7 @@ class RallyResultsHandler(webapp.RequestHandler):
                 'rally': rally,
                 'class': cls,
                 'filter': flt,
+                'filters': models.ALL_FILTERS,
                 'stage': ss,
                 'stage_obj': rally.get_stage(ss),
                 'stages': range(1, rally.stage_count + 1),
