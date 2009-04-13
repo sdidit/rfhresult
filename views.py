@@ -167,6 +167,9 @@ class RawRallyResultsHandler(webapp.RequestHandler):
             cls = None
         if cls is None:
             cls = ''
+        flt = self.request.get('filter')
+        if flt is None:
+            flt = ''
         stage = self.request.get('stage')
         if stage is None:
             stage = ''
@@ -179,6 +182,11 @@ class CSVRallyResultsHandler(webapp.RequestHandler):
         cls = self.request.get('class')
         if cls and not cls in champ.car_classes:
             cls = None
+        flt = self.request.get('filter')
+        try:
+            flt = int(flt) if flt else 0
+        except ValueError:
+            flt = 0
         stage = self.request.get('stage')
         try:
             ss = int(stage) if stage else 0
@@ -189,7 +197,6 @@ class CSVRallyResultsHandler(webapp.RequestHandler):
         
         self.response.headers['Content-Type'] = 'text/csv'
 
-        results = rally_util.csv_results(champ, rally, cls, True)
+        results = rally_util.csv_results(champ, rally, cls, flt == 0)
         for result in results:
             self.response.out.write(', '.join(result) + '\r\n')
-                
