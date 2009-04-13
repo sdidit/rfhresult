@@ -8,13 +8,13 @@ import views
 def main():
     application = webapp.WSGIApplication([
         ('/', views.MainHandler),
-        ('/champ/(.*)/raw/rally/(.*)/results/', views.RawRallyResultsHandler),
-        ('/champ/(.*)/rally/(.*)/results/raw/', views.RawRallyResultsHandler),
+        ('/champ/(.*)/raw/rally/(.*)/results/', views.RawRallyResultsHandler), #redirects
+        ('/champ/(.*)/rally/(.*)/results/raw/', views.RawRallyResultsHandler), #redirects
         ('/champ/(.*)/rally/(.*)/results/csv/(.*)', views.CSVRallyResultsHandler),
         ('/champ/(.*)/rally/(.*)/results/', views.RallyResultsHandler),
         ('/champ/(.*)/drivers/', views.ChampDriversHandler),
         ('/champ/(.*)/results/', views.ChampResultsHandler),
-        ('/champ/(.*)/raw/', views.RawChampStandingsHandler),
+        ('/champ/(.*)/raw/', views.RawChampStandingsHandler), #redirects
         ('/champ/(.*)/', views.ChampStandingsHandler),
         ('/champ/', views.ChampListHandler),
         ('/members/', views.MemberListHandler),

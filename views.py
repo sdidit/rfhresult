@@ -75,7 +75,7 @@ class RawChampStandingsHandler(webapp.RequestHandler):
             cls = None
         if cls is None:
             cls = ''
-        self.redirect('/champ/%s/?class=%s?filter=0' % (champ_id, cls))
+        self.redirect('/champ/%s/?class=%s?filter=0' % (obj_id, cls))
 
 class ChampDriversHandler(webapp.RequestHandler):
     def get(self, obj_id):
