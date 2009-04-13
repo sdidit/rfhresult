@@ -68,13 +68,10 @@ class ChampStandingsHandler(webapp.RequestHandler):
                 'standings': rally_util.cached_displayable_standings(champ, cls, flt == 0),
             })))
 
+# redirects to new url
 class RawChampStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
-        cls = self.request.get('class')
-        if cls and not cls in champ.car_classes:
-            cls = None
-        if cls is None:
-            cls = ''
+        cls = self.request.get('class') or ''
         self.redirect('/champ/%s/?class=%s?filter=0' % (obj_id, cls))
 
 class ChampDriversHandler(webapp.RequestHandler):
@@ -122,9 +119,9 @@ class ChampResultsHandler(webapp.RequestHandler):
 
 
 class RallyResultsHandler(webapp.RequestHandler):
-    def get(self, champ_id, rally_id):
-        champ = models.Champ.get(champ_id)
+    def get(self, rally_id):
         rally = models.Rally.get(rally_id)
+        champ = rally.champ
         cls = self.request.get('class')
         if cls and not cls in champ.car_classes:
             cls = None
@@ -158,27 +155,24 @@ class RallyResultsHandler(webapp.RequestHandler):
                 'results': results,
             })))
 
+# redirects to new url
+class OldRallyResultsHandler(webapp.RequestHandler):
+    def get(self, champ_id, rally_id):
+        cls = self.request.get('class') or ''
+        stage = self.request.get('stage') or ''
+        self.redirect('/rally/%s/results/?class=%s&filter=1&stage=%s' % (rally_id , cls, stage))
+
+# redirects to new url
 class RawRallyResultsHandler(webapp.RequestHandler):
     def get(self, champ_id, rally_id):
-        champ = models.Champ.get(champ_id)
-        rally = models.Rally.get(rally_id)
-        cls = self.request.get('class')
-        if cls and not cls in champ.car_classes:
-            cls = None
-        if cls is None:
-            cls = ''
-        flt = self.request.get('filter')
-        if flt is None:
-            flt = ''
-        stage = self.request.get('stage')
-        if stage is None:
-            stage = ''
-        self.redirect('/champ/%s/rally/%s/results/?class=%s&filter=0&stage=%s' % (champ_id, rally_id , cls, stage))
+        cls = self.request.get('class') or ''
+        stage = self.request.get('stage') or ''
+        self.redirect('/rally/%s/results/?class=%s&filter=0&stage=%s' % (rally_id , cls, stage))
 
 class CSVRallyResultsHandler(webapp.RequestHandler):
-    def get(self, champ_id, rally_id, name):
-        champ = models.Champ.get(champ_id)
+    def get(self, rally_id, name):
         rally = models.Rally.get(rally_id)
+        champ = rally.champ
         cls = self.request.get('class')
         if cls and not cls in champ.car_classes:
             cls = None
