@@ -61,6 +61,21 @@ class ChampStandingsHandler(webapp.RequestHandler):
                 'standings': rally_util.cached_displayable_standings(champ, cls),
             })))
 
+class RawChampStandingsHandler(webapp.RequestHandler):
+    def get(self, obj_id):
+        champ = models.Champ.get(obj_id)
+        cls = self.request.get('class')
+        if cls and not cls in champ.car_classes:
+            cls = None
+        self.response.out.write(template.render(
+            settings.template_path('champ_standings.html'), create_props({
+                'title': unicode(champ),
+                'champ': champ,
+                'class': cls,
+                'rallies': champ.rally_set.order('start_date'),
+                'standings': rally_util.cached_displayable_standings(champ, cls, True),
+            })))
+
 class ChampDriversHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)

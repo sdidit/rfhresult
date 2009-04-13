@@ -9,10 +9,7 @@ PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
 POINTS = range(100, 1, -2)
 
 def _make_results_key(prefix, rally, cls, stage, raw):
-    if raw:
-        r = '_'
-    else:
-        r = ''
+    r = '_' if raw else ''
     if cls:
         return '%s%s_%s_%s_%s' % (r, prefix, rally.name, cls, stage)
     return '%s%s_%s_%s' % (r, prefix, rally.name, stage)
@@ -23,16 +20,17 @@ def make_results_key(rally, cls, stage, raw):
 def make_displayable_results_key(rally, cls, stage, raw):
     return _make_results_key('displayable_results', rally, cls, stage, raw)
 
-def _make_standings_key(prefix, champ, cls):
+def _make_standings_key(prefix, champ, cls, raw):
+    r = '_' if raw else ''
     if cls:
-        return '%s_%s_%s' % (prefix, champ.name, cls)
-    return '%s_%s' % (prefix, champ.name)
+        return '%s%s_%s_%s' % (r, prefix, champ.name, cls)
+    return '%s%s_%s' % (r, prefix, champ.name)
 
-def make_standings_key(champ, cls):
-    return _make_standings_key('standings', champ, cls)
+def make_standings_key(champ, cls, raw):
+    return _make_standings_key('standings', champ, cls, raw)
 
-def make_displayable_standings_key(champ, cls):
-    return _make_standings_key('displayable_standings', champ, cls)
+def make_displayable_standings_key(champ, cls, raw):
+    return _make_standings_key('displayable_standings', champ, cls, raw)
 
 def clear_cache():
     memcache.flush_all()
@@ -61,65 +59,79 @@ def import_rally(rally):
     return True
     
     
-def cached_displayable_standings(champ, cls):
-    key = make_displayable_standings_key(champ, cls)
+def cached_displayable_standings(champ, cls, raw = False):
+    key = make_displayable_standings_key(champ, cls, raw)
     value = memcache.get(key)
     if value is None:
-        value = displayable_standings(champ, cls)
+        value = displayable_standings(champ, cls, raw)
         # do not cache empty standings
         if value:
             memcache.add(key, value, 3600)
     return value
     
-def displayable_standings(champ, cls):
+def displayable_standings(champ, cls, raw):
     def full_standing(standing):
         plugin_id, plist = standing
-        driver = champ.get_driver(plugin_id)
-        if driver is None:
-            return None
-        return {'position': plist[-1], 'name': driver.member.name, 'country': driver.member.country, 'plugin_id': driver.plugin_id,
-                'rally_points': plist[:-2], 'points': plist[-2]}
+        name = plist[-2]
+        country = plist[-1]
+        if not country in models.ALL_COUNTRIES:
+            country = '-'
+        if not raw:
+            driver = champ.get_driver(plugin_id)
+            if driver is not None:
+                name = driver.member.name
+                country = driver.member.country
+        return {'position': plist[-3], 'name': name, 'country': country, 'plugin_id': plugin_id,
+                'rally_points': plist[:-4], 'points': plist[-4]}
 
-    return map(full_standing, cached_standings(champ, cls))
+    return map(full_standing, cached_standings(champ, cls, raw))
 
-def cached_standings(champ, cls):
-    key = make_standings_key(champ, cls)
+def cached_standings(champ, cls, raw):
+    key = make_standings_key(champ, cls, raw)
     value = memcache.get(key)
     if value is None:
-        value = standings(champ, cls)
+        value = standings(champ, cls, raw)
         # do not cache empty standings
         if value:
             memcache.add(key, value, 3600)
     return value
     
-def standings(champ, cls):
+def standings(champ, cls, raw):
     today = datetime.date.today()
     rallies = champ.rally_set.order('start_date')
     count = rallies.count()
     standings = {}
+    names = {}
     # calculate driver points for each rally
     for r, rally in enumerate(rallies):
-        results = cached_results(champ, rally, cls, 0, False)
+        results = cached_results(champ, rally, cls, 0, raw)
         for i, result in enumerate(results):
             plugin_id = result[0]
             plist = standings.get(plugin_id) or [0] * count
             plist[r] = result[-1]  # points
             standings[plugin_id] = plist
+            if not plugin_id in names:
+                name = result[1]
+                country = result[2]
+                names[plugin_id] = (name, country)
     # calculate total points, including the best relevant rally results only
     # total points are appended to the end of the rally points list
     relevant_rally_count = min(count, champ.relevant_rally_count) if champ.relevant_rally_count > 0 else count
     for plist in standings.values():
         plist.append(sum(sorted(plist, reverse = True)[:relevant_rally_count]))
     # sort on drivers with most total points
-    return _expand_standings(sorted(standings.items(), key = lambda entry: entry[1][-1], reverse = True))
+    return _expand_standings(sorted(standings.items(), key = lambda entry: entry[1][-1], reverse = True), names)
         
-def _expand_standings(standings):
+def _expand_standings(standings, names):
     # append pos to each entry
     prev_points = -1
     for i, entry in enumerate(standings):
-        plist = entry[1]
+        plugin_id, plist = entry
+        name, country = names[plugin_id]
         points = plist[-1]
         plist.append('%d.' % (i + 1) if points != prev_points else '=')
+        plist.append(name)
+        plist.append(country)
         prev_points = points
     return standings
 
