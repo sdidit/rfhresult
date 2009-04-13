@@ -65,6 +65,9 @@
       <th>Time</th>
       <th>Diff. first</th>
       <th>Diff. prev.</th>
+      {% ifequal stage 0 %}
+        <th>Points</th>
+      {% endifequal %}
     </tr>
     {% for result in results %}
       <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
@@ -75,12 +78,15 @@
         <td>{{ result.car_class|escape }}</td>
         <td>{{ result.car|escape }}</td>
         {% ifnotequal stage 0 %}
-        <td>{{ result.split1 }}</td>
-        <td>{{ result.split2 }}</td>
+          <td>{{ result.split1 }}</td>
+          <td>{{ result.split2 }}</td>
         {% endifnotequal %}
         <td><b>{{ result.time }}</b></td>
         <td>+{{ result.diff_first }}</td>
         <td>+{{ result.diff_prev }}</td>
+        {% ifequal stage 0 %}
+          <td>{{ result.points }}</td>
+        {% endifequal %}
       </tr>
     {% endfor %}
   </table>

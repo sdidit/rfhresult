@@ -138,7 +138,7 @@ def cached_displayable_results(champ, rally, cls, stage, raw = False):
 def displayable_results(champ, rally, cls, stage, raw):
     drivers = champ.plugin_id_driver_map()
     def full_result(result):
-        plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2, pos = result
+        plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2, pos, points = result
         if not country in models.ALL_COUNTRIES:
             country = '-'
         if not raw:
@@ -152,7 +152,8 @@ def displayable_results(champ, rally, cls, stage, raw):
         diff1 = time_util.format_time(d1)
         diff2 = time_util.format_time(d2)
         return {'position': pos, 'country': country, 'member': name, 'plugin_id': plugin_id, 'car_class': car_class,
-                'car': car, 'split1': split1, 'split2': split2, 'time': time, 'diff_first': diff1, 'diff_prev': diff2}
+                'car': car, 'split1': split1, 'split2': split2, 'time': time, 'diff_first': diff1, 'diff_prev': diff2,
+                'points': points}
 
     results = cached_results(champ, rally, cls, stage, raw)
     
@@ -163,7 +164,7 @@ def displayable_results(champ, rally, cls, stage, raw):
 def csv_results(champ, rally, cls, raw = False):
     drivers = champ.plugin_id_driver_map()
     def full_result(result):
-        plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2, pos = result
+        plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2, pos, points = result
         if not country in models.ALL_COUNTRIES:
             country = '-'
         if not raw:
@@ -213,16 +214,22 @@ def _filter_results(results, champ, cls, raw):
     return results
 
 def _expand_results(results):
-    # append diff to first, diff to prev and position to each result
+    # append diff to first, diff to prev, position and points to each result
     # position will be equal as long as diff to prev is zero
     first = results[0]
     t_idx = len(first) - 1
     first_t = first[t_idx]
     prev_t = first_t
+    points = POINTS[0]
+    points_len = len(POINTS)
     for i, result in enumerate(results):
         t = result[t_idx]
         diff_prev_t = t - prev_t
-        pos = '%d.' % (i + 1) if diff_prev_t or i == 0 else '='
-        results[i] += (t - first_t, diff_prev_t, pos)
+        if diff_prev_t or i == 0:
+            pos = '%d.' % (i + 1)
+            points = POINTS[i] if i < points_len else 0
+        else:
+            pos = '='
+        results[i] += (t - first_t, diff_prev_t, pos, points)
         prev_t = t
     return results
