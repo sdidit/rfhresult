@@ -66,6 +66,8 @@ country_to_code = {
     'tur': 'tr',
     'maq': 'mq',
     'slv': 'si',
+    'eta': 'us',
+    'gra': 'uk',
     }
 
 def _decode(s):
