@@ -20,7 +20,7 @@
     <th>ID</th>
     <th colspan="2">Name</th>
     {% for rally in rallies %}
-      <th><a href="rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}">{{ forloop.counter }}{% if rally.short_name %}<br>{{ rally.short_name }}{% endif %}</a></th>
+      <th><a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}">{{ forloop.counter }}{% if rally.short_name %}<br>{{ rally.short_name }}{% endif %}</a></th>
     {% endfor %}
     <th>Total</th>
   </tr>
