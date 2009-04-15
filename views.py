@@ -91,7 +91,7 @@ class ChampDriversHandler(webapp.RequestHandler):
                 'champ': champ,
                 'class': cls,
                 'filter': flt,
-                'filters': models.ALL_FILTERS,
+                'filters': (models.FILTER_RFH,),
                 'rallies': champ.rally_set.order('start_date'),
                 'drivers': champ.participants(cls).order('plugin_id'),
             })))
