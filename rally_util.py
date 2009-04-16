@@ -120,7 +120,16 @@ def standings(champ, cls, raw):
     for plist in standings.values():
         plist.append(sum(sorted(plist, reverse = True)[:relevant_rally_count]))
     # sort on drivers with most total points
-    return _expand_standings(sorted(standings.items(), key = lambda entry: entry[1][-1], reverse = True), names)
+    # if total is equal, rally results from last to first will decide order
+    def cmp_func(entry1, entry2):
+        plist1 = entry1[1]
+        plist2 = entry2[1]
+        for i in range(count, -1, -1):
+            c = plist1[i] - plist2[i]
+            if c:
+                return c
+        return 0
+    return _expand_standings(sorted(standings.items(), cmp = cmp_func, reverse = True), names)
         
 def _expand_standings(standings, names):
     # append pos to each entry
