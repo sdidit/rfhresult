@@ -128,7 +128,7 @@ def roadbook(name):
         try:
             def convert_stage(stage):
                 stage_name, rbr_stage_name, mod, weather, time_of_day = stage
-                return (_decode(stage_name), _decode(rbr_stage_name), _decode(mod), _decode(weather), _decode(time_of_day))
+                return (_decode(stage_name), _decode(rbr_stage_name), _decode(mod), _decode(weather), _decode(time_of_day).capitalize())
 
             # find id
             content = urllib2.urlopen(roadbook_list_url).read()

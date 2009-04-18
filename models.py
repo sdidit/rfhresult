@@ -10,7 +10,7 @@ ALL_PLUGINS = ('RSRBR', 'RBRTM')
 FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
 ALL_FILTERS = (FILTER_ALL, FILTER_RFH)
-    
+
 class MyModel(db.Model):
     def __str__(self):
         return unicode(self).encode(settings.DEFAULT_CHARSET)
@@ -152,8 +152,8 @@ class Rally(MyModel):
             stage.name = stage_name
             stage.rbr_name = rbr_stage_name
             stage.mod = mod or u'Normal'
-            stage.weather = weather or 'uGood'
-            stage.time_of_day = (time_of_day if time_of_day else u'day').capitalize()
+            stage.weather = weather or u'Good'
+            stage.time_of_day = time_of_day if time_of_day else u'Day'
             stage.put()
             stage_names.append(stage.name)
         if stage_names:
