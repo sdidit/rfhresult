@@ -18,6 +18,19 @@
     <a href="?class={{ class }}&stage={{ ss }}&filter={{ filter }}">{{ ss }}</a>
   {% endifequal %}
 {% endfor %}
+|
+{% if prevstage %}
+<a href="?class={{ class }}&stage={{ prevstage }}&filter={{ filter }}">Previous</a>
+{% else %}
+  Previous
+{% endif %}
+|
+{% if nextstage %}
+  <a href="?class={{ class }}&stage={{ nextstage }}&filter={{ filter }}">Next</a>
+{% else %}
+  Next
+{% endif %}
+
 </p>
 
 <h2>
