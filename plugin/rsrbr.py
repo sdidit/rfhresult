@@ -134,7 +134,7 @@ def roadbook(name):
             content = urllib2.urlopen(roadbook_list_url).read()
             rallies = re.findall('<option value="([1-9]\d*)">(.*) \(.*\) .*</option>', content)
             for nr, rally in rallies:
-                if rally == name:
+                if _decode(rally) == name:
                     # now nr is the roadbook id
                     content = urllib2.urlopen(roadbook_url + '?id=' + nr).read()
                     m = re.search('<img src=\'\s*(.+)\s*\' border=\'0\'>', content)
