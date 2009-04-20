@@ -15,8 +15,9 @@
 </form>
 
 <h2>Stages</h2>
+{% if stages.count %}
 <table>
-<tr><th>ID</th><th>Nr.</th><th>Name</th><th>RBR name</th><th>Mod</th><th>Weather</th><th>Time of day</th></tr>
+<tr><th>ID</th><th>Nr.</th><th>Name</th><th>RBR name</th><th>Mod</th><th>Weather</th><th>Tyre change</th><th>Time of day</th></tr>
 {% for stage in stages %}
   <tr>
     <td><a href="stage/{{ stage.key }}/">{{ stage.key.id }}</a></td>
@@ -25,9 +26,18 @@
     <td>{{ stage.rbr_name }}</td>
     <td>{{ stage.mod }}</td>
     <td>{{ stage.weather }}</td>
+    <td>{{ stage.tyre_change }}</td>
     <td>{{ stage.time_of_day }}</td>
   </tr>
 {% endfor %}
 </table>
+<p>
+<form action="reimport/" method="post">
+  <input type="submit" value="Update stages from roadbook" name="submit" />
+</form>
+</p>
+{% else %}
+<p>No stages</p>
+{% endif %}
 
 {% endblock %}

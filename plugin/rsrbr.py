@@ -8,11 +8,11 @@ import time_util
 #domain = 'rallyesim.com'
 #domain = '94.125.163.37'
 domain = 'www.rallyesim.eu'
-
-
-plugin_url = 'http://' + domain + '/rsrbrlive09/classement_general.asp'
-roadbook_list_url = 'http://' + domain + '/rsrbrlive09/roadbook_view.asp'
-roadbook_url = 'http://' + domain + '/rsrbrlive09/mod_select_roadbook.asp'
+url_base = 'http://' + domain + '/rsrbrlive09/'
+plugin_url = url_base + 'classement_general.asp'
+roadbook_list_url = url_base + 'roadbook_view.asp'
+roadbook_url = url_base + 'mod_select_roadbook.asp'
+roadbook2_url = url_base + 'roadbook.asp'
 
 # temporarily get rally results from here, else we get a timeout
 tmp_rally_url = 'http://www.xs4all.nl/~rsdi/rfh/'
@@ -35,6 +35,18 @@ stage_regex = re.compile( \
     '<td .*>\s*(\S+)\s*&nbsp;\s*</td>\s*' + \
     '<td .*>\s*(\S+)\s*&nbsp;\s*</td>\s*' + \
     '<td .*><b>\s*(\S+)\s*&nbsp;\s*</b></td>')
+
+# rally nr, rbr stage name, mod, weather, tyre change, night
+roadbook2_regex = re.compile( \
+    '<tr bgcolor="#700000" class="filets">\s*' + \
+    '<td align="right" class="boutonclass"><font size="1">(\d+)&nbsp;&nbsp;</font></td>\s*' + \
+    '<td class="filets"><font size="1"><[^<>]+>&nbsp;[^<>]+</font></td>\s*' + \
+    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+    '</tr>')
 
 # mmm:ss.hh (hours are not included)
 time_regex = re.compile('(\d+):(\d\d)\.(\d\d)')
@@ -128,7 +140,7 @@ def roadbook(name):
         try:
             def convert_stage(stage):
                 stage_name, rbr_stage_name, mod, weather, time_of_day = stage
-                return (_decode(stage_name), _decode(rbr_stage_name), _decode(mod), _decode(weather), _decode(time_of_day).capitalize())
+                return (_decode(stage_name), _decode(rbr_stage_name), _decode(mod), _decode(weather), None, _decode(time_of_day).capitalize())
 
             # find id
             content = urllib2.urlopen(roadbook_list_url).read()
@@ -152,6 +164,24 @@ def roadbook(name):
                     stages = re.findall('<br>\s*ES\s*:\s*\d+\s*<span style=" font-style: italic;">\s*([^\t<]+)\s*</span> /\s*([\w/ ]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
                     roadbook = ((sdate, edate, img_link), map(convert_stage, stages))
                     break;
+        except Exception, e:
+            #logging.exception('Could not get roadbook', e)
+            pass
+    return roadbook
+
+
+def roadbook2(name):
+    roadbook = ()
+    if name:
+        try:
+            def convert_stage(stage):
+                # rally nr, rbr stage name, mod, weather, tyre change, night
+                nr, rbr_stage_name, mod, weather, tyre_change, night = stage
+                return (None, _decode(rbr_stage_name), _decode(mod), _decode(weather), tyre_change == 'True', 'Night' if night == 'True' else 'Day')
+
+            content = urllib2.urlopen(roadbook2_url + '?rallye=' + urllib.quote(name)).read()
+            stages = re.findall(roadbook2_regex, content)
+            roadbook = (None, map(convert_stage, stages))
         except Exception, e:
             #logging.exception('Could not get roadbook', e)
             pass

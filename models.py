@@ -126,6 +126,7 @@ class Rally(MyModel):
                 else:
                     stage.name = 'SS' + str(nr)
                     stage_names.append(stage.name)
+                stage.tyre_change = nr == 1
                 stage_map[nr] = stage
                 stage.put()
             elif nr <= name_count:
@@ -144,17 +145,11 @@ class Rally(MyModel):
             stage_map[stage.nr] = stage
         for nr, sd in enumerate(stages):
             nr += 1
-            stage_name, rbr_stage_name, mod, weather, time_of_day = sd
             stage = stage_map.get(nr)
             if not stage:
                 stage = Stage(nr = nr, rally = self)
                 stage_map[nr] = stage
-            stage.name = stage_name
-            stage.rbr_name = rbr_stage_name
-            stage.mod = mod or u'Normal'
-            stage.weather = weather or u'Good'
-            stage.time_of_day = time_of_day if time_of_day else u'Day'
-            stage.put()
+            stage.import_stage(sd)
             stage_names.append(stage.name)
         if stage_names:
             self.stage_names = stage_names
@@ -170,10 +165,26 @@ class Stage(MyModel):
     rally = db.ReferenceProperty(Rally, required = True)
     mod = db.StringProperty()
     weather = db.StringProperty()
+    tyre_change = db.BooleanProperty(default = False)
     time_of_day = db.StringProperty()
 
+    def import_stage(self, stage_data):
+        stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day = stage_data
+        self.name = stage_name or self.name
+        self.rbr_name = rbr_stage_name or self.rbr_name
+        self.mod = mod or self.mod or u'Normal'
+        self.weather = weather or self.weather or u'Good'
+        if tyre_change is not None:
+            self.tyre_change = tyre_change
+        elif self.tyre_change is None:
+            self.tyre_change = nr == 1
+        self.time_of_day = time_of_day or self.time_of_day or u'Day'
+        self.put()
+
     def __unicode__(self):
-        return (u'%s (%s)' % (self.name, self.rbr_name)) if self.rbr_name else self.name
+        if self.rbr_name:
+            return u'%s (%s)' % (self.name, self.rbr_name) if self.name else self.rbr_name
+        return self.name or (u'SS%s' % self.nr)
 
 #class RallyResult(MyModel):
     #rally = db.ReferenceProperty(Rally)

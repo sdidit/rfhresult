@@ -22,6 +22,7 @@ def main():
         ('/admin/champ/(.*)/rally/import/', admin_views.ImportRallyHandler),
         ('/admin/champ/(.*)/rally/(.*)/stage/(.*)/', admin_views.EditStageHandler),
         ('/admin/champ/(.*)/rally/(.*)/delete/', admin_views.DeleteRallyHandler),
+        ('/admin/champ/(.*)/rally/(.*)/reimport/', admin_views.ReimportRallyHandler),
         ('/admin/champ/(.*)/rally/(.*)/', admin_views.EditRallyHandler),
         ('/admin/champ/(.*)/driver/add/', admin_views.AddDriverHandler),
         ('/admin/champ/(.*)/driver/(.*)/delete/', admin_views.DeleteDriverHandler),

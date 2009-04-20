@@ -36,7 +36,7 @@ def clear_cache():
     memcache.flush_all()
 
 
-    
+
 def import_rally(rally):
     roadbook = PLUGINS[rally.champ.plugin].roadbook(rally.name)
     if not roadbook:
@@ -55,6 +55,14 @@ def import_rally(rally):
         rally.image_link = img_link
     rally.stage_count = len(stages)
     rally.put()
+    rally.import_stages(stages)
+    return True
+    
+def reimport_rally(rally):
+    roadbook = PLUGINS[rally.champ.plugin].roadbook2(rally.name)
+    if not roadbook:
+        return False
+    rally_info, stages = roadbook
     rally.import_stages(stages)
     return True
     
