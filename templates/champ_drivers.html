@@ -12,7 +12,7 @@
       <td>{{ forloop.counter }}</td>
       <td>{{ driver.plugin_id|escape }}</td>
       <td><img src="/images/flags/{{ driver.member.country }}.gif" alt="{{ driver.member.country }}"/></td>
-      <td>{{ driver.member.name|escape }}</td>
+      <td><a href="/member/{{ driver.member.key }}/">{{ driver.member.name|escape }}</a></td>
       <td>{{ driver.car_class|escape }}</td>
     </tr>
   {% endfor %}

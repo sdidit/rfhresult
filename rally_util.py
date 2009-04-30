@@ -65,8 +65,14 @@ def reimport_rally(rally):
     rally_info, stages = roadbook
     rally.import_stages(stages)
     return True
-    
-    
+
+
+def driver_pos(driver):
+    standings = cached_standings(driver.champ, None, False)
+    standing = standings and dict(standings)[driver.plugin_id] or None
+    return standing and standing[-3] or '-'
+   
+
 def cached_displayable_standings(champ, cls, raw = False):
     key = make_displayable_standings_key(champ, cls, raw)
     value = memcache.get(key)
@@ -142,11 +148,17 @@ def standings(champ, cls, raw):
 def _expand_standings(standings, names):
     # append pos to each entry
     prev_points = -1
+    pos = 1
     for i, entry in enumerate(standings):
         plugin_id, plist = entry
         name, country = names[plugin_id]
         points = plist[-1]
-        plist.append('%d.' % (i + 1) if points != prev_points else '=')
+        if points != prev_points:
+            pos = i + 1
+            pos_s = '%d.' % pos
+        else:
+            pos_s = '%d=' % pos
+        plist.append(pos_s)
         plist.append(name)
         plist.append(country)
         prev_points = points
@@ -247,16 +259,18 @@ def _expand_results(results):
     t_idx = len(first) - 1
     first_t = first[t_idx]
     prev_t = first_t
+    pos = 1
     points = POINTS[0]
     points_len = len(POINTS)
     for i, result in enumerate(results):
         t = result[t_idx]
         diff_prev_t = t - prev_t
         if diff_prev_t or i == 0:
-            pos = '%d.' % (i + 1)
             points = POINTS[i] if i < points_len else 0
+            pos = i + 1
+            pos_s = '%d.' % pos
         else:
-            pos = '='
-        results[i] += (t - first_t, diff_prev_t, pos, points)
+            pos_s = '%d=' % pos
+        results[i] += (t - first_t, diff_prev_t, pos_s, points)
         prev_t = t
     return results

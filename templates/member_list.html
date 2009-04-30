@@ -7,7 +7,7 @@
   {% for obj in objects %}
     <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
       <td><img src="/images/flags/{{ obj.country }}.gif" alt="{{ obj.country }}"/></td>
-      <td>{{ obj.name|escape }}</td>
+      <td><a href="{{ obj.key }}/">{{ obj.name|escape }}</a></td>
     </tr>
   {% endfor %}
 </table>

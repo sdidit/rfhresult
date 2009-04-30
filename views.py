@@ -33,9 +33,22 @@ class MainHandler(webapp.RequestHandler):
 class MemberListHandler(webapp.RequestHandler):
     def get(self):
         self.response.out.write(template.render(
-            settings.template_path('members.html'), create_props({
+            settings.template_path('member_list.html'), create_props({
                 'title': 'Members',
                 'objects': models.Member.all().filter('country in ', ['nl', 'be']).order('name'),
+            })))
+
+class MemberHandler(webapp.RequestHandler):
+    def get(self, obj_id):
+        member = models.Member.get(obj_id)
+        drivers = list(member.driver_set.filter('active', True).order('champ'))
+        for driver in drivers:
+            driver.pos = rally_util.driver_pos(driver)
+        self.response.out.write(template.render(
+            settings.template_path('member.html'), create_props({
+                'title': unicode(member),
+                'object': member,
+                'drivers': drivers,
             })))
 
 class ChampListHandler(webapp.RequestHandler):

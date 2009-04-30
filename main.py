@@ -18,7 +18,8 @@ def main():
         ('/champ/(.*)/raw/', views.RawChampStandingsHandler), #redirects
         ('/champ/(.*)/', views.ChampStandingsHandler),
         ('/champ/', views.ChampListHandler),
-        ('/members/', views.MemberListHandler),
+        ('/member/(.*)/', views.MemberHandler),
+        ('/member/', views.MemberListHandler),
         ('/login/', views.LoginHandler),
         ('/logout/', views.LogoutHandler),
         ], debug = settings.DEBUG)
