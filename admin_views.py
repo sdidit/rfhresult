@@ -38,7 +38,13 @@ def stat_props():
     else:
         hit_ratio = 0
     stats['hit_ratio'] = hit_ratio
-    stats['oldest_item_age'] = int(stats['oldest_item_age'] / 60)
+    se = int(stats['oldest_item_age'])
+    mi = se / 60
+    ho = mi / 60
+    da = ho / 24
+    stats['oldest_item_age_days'] = da
+    stats['oldest_item_age_hours'] = ho % 24
+    stats['oldest_item_age_minutes'] = mi % 60
     return stats
 
     

@@ -14,8 +14,9 @@
 <h2>Cache statistics</h2>
 <ul>
   <li>Hit ratio: {{ hit_ratio }}% ({{ hits }} hits and {{ misses }} misses)</li>
-  <li>Size of cache: {{ items }} items, {{ bytes }} bytes  <input type="button" value="Flush cache" onclick="self.location='_flushcache/'" /></li>
-  <li>Cache contains items up to {{ oldest_item_age }} minutes old.</li>
+  <li>Size of cache: {{ items }} items, {{ bytes }} bytes</li>
+  <li>Cache contains items up to {{ oldest_item_age_days }} days, {{ oldest_item_age_hours }} hours, {{ oldest_item_age_minutes }}  minutes old.</li>
 </ul>
+<p><input type="button" value="Flush cache" onclick="self.location='_flushcache/'"/></p>
 
 {% endblock %}

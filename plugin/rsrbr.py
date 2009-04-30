@@ -80,6 +80,8 @@ country_to_code = {
     'slv': 'si',
     'eta': 'us',
     'gra': 'uk',
+    'sue': 'se',
+    'let': 'lv',
     }
 
 def _decode(s):
