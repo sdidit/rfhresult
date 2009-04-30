@@ -41,7 +41,7 @@ class MemberListHandler(webapp.RequestHandler):
 class MemberHandler(webapp.RequestHandler):
     def get(self, obj_id):
         member = models.Member.get(obj_id)
-        drivers = list(member.driver_set.filter('active', True).order('champ'))
+        drivers = filter(lambda d: not d.champ.hidden, member.driver_set.filter('active', True).order('champ'))
         for driver in drivers:
             driver.pos = rally_util.driver_pos(driver)
         self.response.out.write(template.render(
