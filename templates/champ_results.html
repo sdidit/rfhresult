@@ -10,7 +10,7 @@
   {% for rally in rallies %}
     <tr>
       <td>{{ forloop.counter }}</td>
-      <td>{% if rally.image_link %}<img src='{{ rally.image_link }}' />{% endif %}</td>
+      <td>{% if rally.image_data %}<img src="/rally/{{ rally.key }}/image/"/>{% endif %}</td>
       <td>
         {{ rally.name|escape }}
         <p>{{ rally.start_date }} - {{ rally.end_date }}</p>

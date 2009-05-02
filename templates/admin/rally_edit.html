@@ -2,6 +2,8 @@
 
 {% block sub %}
 <p>Championship: {{ champ|escape }}</p>
+{% if form.instance.image_data %}<p><img src="image/"/></p>{% endif %}
+
 <form action="" method="post">
   <table>
   {{ form.as_table }}

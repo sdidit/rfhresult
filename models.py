@@ -1,7 +1,10 @@
 from google.appengine.ext import db
 from google.appengine.api import users
+from google.appengine.api import images
 from django.conf import settings
 import datetime
+import urllib
+import urllib2
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'br', 'ca', 'ch', 'cz', 'de', 'dk', 'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'ir', 'it', 'lv',
@@ -11,6 +14,11 @@ ALL_PLUGINS = ('RSRBR', 'RBRTM')
 FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
 ALL_FILTERS = (FILTER_ALL, FILTER_RFH)
+
+RALLY_IMAGE_WIDTH = 350
+RALLY_IMAGE_TYPE = images.PNG
+RALLY_IMAGE_CONTENT_TYPE = "image/png"
+
 
 class MyModel(db.Model):
     def __str__(self):
@@ -100,6 +108,7 @@ class Rally(MyModel):
     stage_count = db.IntegerProperty(default = 6)
     stage_names = db.StringListProperty(default = ['SS' + str(n) for n in range(1, 7)])
     image_link = db.LinkProperty()
+    image_data = db.BlobProperty()
     
     def delete(self):
         for stage in self.stage_set:
@@ -156,6 +165,17 @@ class Rally(MyModel):
             self.stage_names = stage_names
             self.put()
             
+    def import_image(self):
+        if self.image_link:
+            try:
+                image = urllib2.urlopen(self.image_link).read()
+                if image:
+                    image = images.resize(image, width = RALLY_IMAGE_WIDTH, output_encoding = RALLY_IMAGE_TYPE)
+                    self.image_data = db.Blob(image)
+                    #self.image_link = None
+            except Exception, e:
+                pass
+
     def __unicode__(self):
         return self.name
 

@@ -232,7 +232,9 @@ class AddRallyHandler(ChampSubFormHandler):
         champ = models.Champ.get(champ_id)
         form = admin_forms.RallyForm(self.request.POST, instance = models.Rally(champ = champ))
         if form.is_valid():
-            rally = form.save()
+            rally = form.save(commit = False)
+            rally.import_image()
+            rally.put()
             rally.generate_stages()
             #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
@@ -253,13 +255,22 @@ class EditRallyHandler(webapp.RequestHandler):
     def post(self, champ_id, obj_id):
         form = admin_forms.RallyForm(self.request.POST, instance = models.Rally.get(obj_id))
         if form.is_valid():
-            rally = form.save()
+            rally = form.save(commit = False)
+            rally.import_image()
+            rally.put()
             rally.generate_stages()
             #rally_util.clear_cache()
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form)
-        
+            
+class RallyImageHandler(webapp.RequestHandler):
+    def get(self, champ_id, obj_id):
+        rally = models.Rally.get(obj_id)
+        if rally.image_data:
+            self.response.headers['Content-Type'] = models.RALLY_IMAGE_CONTENT_TYPE
+            self.response.out.write(rally.image_data)
+
 class ImportRallyHandler(webapp.RequestHandler):
     def render_form(self, champ, name = '', error = None):
         self.response.out.write(template.render(

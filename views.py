@@ -170,6 +170,13 @@ class RallyResultsHandler(webapp.RequestHandler):
                 'results': results,
             })))
 
+class RallyImageHandler(webapp.RequestHandler):
+    def get(self, obj_id):
+        rally = models.Rally.get(obj_id)
+        if rally.image_data:
+            self.response.headers['Content-Type'] = models.RALLY_IMAGE_CONTENT_TYPE
+            self.response.out.write(rally.image_data)
+
 # redirects to new url
 class OldRallyResultsHandler(webapp.RequestHandler):
     def get(self, champ_id, rally_id):
