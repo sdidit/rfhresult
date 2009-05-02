@@ -2,7 +2,6 @@
 
 {% block sub %}
 <p>Championship: {{ champ|escape }}</p>
-{% if form.instance.image_data %}<p><img src="image/"/></p>{% endif %}
 
 <form action="" method="post">
   <table>
@@ -15,6 +14,23 @@
   <input type="button" value="Cancel" onclick="self.location='/admin/champ/{{ champ.key }}/'" />
   </p>
 </form>
+
+<h2>Image</h2>
+{% if form.instance.image_data %}<p><img src="image/"/></p>{% endif %}
+
+<p>
+<form action="image/import/" enctype="multipart/form-data" method="post">
+  <table>
+    <tr>
+      <th><label for="id_image">Upload image file:</label></th>
+      <td><input type="file" name="image" id="id_image"/></td>
+    </tr>
+  </table>
+  <p>
+  <input type="submit" value="Upload">
+  </p>
+</form>
+</p>
 
 <h2>Stages</h2>
 {% if stages.count %}

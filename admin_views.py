@@ -271,6 +271,16 @@ class RallyImageHandler(webapp.RequestHandler):
             self.response.headers['Content-Type'] = models.RALLY_IMAGE_CONTENT_TYPE
             self.response.out.write(rally.image_data)
 
+class RallyImageImportHandler(webapp.RequestHandler):
+    def post(self, champ_id, obj_id):
+        rally = models.Rally.get(obj_id)
+        data = self.request.POST.get('image')
+        if data is not None:
+            if rally.import_image(data.file.read()):
+                rally.image_link = None
+                rally.put()
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
+
 class ImportRallyHandler(webapp.RequestHandler):
     def render_form(self, champ, name = '', error = None):
         self.response.out.write(template.render(

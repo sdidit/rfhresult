@@ -5,6 +5,7 @@ from django.conf import settings
 import datetime
 import urllib
 import urllib2
+import logging
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'br', 'ca', 'ch', 'cz', 'de', 'dk', 'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'ir', 'it', 'lv',
@@ -165,19 +166,21 @@ class Rally(MyModel):
             self.stage_names = stage_names
             self.put()
             
-    def import_image(self):
-        if self.image_link:
-            try:
+    def import_image(self, data = None):
+        try:
+            if not data and self.image_link:
                 data = urllib2.urlopen(self.image_link).read()
-                if data:
-                    image = images.Image(data)
-                    # keep aspect ratio
-                    width = RALLY_IMAGE_WIDTH
-                    height = image.height * width / image.width
-                    image.resize(width, height)
-                    self.image_data = db.Blob(image.execute_transforms(RALLY_IMAGE_TYPE))
-            except Exception, e:
-                pass
+            if data:
+                image = images.Image(data)
+                # keep aspect ratio
+                width = RALLY_IMAGE_WIDTH
+                height = image.height * width / image.width
+                image.resize(width, height)
+                self.image_data = db.Blob(image.execute_transforms(RALLY_IMAGE_TYPE))
+                return self.image_data
+        except Exception, e:
+            logging.exception('Could not import image', e)
+        return None
 
     def __unicode__(self):
         return self.name
