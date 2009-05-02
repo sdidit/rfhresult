@@ -3,6 +3,8 @@
 {% block sub %}
 <p>Championship: {{ champ|escape }}</p>
 
+<table border="0"><tr>
+<td>
 <form action="" method="post">
   <table>
   {{ form.as_table }}
@@ -14,23 +16,28 @@
   <input type="button" value="Cancel" onclick="self.location='/admin/champ/{{ champ.key }}/'" />
   </p>
 </form>
+</td>
 
-<h2>Image</h2>
-<p>The image width will always be scaled to {{ image_width }} pixels.</p>
-<p>{% if form.instance.image_data %}<img src="image/"/>{% else %}Image not set.{% endif %}</p>
-<p>
+<td>
 <form action="image/import/" enctype="multipart/form-data" method="post">
   <table>
-    <tr>
-      <th><label for="id_image">Upload image file:</label></th>
-      <td><input type="file" name="image" id="id_image"/></td>
-    </tr>
+    <tr><th><label for="id_image">Upload image file:</label></th></tr>
+    <tr><td><input type="file" name="image" id="id_image"/></td></tr>
   </table>
+  <p>
+  The image width will always be scaled to {{ image_width }} pixels.
+  </p>
   <p>
   <input type="submit" value="Upload">
   </p>
 </form>
-</p>
+</td>
+
+<td>
+<table><tr><th>Preview:</th></tr><tr><td>{% if form.instance.image_data %}<img src="image/"/>{% else %}Image not set.{% endif %}</td></tr></table>
+</td>
+
+</tr></table>
 
 <h2>Stages</h2>
 {% if stages.count %}
