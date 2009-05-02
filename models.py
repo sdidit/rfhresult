@@ -179,7 +179,7 @@ class Rally(MyModel):
                 self.image_data = db.Blob(image.execute_transforms(RALLY_IMAGE_TYPE))
                 return self.image_data
         except Exception, e:
-            logging.exception('Could not import image', e)
+            logging.exception('Could not import image: %s', e)
         return None
 
     def __unicode__(self):

@@ -16,8 +16,8 @@
 </form>
 
 <h2>Image</h2>
-{% if form.instance.image_data %}<p><img src="image/"/></p>{% endif %}
-
+<p>The image width will always be scaled to {{ image_width }} pixels.</p>
+<p>{% if form.instance.image_data %}<img src="image/"/>{% else %}Image not set.{% endif %}</p>
 <p>
 <form action="image/import/" enctype="multipart/form-data" method="post">
   <table>

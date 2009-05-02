@@ -248,7 +248,8 @@ class EditRallyHandler(webapp.RequestHandler):
                 'title': 'Edit Rally',
                 'form': form,
                 'champ': form.instance.champ,
-                'stages': form.instance.stages()
+                'stages': form.instance.stages(),
+                'image_width': models.RALLY_IMAGE_WIDTH,
             })))
     def get(self, champ_id, obj_id):
         self.render_form(admin_forms.RallyForm(instance = models.Rally.get(obj_id)))
@@ -279,7 +280,7 @@ class RallyImageImportHandler(webapp.RequestHandler):
             if rally.import_image(data.file.read()):
                 rally.image_link = None
                 rally.put()
-        self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + obj_id + '/')
 
 class ImportRallyHandler(webapp.RequestHandler):
     def render_form(self, champ, name = '', error = None):
