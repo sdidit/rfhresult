@@ -168,11 +168,14 @@ class Rally(MyModel):
     def import_image(self):
         if self.image_link:
             try:
-                image = urllib2.urlopen(self.image_link).read()
-                if image:
-                    image = images.resize(image, width = RALLY_IMAGE_WIDTH, output_encoding = RALLY_IMAGE_TYPE)
-                    self.image_data = db.Blob(image)
-                    #self.image_link = None
+                data = urllib2.urlopen(self.image_link).read()
+                if data:
+                    image = images.Image(data)
+                    # keep aspect ratio
+                    width = RALLY_IMAGE_WIDTH
+                    height = image.height * width / image.width
+                    image.resize(width, height)
+                    self.image_data = db.Blob(image.execute_transforms(RALLY_IMAGE_TYPE))
             except Exception, e:
                 pass
 
