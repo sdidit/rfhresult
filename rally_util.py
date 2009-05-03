@@ -46,7 +46,7 @@ def import_rally(rally):
     if start_date:
         rally.start_date = start_date
     elif not rally.start_date:
-        rally.start_date = datetime.today()
+        rally.start_date = datetime.date.today()
     if end_date:
         rally.end_date = end_date
     elif not rally.end_date:
@@ -57,9 +57,9 @@ def import_rally(rally):
     rally.put()
     rally.import_stages(stages)
     return True
-    
+
 def reimport_rally(rally):
-    roadbook = PLUGINS[rally.champ.plugin].roadbook2(rally.name)
+    roadbook = PLUGINS[rally.champ.plugin].roadbook2(rally.name, rally.leg_count)
     if not roadbook:
         return False
     rally_info, stages = roadbook
@@ -71,7 +71,7 @@ def driver_pos(driver):
     standings = cached_standings(driver.champ, None, False)
     standing = standings and dict(standings)[driver.plugin_id] or None
     return standing and standing[-3] or '-'
-   
+
 
 def cached_displayable_standings(champ, cls, raw = False):
     key = make_displayable_standings_key(champ, cls, raw)
@@ -82,7 +82,7 @@ def cached_displayable_standings(champ, cls, raw = False):
         if value:
             memcache.add(key, value, 3600)
     return value
-    
+
 def displayable_standings(champ, cls, raw):
     def full_standing(standing):
         plugin_id, plist = standing
@@ -98,7 +98,8 @@ def displayable_standings(champ, cls, raw):
         return {'position': plist[-3], 'name': name, 'country': country, 'plugin_id': plugin_id,
                 'rally_points': plist[:-4], 'points': plist[-4]}
 
-    return map(full_standing, cached_standings(champ, cls, raw))
+#    return map(full_standing, cached_standings(champ, cls, raw))
+    return map(full_standing, standings(champ, cls, raw))
 
 def cached_standings(champ, cls, raw):
     key = make_standings_key(champ, cls, raw)
@@ -109,7 +110,7 @@ def cached_standings(champ, cls, raw):
         if value:
             memcache.add(key, value, 3600)
     return value
-    
+
 def standings(champ, cls, raw):
     today = datetime.date.today()
     rallies = champ.rally_set.order('start_date')
@@ -144,7 +145,7 @@ def standings(champ, cls, raw):
                 return c
         return 0
     return _expand_standings(sorted(standings.items(), cmp = cmp_func, reverse = True), names)
-        
+
 def _expand_standings(standings, names):
     # append pos to each entry
     prev_points = -1
@@ -195,7 +196,7 @@ def displayable_results(champ, rally, cls, stage, raw):
                 'points': points}
 
     results = cached_results(champ, rally, cls, stage, raw)
-    
+
     # convert to full result
     #return filter(lambda d: d is not None, map(full_result, results))
     return map(full_result, results)
@@ -219,10 +220,10 @@ def csv_results(champ, rally, cls, raw = False):
         return (name, plugin_id, country, car_class, car, time, diff1, diff2)
 
     results = cached_results(champ, rally, cls, 0, raw)
-    
+
     # convert to full result
     return map(full_result, results)
-    
+
 
 def cached_results(champ, rally, cls, stage, raw):
     key = make_results_key(rally, cls, stage, raw)

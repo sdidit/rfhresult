@@ -27,3 +27,6 @@ def results(name, ss = 0):
 
 def roadbook(name):
     return ()
+
+def roadbook2(name, legs):
+    return ()

@@ -4,19 +4,50 @@ import logging
 import re
 import datetime
 import time_util
+from google.appengine.api import memcache
 
-#domain = 'rallyesim.com'
+domain = 'rallyesim.com'
 #domain = '94.125.163.37'
-domain = 'www.rallyesim.eu'
-url_base = 'http://' + domain + '/rsrbrlive09/'
-plugin_url = url_base + 'classement_general.asp'
-roadbook_list_url = url_base + 'roadbook_view.asp'
-roadbook_url = url_base + 'mod_select_roadbook.asp'
-roadbook2_url = url_base + 'roadbook.asp'
+#domain = 'www.rallyesim.eu'
 
-# temporarily get rally results from here, else we get a timeout
+url_base = 'http://' + domain + '/rsrbrlive09/'
+
+rally_express_url        = url_base + 'classement_general.asp'
+rally_official_url       = url_base + 'classement.asp'
+rally_official_stage_url = url_base + 'classement_es.asp'
+
+roadbook_list_url        = url_base + 'roadbook_view.asp'
+roadbook_url             = url_base + 'mod_select_roadbook.asp'
+roadbook2_url            = url_base + 'roadbook.asp'
+
+# temporarily get express rally results from here, else we get a timeout
 tmp_rally_url = 'http://www.xs4all.nl/~rsdi/rfh/'
 
+
+# plugin_id, country/name, car, group, class, time
+all_official_regex = re.compile( \
+    '<tr >\s*' + \
+    '<td align="right" nowrap bgcolor="#cf5500" class="filets"><font size="1"><b>\d+</b></font></td>\s*' + \
+    '<td align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' + \
+    '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
+    '<td align="left" class="filets">\s*<font size="1">\s*<a href="teams.*">.*</a>&nbsp;</font></td>\s*' + \
+    '<td align="left" class="filets">\s*<font size="1">\s*<a href="stables.*">.*</a>&nbsp;</font></td>\s*' + \
+    '<td align="center" class="filets"><font size="1">(.*)&nbsp;</font></td>\s*' + \
+    '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;</font></td>\s*' + \
+    '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;</font></td>\s*' + \
+    '<td align="center" nowrap class="filets"><font size="1"><b>\s*([0-9:\.]+)\s*</font></td>')
+
+# plugin_id, country/name, mod/pack, car, split1, split2, time
+stage_official_regex = re.compile( \
+    '<tr>\s*' + \
+    '<td align="center" nowrap class="filets"><font size="1"><b>\d+</b></font></td>\s*' + \
+    '<td align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' + \
+    '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
+    '<td align="center" nowrap class="filets"><font size="1">(.+) - (.+)&nbsp;\s*</font></td>\s*' + \
+    '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;\s*</font></td>\s*' + \
+    '<td align="center" nowrap class="filets">\s*<font size="1">([\d:\.]+)&nbsp;\s*</font></td>\s*' + \
+    '<td align="center" nowrap class="filets">\s*<font size="1">([\d:\.]+)&nbsp;\s*</font></td>\s*' + \
+    '<td align="center" nowrap class="filets"><font size="1"><b>([\d:\.]+)\s*&nbsp;</b></font></td>')
 
 # plugin_id, country/name, mod/pack, car, time
 all_regex = re.compile( \
@@ -100,8 +131,44 @@ def parse_time(s):
         return time_util.INVALID_TIME
     return (int(m.group(1)) * 60 + int(m.group(2))) * 100 + int(m.group(3))
 
+def official_key(name):
+    return 'official_' + name
 
-def results(name, ss = 0):
+def official_results(name, ss = 0):
+    key = official_key(name)
+    official = memcache.get(key)
+    if official is not None:
+        if not official:
+            return
+    n = name.replace(' ', '_')
+    if ss == 0:
+        # plugin_id, country/name, car, group, class, time
+        def convert_rally(result):
+            plugin_id, country, name, car, group, cls, time = result
+            pack = group + cls
+            return (_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+        convert = convert_rally
+        url = '%s?rallye=%s&where=&order=%s' % (rally_official_url, n, urllib.quote('temps ASC'))
+        regex = all_official_regex
+    else:
+        # plugin_id, country/name, mod/pack, car, split1, split2, time
+        def convert_stage(result):
+            plugin_id, country, name, mod, pack, car, split1, split2, time = result
+            return (_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time))
+        convert = convert_stage
+        stage = str(ss)
+        url = '%s?rallye=%s&stage=%s&order=' % (rally_official_stage_url, n, stage)
+        regex = stage_official_regex
+    try:
+        content = urllib2.urlopen(url).read()
+        results = map(convert, regex.findall(content))
+        memcache.add(key, len(results) > 0, 300)
+        return results
+    except Exception, e:
+        #logging.exception('Could not get results', e)
+        return ()
+
+def express_results(name, ss = 0):
     if ss == 0:
         def convert_rally(result):
             plugin_id, country, name, mod, pack, car, time = result
@@ -127,15 +194,17 @@ def results(name, ss = 0):
             except Exception, e:
                 if ss == 0:
                     return ()
-                content = urllib2.urlopen(plugin_url, data = urllib.urlencode(params)).read()
+                content = urllib2.urlopen(rally_express_url, data = urllib.urlencode(params)).read()
         else:
-            content = urllib2.urlopen(plugin_url, data = urllib.urlencode(params)).read()
+            content = urllib2.urlopen(rally_express_url, data = urllib.urlencode(params)).read()
         return map(convert, regex.findall(content))
     except Exception, e:
         #logging.exception('Could not get results', e)
         return ()
 
-    
+def results(name, ss = 0):
+    return official_results(name, ss) or express_results(name, ss)
+
 def roadbook(name):
     roadbook = ()
     if name:
@@ -161,6 +230,12 @@ def roadbook(name):
                         if sdate > edate:
                             sdate = datetime.date(int(year) + 1, int(smon), int(sday))
                     else:
+                        m = re.search('<br>\s*from\s+(\d\d)/(\d\d)/(\d\d\d\d)\s+to\s+(\d\d)/(\d\d)/(\d\d\d\d)\s*<br>', content)
+                        if m:
+                            sday, smon, syear, eday, emon, eyear = m.groups()
+                            sdate = datetime.date(int(syear), int(smon), int(sday))
+                            edate = datetime.date(int(eyear), int(emon), int(eday))
+                    if not m:
                         sdate = None
                         edate = None
                     stages = re.findall('<br>\s*ES\s*:\s*\d+\s*<span style=" font-style: italic;">\s*([^\t<]+)\s*</span> /\s*([\w/ ]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
@@ -172,7 +247,7 @@ def roadbook(name):
     return roadbook
 
 
-def roadbook2(name):
+def roadbook2(name, legs):
     roadbook = ()
     if name:
         try:
@@ -181,9 +256,16 @@ def roadbook2(name):
                 nr, rbr_stage_name, mod, weather, tyre_change, night = stage
                 return (None, _decode(rbr_stage_name), _decode(mod), _decode(weather), tyre_change == 'True', 'Night' if night == 'True' else 'Day')
 
-            content = urllib2.urlopen(roadbook2_url + '?rallye=' + urllib.quote(name)).read()
-            stages = re.findall(roadbook2_regex, content)
-            roadbook = (None, map(convert_stage, stages))
+            all_stages = []
+            if legs <= 0:
+                legs = 1
+            for leg in range(0, legs):
+                n = name if legs == 1 else name + ' Leg ' + str(leg + 1)
+                content = urllib2.urlopen(roadbook2_url + '?rallye=' + urllib.quote(n)).read()
+                stages = re.findall(roadbook2_regex, content)
+                if stages:
+                    all_stages += stages
+            roadbook = (None, map(convert_stage, all_stages))
         except Exception, e:
             #logging.exception('Could not get roadbook', e)
             pass

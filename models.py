@@ -25,22 +25,22 @@ class MyModel(db.Model):
     def __str__(self):
         return unicode(self).encode(settings.DEFAULT_CHARSET)
 
-   
+
 class ResultManager(MyModel):
     user = db.UserProperty(required = True)
 
     def __unicode__(self):
         return self.user
-    
+
 class Member(MyModel):
     name = db.StringProperty(required = True)
     country = db.StringProperty(choices = ALL_COUNTRIES, default = 'nl', required = True)
     rsrbr_id = db.StringProperty()
     rbrtm_id = db.StringProperty()
-    
+
     def __unicode__(self):
         return self.name
-    
+
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
@@ -60,7 +60,7 @@ class Champ(MyModel):
 
     def get_driver(self, plugin_id):
         return self.driver_set.filter('plugin_id', plugin_id).get()
-    
+
     def participants(self, cls = None):
         drivers = self.driver_set.filter('active', True)
         if cls:
@@ -68,13 +68,13 @@ class Champ(MyModel):
         return drivers
         #dutch_members = list(Member.all().filter('country IN ', ('nl', 'be')))
         #return set(map(lambda driver: driver.plugin_id, self.driver_set.filter('member IN ', dutch_members)))
-    
+
     def plugin_id_driver_map(self):
         return dict(map(lambda driver: (driver.plugin_id, driver), self.participants()))
-    
+
     def plugin_ids(self):
         return set(map(lambda driver: driver.plugin_id, self.participants()))
-    
+
     def generate_participants(self):
         curmembers = set(map(lambda d: d.member, self.participants()))
         pidname = self.plugin.lower() + '_id'
@@ -83,10 +83,10 @@ class Champ(MyModel):
         drivers = map(lambda m: Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class), members)
         for d in drivers:
             d.put()
-            
+
     def __unicode__(self):
         return self.name
-    
+
 class Driver(MyModel):
     member = db.ReferenceProperty(Member)
     champ = db.ReferenceProperty(Champ, required = True)
@@ -99,18 +99,19 @@ class Driver(MyModel):
         if self.member:
             return u'%s (%s)' % (self.plugin_id, unicode(self.member))
         return self.plugin_id
-    
+
 class Rally(MyModel):
     name = db.StringProperty()
     short_name = db.StringProperty()
     champ = db.ReferenceProperty(Champ, required = True)
     start_date = db.DateProperty()
     end_date = db.DateProperty()
+    leg_count = db.IntegerProperty(default = 1)
     stage_count = db.IntegerProperty(default = 6)
     stage_names = db.StringListProperty(default = ['SS' + str(n) for n in range(1, 7)])
     image_link = db.LinkProperty()
     image_data = db.BlobProperty()
-    
+
     def delete(self):
         for stage in self.stage_set:
             stage.delete()
@@ -118,10 +119,10 @@ class Rally(MyModel):
 
     def stages(self):
         return self.stage_set.order('nr')
-    
+
     def get_stage(self, nr):
         return nr and self.stage_set.filter('nr', nr).get()
-    
+
     def generate_stages(self):
         stage_map = {}
         for stage in self.stage_set:
@@ -148,7 +149,7 @@ class Rally(MyModel):
         if len(stage_names) > name_count:
             self.stage_names = stage_names
             self.put()
-            
+
     def import_stages(self, stages):
         stage_map = {}
         stage_names = []
@@ -165,7 +166,7 @@ class Rally(MyModel):
         if stage_names:
             self.stage_names = stage_names
             self.put()
-            
+
     def import_image(self, data = None):
         try:
             if not data and self.image_link:

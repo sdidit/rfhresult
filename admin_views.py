@@ -30,24 +30,27 @@ def notify_result_manager_deleted(user):
 
 def stat_props():
     stats = memcache.get_stats()
-    hits = stats['hits']
-    misses = stats['misses']
-    total = hits + misses
-    if total:
-        hit_ratio = (hits * 100) / total
+    if stats is None:
+        stats = {}
     else:
-        hit_ratio = 0
-    stats['hit_ratio'] = hit_ratio
-    se = int(stats['oldest_item_age'])
-    mi = se / 60
-    ho = mi / 60
-    da = ho / 24
-    stats['oldest_item_age_days'] = da
-    stats['oldest_item_age_hours'] = ho % 24
-    stats['oldest_item_age_minutes'] = mi % 60
+        hits = stats['hits']
+        misses = stats['misses']
+        total = hits + misses
+        if total:
+            hit_ratio = (hits * 100) / total
+        else:
+            hit_ratio = 0
+        stats['hit_ratio'] = hit_ratio
+        se = int(stats['oldest_item_age'])
+        mi = se / 60
+        ho = mi / 60
+        da = ho / 24
+        stats['oldest_item_age_days'] = da
+        stats['oldest_item_age_hours'] = ho % 24
+        stats['oldest_item_age_minutes'] = mi % 60
     return stats
 
-    
+
 # base form for admin forms
 class AdminFormHandler(webapp.RequestHandler):
     def render_form(self, form, tmpl, title):
@@ -73,7 +76,7 @@ class FlushCacheHandler(webapp.RequestHandler):
         message = 'Cache has been flushed'
         self.redirect('/admin/')
 
-        
+
 class ResultManagerListHandler(webapp.RequestHandler):
     def get(self):
         self.response.out.write(template.render(
@@ -95,7 +98,7 @@ class AddResultManagerHandler(AdminFormHandler):
             self.redirect('/admin/manager/')
         else:
             self.render_form(form)
-        
+
 class DeleteResultManagerHandler(webapp.RequestHandler):
     def post(self, obj_id):
         obj = models.ResultManager.get(obj_id)
@@ -104,7 +107,7 @@ class DeleteResultManagerHandler(webapp.RequestHandler):
             notify_result_manager_deleted(obj.user)
         self.redirect('/admin/manager/')
 
-        
+
 class MemberListHandler(webapp.RequestHandler):
     def get(self):
         self.response.out.write(template.render(
@@ -125,7 +128,7 @@ class AddMemberHandler(AdminFormHandler):
             self.redirect('/admin/member/')
         else:
             self.render_form(form)
-        
+
 class EditMemberHandler(AdminFormHandler):
     def render_form(self, form):
         super(EditMemberHandler, self).render_form(form, 'member_edit.html', 'Edit Member')
@@ -139,7 +142,7 @@ class EditMemberHandler(AdminFormHandler):
             self.redirect('/admin/member/')
         else:
             self.render_form(form)
-        
+
 class DeleteMemberHandler(webapp.RequestHandler):
     def get(self, obj_id):
         obj = models.Member.get(obj_id)
@@ -177,7 +180,7 @@ class AddChampHandler(AdminFormHandler):
             self.redirect('/admin/champ/' + str(champ.key()) + '/')
         else:
             self.render_form(form)
-        
+
 class EditChampHandler(webapp.RequestHandler):
     def render_form(self, form):
         self.response.out.write(template.render(
@@ -211,7 +214,7 @@ class DeleteChampHandler(webapp.RequestHandler):
             obj.delete()
         self.redirect('/admin/champ/')
 
-        
+
 
 class ChampSubFormHandler(webapp.RequestHandler):
     def render_form(self, form, champ, tmpl, title):
@@ -221,7 +224,7 @@ class ChampSubFormHandler(webapp.RequestHandler):
                 'form': form,
                 'champ': champ,
             })))
-        
+
 class AddRallyHandler(ChampSubFormHandler):
     def render_form(self, form, champ):
         super(AddRallyHandler, self).render_form(form, champ, 'rally_add.html', 'Add Rally')
@@ -240,7 +243,7 @@ class AddRallyHandler(ChampSubFormHandler):
             self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
         else:
             self.render_form(form, champ)
-        
+
 class EditRallyHandler(webapp.RequestHandler):
     def render_form(self, form):
         self.response.out.write(template.render(
@@ -264,7 +267,7 @@ class EditRallyHandler(webapp.RequestHandler):
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form)
-            
+
 class RallyImageHandler(webapp.RequestHandler):
     def get(self, champ_id, obj_id):
         rally = models.Rally.get(obj_id)
@@ -306,13 +309,13 @@ class ImportRallyHandler(webapp.RequestHandler):
                 self.render_form(champ, name = name, error = 'Roadbook not found')
         else:
             self.render_form(champ, error = 'Please enter a rally name')
-        
+
 class ReimportRallyHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
         rally_util.reimport_rally(rally)
         self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
-        
+
 class DeleteRallyHandler(AdminFormHandler):
     def get(self, champ_id, obj_id):
         obj = models.Rally.get(obj_id)
@@ -346,7 +349,7 @@ class EditStageHandler(webapp.RequestHandler):
             self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
         else:
             self.render_form(form)
-        
+
 
 class AddDriverHandler(ChampSubFormHandler):
     def render_form(self, form, champ):
@@ -377,7 +380,7 @@ class EditDriverHandler(ChampSubFormHandler):
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form)
-        
+
 class DeleteDriverHandler(AdminFormHandler):
     def get(self, champ_id, obj_id):
         obj = models.Driver.get(obj_id)

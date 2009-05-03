@@ -35,7 +35,7 @@ class MemberListHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('member_list.html'), create_props({
                 'title': 'Members',
-                'objects': models.Member.all().filter('country in ', ['nl', 'be']).order('name'),
+                'objects': models.Member.all().order('name'), # filter('country in ', ['nl', 'be']).
             })))
 
 class MemberHandler(webapp.RequestHandler):
@@ -78,7 +78,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
                 'filter': flt,
                 'filters': models.ALL_FILTERS,
                 'rallies': champ.rally_set.order('start_date'),
-                'standings': rally_util.cached_displayable_standings(champ, cls, flt == 0),
+                'standings': rally_util.displayable_standings(champ, cls, flt == 0), #rally_util.cached_displayable_standings(champ, cls, flt == 0),
             })))
 
 # redirects to new url
@@ -150,7 +150,7 @@ class RallyResultsHandler(webapp.RequestHandler):
             ss = 0
         if ss < 0 or ss > rally.stage_count:
             ss = 0
-        
+
         # get results from plugin site
         results = rally_util.cached_displayable_results(champ, rally, cls, ss, flt == 0)
 
@@ -210,7 +210,7 @@ class CSVRallyResultsHandler(webapp.RequestHandler):
             ss = 0
         if ss < 0 or ss > rally.stage_count:
             ss = 0
-        
+
         self.response.headers['Content-Type'] = 'text/csv'
 
         results = rally_util.csv_results(champ, rally, cls, flt == 0)
