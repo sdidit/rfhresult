@@ -238,7 +238,7 @@ def roadbook(name):
                     if not m:
                         sdate = None
                         edate = None
-                    stages = re.findall('<br>\s*ES\s*:\s*\d+\s*<span style=" font-style: italic;">\s*([^\t<]+)\s*</span> /\s*([\w/ ]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
+                    stages = re.findall('<br>\s*ES\s*:\s*\d+\s*<span style=" font-style: italic;">\s*([^\t<]+)\s*</span> /\s*([\w/\-\. ]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
                     roadbook = ((sdate, edate, img_link), map(convert_stage, stages))
                     break;
         except Exception, e:
