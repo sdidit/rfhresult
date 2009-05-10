@@ -39,6 +39,14 @@
 
 </tr></table>
 
+{% if form.instance.imported_results %}
+<p>
+<form action="clear/" method="post">
+  <input type="submit" value="Clear imported results" name="submit" />
+</form>
+</p>
+{% endif %}
+
 <h2>Stages</h2>
 {% if stages.count %}
 <table>

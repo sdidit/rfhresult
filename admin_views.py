@@ -316,6 +316,13 @@ class ReimportRallyHandler(webapp.RequestHandler):
         rally_util.reimport_rally(rally)
         self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
 
+class ClearRallyResultsHandler(webapp.RequestHandler):
+    def post(self, champ_id, rally_id):
+        rally = models.Rally.get(rally_id)
+        rally.clear_results()
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
+
+
 class DeleteRallyHandler(AdminFormHandler):
     def get(self, champ_id, obj_id):
         obj = models.Rally.get(obj_id)

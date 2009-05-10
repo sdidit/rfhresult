@@ -16,6 +16,9 @@ rally_express_url        = url_base + 'classement_general.asp'
 rally_official_url       = url_base + 'classement.asp'
 rally_official_stage_url = url_base + 'classement_es.asp'
 
+#live rally: http://www.rallyesim.eu/rsrbrlive09/classement_live.asp?rallye=Proflex%20Mervede%20Rallysprint&numero=1972&view=sdi&LiveES=6
+#live stage: http://www.rallyesim.eu/rsrbrlive09/live.asp?rallye=Proflex%20Mervede%20Rallysprint&ES=1&numero=1972&view=sdi&LiveES=6
+
 roadbook_list_url        = url_base + 'roadbook_view.asp'
 roadbook_url             = url_base + 'mod_select_roadbook.asp'
 roadbook2_url            = url_base + 'roadbook.asp'

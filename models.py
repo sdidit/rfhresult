@@ -111,10 +111,13 @@ class Rally(MyModel):
     stage_names = db.StringListProperty(default = ['SS' + str(n) for n in range(1, 7)])
     image_link = db.LinkProperty()
     image_data = db.BlobProperty()
+    imported_results = db.ListProperty(int)
 
     def delete(self):
         for stage in self.stage_set:
             stage.delete()
+        for result in self.rawresult_set:
+            result.delete()
         super(Rally, self).delete()
 
     def stages(self):
@@ -183,6 +186,30 @@ class Rally(MyModel):
             logging.exception('Could not import image: %s', e)
         return None
 
+    def are_results_imported(self, stage_nr):
+        return stage_nr in self.imported_results
+
+    def get_results(self, stage_nr):
+        return map(RawResult.get_result, list(self.rawresult_set.filter('stage', stage_nr).order('time')))
+
+    def import_results(self, stage_nr, results):
+        result_map = {}
+        for result in self.rawresult_set.filter('stage', stage_nr):
+            result_map[result.plugin_id] = result
+        for result in results:
+            plugin_id = result[0]
+            obj = result_map.get(plugin_id) or RawResult(rally = self, stage = stage_nr)
+            obj.import_result(result)
+        if not stage_nr in self.imported_results:
+            self.imported_results.append(stage_nr)
+            self.put()
+
+    def clear_results(self):
+        for result in self.rawresult_set:
+            result.delete()
+        self.imported_results = []
+        self.put()
+
     def __unicode__(self):
         return self.name
 
@@ -214,19 +241,32 @@ class Stage(MyModel):
             return u'%s (%s)' % (self.name, self.rbr_name) if self.name else self.rbr_name
         return self.name or (u'SS%s' % self.nr)
 
-#class RallyResult(MyModel):
-    #rally = db.ReferenceProperty(Rally)
-    #driver = db.ReferenceProperty(Driver)
-    #stage_times = db.ListProperty(long)
+class RawResult(MyModel):
+    rally = db.ReferenceProperty(Rally, required = True)
+    stage = db.IntegerProperty(required = True)
+    plugin_id = db.StringProperty()
+    name = db.StringProperty()
+    country = db.StringProperty()
+    car_class = db.StringProperty()
+    car = db.StringProperty()
+    split1 = db.IntegerProperty()
+    split2 = db.IntegerProperty()
+    time = db.IntegerProperty()
 
-#class StageResult(MyModel):
-    #driver = db.ReferenceProperty(Driver)
-    #rally = db.ReferenceProperty(Rally)
-    #stage = db.IntegerProperty()
-    #split1 = db.IntegerProperty()
-    #split2 = db.IntegerProperty()
-    #time = db.IntegerProperty()
+    def get_result(self):
+        return (self.plugin_id, self.name, self.country, self.car_class, self.car, self.split1, self.split2, self.time)
 
+    def import_result(self, result):
+        plugin_id, name, country, car_class, car, t1, t2, t3 = result
+        self.plugin_id = plugin_id
+        self.name = name
+        self.country = country
+        self.car_class = car_class
+        self.car = car
+        self.split1 = t1
+        self.split2 = t2
+        self.time = t3
+        self.put()
 
 def is_current_user_result_manager():
     return ResultManager.all().filter('user', users.get_current_user()).get() is not None

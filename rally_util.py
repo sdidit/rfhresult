@@ -98,8 +98,8 @@ def displayable_standings(champ, cls, raw):
         return {'position': plist[-3], 'name': name, 'country': country, 'plugin_id': plugin_id,
                 'rally_points': plist[:-4], 'points': plist[-4]}
 
-#    return map(full_standing, cached_standings(champ, cls, raw))
-    return map(full_standing, standings(champ, cls, raw))
+    return map(full_standing, cached_standings(champ, cls, raw))
+#    return map(full_standing, standings(champ, cls, raw))
 
 def cached_standings(champ, cls, raw):
     key = make_standings_key(champ, cls, raw)
@@ -237,7 +237,13 @@ def cached_results(champ, rally, cls, stage, raw):
 
 
 def results(champ, rally, cls, stage, raw):
-    return _process_results(champ, cls, PLUGINS[champ.plugin].results(rally.name, stage), raw)
+    if rally.are_results_imported(stage):
+        raw_results = rally.get_results(stage)
+    else:
+        raw_results = PLUGINS[champ.plugin].results(rally.name, stage)
+        if raw_results:
+            rally.import_results(stage, raw_results)
+    return _process_results(champ, cls, raw_results, raw)
 
 
 def _process_results(champ, cls, results, raw):
@@ -257,14 +263,13 @@ def _expand_results(results):
     # append diff to first, diff to prev, position and points to each result
     # position will be equal as long as diff to prev is zero
     first = results[0]
-    t_idx = len(first) - 1
-    first_t = first[t_idx]
+    first_t = first[-1]
     prev_t = first_t
     pos = 1
     points = POINTS[0]
     points_len = len(POINTS)
     for i, result in enumerate(results):
-        t = result[t_idx]
+        t = result[-1]
         diff_prev_t = t - prev_t
         if diff_prev_t or i == 0:
             points = POINTS[i] if i < points_len else 0
