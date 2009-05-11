@@ -38,7 +38,7 @@ def clear_cache():
 
 
 def import_rally(rally):
-    roadbook = PLUGINS[rally.champ.plugin].roadbook(rally.name)
+    roadbook = PLUGINS[rally.champ.plugin].roadbook(rally.get_import_name())
     if not roadbook:
         return False
     rally_info, stages = roadbook
@@ -59,7 +59,7 @@ def import_rally(rally):
     return True
 
 def reimport_rally(rally):
-    roadbook = PLUGINS[rally.champ.plugin].roadbook2(rally.name, rally.leg_count)
+    roadbook = PLUGINS[rally.champ.plugin].roadbook2(rally.get_import_name(), rally.leg_count)
     if not roadbook:
         return False
     rally_info, stages = roadbook
@@ -240,7 +240,7 @@ def results(champ, rally, cls, stage, raw):
     if rally.are_results_imported(stage):
         raw_results = rally.get_results(stage)
     else:
-        raw_results = PLUGINS[champ.plugin].results(rally.name, stage)
+        raw_results = PLUGINS[champ.plugin].results(rally.get_import_name(), stage)
         if raw_results:
             rally.import_results(stage, raw_results)
     return _process_results(champ, cls, raw_results, raw)

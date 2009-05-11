@@ -103,6 +103,7 @@ class Driver(MyModel):
 class Rally(MyModel):
     name = db.StringProperty()
     short_name = db.StringProperty()
+    import_name = db.StringProperty()
     champ = db.ReferenceProperty(Champ, required = True)
     start_date = db.DateProperty()
     end_date = db.DateProperty()
@@ -119,6 +120,9 @@ class Rally(MyModel):
         for result in self.rawresult_set:
             result.delete()
         super(Rally, self).delete()
+
+    def get_import_name(self):
+        return self.import_name or self.name
 
     def stages(self):
         return self.stage_set.order('nr')

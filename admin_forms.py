@@ -47,7 +47,7 @@ class DriverForm(djangoforms.ModelForm):
     class Meta:
         model = models.Driver
         exclude = ['champ', 'car']
-    
+
     def clean(self):
         member = self.clean_data.get('member')
         if not member:
@@ -67,7 +67,7 @@ class DriverForm(djangoforms.ModelForm):
 class RallyForm(djangoforms.ModelForm):
     class Meta:
         model = models.Rally
-        exclude = ['champ']
+        exclude = ['champ', 'imported_results']
 
     def clean(self):
         name = self.clean_data.get('name')
