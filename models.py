@@ -6,6 +6,7 @@ import datetime
 import urllib
 import urllib2
 import logging
+import time_util
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'br', 'ca', 'ch', 'cz', 'de', 'dk', 'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'ir', 'it', 'lv',
@@ -258,7 +259,8 @@ class RawResult(MyModel):
     time = db.IntegerProperty()
 
     def get_result(self):
-        return (self.plugin_id, self.name, self.country, self.car_class, self.car, self.split1, self.split2, self.time)
+        return (self.plugin_id, self.name, self.country, self.car_class, self.car,
+                self.split1 or time_util.INVALID_TIME, self.split2 or time_util.INVALID_TIME, self.time or time_util.INVALID_TIME)
 
     def import_result(self, result):
         plugin_id, name, country, car_class, car, t1, t2, t3 = result
@@ -267,10 +269,14 @@ class RawResult(MyModel):
         self.country = country
         self.car_class = car_class
         self.car = car
-        self.split1 = t1
-        self.split2 = t2
-        self.time = t3
+        if t1 != time_util.INVALID_TIME:
+            self.split1 = t1
+        if t2 != time_util.INVALID_TIME:
+            self.split2 = t2
+        if t3 != time_util.INVALID_TIME:
+            self.time = t3
         self.put()
+
 
 def is_current_user_result_manager():
     return ResultManager.all().filter('user', users.get_current_user()).get() is not None
