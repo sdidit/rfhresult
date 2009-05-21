@@ -99,7 +99,24 @@ def displayable_standings(champ, cls, raw):
                 'rally_points': plist[:-4], 'points': plist[-4]}
 
     return map(full_standing, cached_standings(champ, cls, raw))
-#    return map(full_standing, standings(champ, cls, raw))
+
+def xml_standings(champ, cls, raw = False):
+    def full_standing(standing):
+        plugin_id, plist = standing
+        name = plist[-2]
+        country = plist[-1]
+        if not country in models.ALL_COUNTRIES:
+            country = '-'
+        if not raw:
+            driver = champ.get_driver(plugin_id)
+            if driver is not None:
+                name = driver.member.name
+                country = driver.member.country
+        pos = plist[-3]
+        points = plist[-4]
+        return (pos, name, country, points)
+
+    return map(full_standing, cached_standings(champ, cls, raw))
 
 def cached_standings(champ, cls, raw):
     key = make_standings_key(champ, cls, raw)

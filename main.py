@@ -4,13 +4,14 @@ import wsgiref.handlers
 from google.appengine.ext import webapp
 import settings
 import views
-        
+
 def main():
     application = webapp.WSGIApplication([
         ('/', views.MainHandler),
         ('/rally/(.*)/results/csv/(.*)', views.CSVRallyResultsHandler),
         ('/rally/(.*)/results/', views.RallyResultsHandler),
         ('/rally/(.*)/image/', views.RallyImageHandler),
+        ('/champ/(.*)/xml/(.*)', views.XMLChampStandingsHandler),
         ('/champ/(.*)/raw/rally/(.*)/results/', views.RawRallyResultsHandler), #redirects
         ('/champ/(.*)/rally/(.*)/results/raw/', views.RawRallyResultsHandler), #redirects
         ('/champ/(.*)/rally/(.*)/results/', views.OldRallyResultsHandler), #redirects

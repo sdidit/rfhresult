@@ -62,14 +62,7 @@ class ChampListHandler(webapp.RequestHandler):
 class ChampStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
-        cls = self.request.get('class')
-        if cls and not cls in champ.car_classes:
-            cls = None
-        flt = self.request.get('filter')
-        try:
-            flt = int(flt) if flt else 0
-        except ValueError:
-            flt = 0
+        cls, flt, ss = page_vars(self.request, champ)
         self.response.out.write(template.render(
             settings.template_path('champ_standings.html'), create_props({
                 'title': unicode(champ),
@@ -90,14 +83,7 @@ class RawChampStandingsHandler(webapp.RequestHandler):
 class ChampDriversHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
-        cls = self.request.get('class')
-        if cls and not cls in champ.car_classes:
-            cls = None
-        flt = self.request.get('filter')
-        try:
-            flt = int(flt) if flt else 0
-        except ValueError:
-            flt = 0
+        cls, flt, ss = page_vars(self.request, champ)
         self.response.out.write(template.render(
             settings.template_path('champ_drivers.html'), create_props({
                 'title': unicode(champ),
@@ -112,14 +98,7 @@ class ChampDriversHandler(webapp.RequestHandler):
 class ChampResultsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
-        cls = self.request.get('class')
-        if cls and not cls in champ.car_classes:
-            cls = None
-        flt = self.request.get('filter')
-        try:
-            flt = int(flt) if flt else 0
-        except ValueError:
-            flt = 0
+        cls, flt, ss = page_vars(self.request, champ)
         self.response.out.write(template.render(
             settings.template_path('champ_results.html'), create_props({
                 'title': unicode(champ),
@@ -135,25 +114,9 @@ class RallyResultsHandler(webapp.RequestHandler):
     def get(self, rally_id):
         rally = models.Rally.get(rally_id)
         champ = rally.champ
-        cls = self.request.get('class')
-        if cls and not cls in champ.car_classes:
-            cls = None
-        stage = self.request.get('stage')
-        flt = self.request.get('filter')
-        try:
-            flt = int(flt) if flt else 0
-        except ValueError:
-            flt = 0
-        try:
-            ss = int(stage) if stage else 0
-        except ValueError:
-            ss = 0
-        if ss < 0 or ss > rally.stage_count:
-            ss = 0
-
+        cls, flt, ss = page_vars(self.request, champ, rally)
         # get results from plugin site
         results = rally_util.cached_displayable_results(champ, rally, cls, ss, flt == 0)
-
         self.response.out.write(template.render(
             settings.template_path('rally_results.html'), create_props({
                 'title': unicode(champ),
@@ -195,24 +158,176 @@ class CSVRallyResultsHandler(webapp.RequestHandler):
     def get(self, rally_id, name):
         rally = models.Rally.get(rally_id)
         champ = rally.champ
-        cls = self.request.get('class')
-        if cls and not cls in champ.car_classes:
-            cls = None
-        flt = self.request.get('filter')
+        cls, flt, ss = page_vars(self.request, champ, rally)
+        self.response.headers['Content-Type'] = 'text/csv'
+        results = rally_util.csv_results(champ, rally, cls, flt == 0)
+        for result in results:
+            self.response.out.write(', '.join(result) + '\r\n')
+
+class XMLChampStandingsHandler(webapp.RequestHandler):
+    def get(self, champ_id, name):
+        champ = models.Champ.get(champ_id)
+        cls, flt, ss = page_vars(self.request, champ)
+        num = self.request.get('num')
         try:
-            flt = int(flt) if flt else 0
+            num = int(num) if num else 0
         except ValueError:
-            flt = 0
-        stage = self.request.get('stage')
+            num = 0
+        self.response.headers['Content-Type'] = 'text/xml'
+        standings = rally_util.xml_standings(champ, cls, flt == 0)
+        if num and num < len(standings):
+            standings = standings[:num]
+        out = self.response.out
+        out.write('<?xml version="1.0" encoding="UTF-8" ?>\n')
+        out.write('<champ name="' + champ.name + '">\n')
+        out.write('  <standings>\n')
+        for standing in standings:
+            pos, name, country, points = standing
+            out.write('    <entry>\n')
+            out.write('      <pos>' + pos + '</pos>\n')
+            out.write('      <name>' + name + '</name>\n')
+            out.write('      <country>' + country + '</country>\n')
+            out.write('      <points>' + str(points) + '</points>\n')
+            out.write('    </entry>\n')
+        out.write('  </standings>\n')
+        out.write('</champ>\n')
+
+gadget = """
+<?xml version="1.0" encoding="UTF-8" ?>
+<Module>
+  <ModulePrefs title="_IG_FetchXmlContent Example" scrolling="true"/>
+  <UserPref name="mycalories" display_name="Calorie limit" default_value="800"/>
+  <UserPref name="mychoice" display_name="Show Descriptions" datatype="bool" default_value="false"/>
+  <Content type="html">
+<![CDATA[
+
+  <div id="content_div"></div>
+
+  <script type="text/javascript">
+  function displayMenu() {
+      // XML breakfast menu data
+	  var url = "http://rfhresult.appspot.com/champ/aglyZmhyZXN1bHRyDAsSBUNoYW1wGPMHDA/xml/standings.xml?class=&filter=1&num=10";
+
+	  var prefs = new _IG_Prefs(__MODULE_ID__);
+	  // calorie limit set by user
+	  var calorieLimit = prefs.getString("mycalories");
+      var description = prefs.getBool("mychoice");
+
+      _IG_FetchXmlContent(url, function (response) {
+         if (response == null || typeof(response) != "object" || response.firstChild == null) {
+           _gel("content_div").innerHTML = "<i>Invalid data.</i>";
+           return;
+        }
+
+		// Start building HTML string that will be displayed in <div>.
+        // Set the style for the <div>.
+		var html = "<div style='padding: 5px;background-color: #ccf;font-family:Arial, Helvetica;" +
+                   "text-align:left;font-size:90%'>";
+
+        // Set style for title.
+        html +="<div style='text-align:center; font-size: 120%; color: yellow; " +
+                "font-weight: 700;'>";
+
+        // Display menu title. Use getElementsByTagName() to retrieve the <menu> element.
+        // Since there is only one menu element in the file,
+        // you can get to it by accessing the item at index "0".
+        // You can then use getAttribute to get the text associated with the
+        // menu "title" attribute.
+        var title = response.getElementsByTagName("champ").item(0).getAttribute("name");
+
+        // Alternatively, you could retrieve the title by getting the menu element node
+        // and calling the "attributes" function on it. This returns an array
+        // of the element node's attributes. In this case, there is only one
+        // attribute (title), so you can display the value for the attribute at
+        // index 0. For example:
+        //
+        // var title = response.getElementsByTagName("champ").item(0).attributes.item(0).nodeValue;
+
+		// Append the title to the HTML string.
+		//html += title + "</font></h3>";
+
+        // Append the title to the HTML string.
+        html += title + "</div><br>";
+
+        // Get a list of the <food> element nodes in the file
+        var itemList = response.getElementsByTagName("entry");
+        // Loop through all <food> nodes
+        for (var i = 0; i < itemList.length ; i++) {
+		   // For each <food> node, get child nodes.
+		   var nodeList = itemList.item(i).childNodes;
+		   // Loop through child nodes. Extract data from the text nodes that are
+		   // the children of the associated name, price, and calories element nodes.
+           for (var j = 0; j < nodeList.length ; j++) {
+             var node = nodeList.item(j);
+             if (node.nodeName == "pos") {
+                 var pos  = node.firstChild.nodeValue;
+             }
+	     if (node.nodeName == "name") {
+                 var name  = node.firstChild.nodeValue;
+             }
+             if (node.nodeName == "points") {
+                 var points  = node.firstChild.nodeValue;
+             }
+                 // If the user chose to display descriptions and
+                 // the nodeName is "#cdata-section", grab the
+                 // contents of the description CDATA for display.
+                 if (node.nodeName == "description" && description==true)
+                 {
+                    if (node.firstChild.nodeName == "#cdata-section")
+                        var data = node.firstChild.nodeValue;
+                 }
+		      }
+
+              // Append extracted data to the HTML string.
+			  html += "<b>";
+			  html += pos;
+			  html += "</b><br>";
+			  html += "<i>";
+			  html += name;
+			  html += "</i><br>";
+              html += "&emsp;";
+              html += points;
+              html += "<br>";
+
+              // If user has chosen to display descriptions
+              if (description==true)
+              {
+                 html += "<i>" + data + "</i><br>";
+              }
+
+        }
+        html += "</div>";
+
+		// Display HTML string in <div>
+		_gel('content_div').innerHTML = html;
+	 });
+  }
+
+  _IG_RegisterOnloadHandler(displayMenu);
+  </script>
+
+  ]]>
+  </Content>
+  </Module>
+"""
+
+def page_vars(request, champ = None, rally = None):
+    cls = request.get('class')
+    if cls and champ and not cls in champ.car_classes:
+        cls = None
+    flt = request.get('filter')
+    try:
+        flt = int(flt) if flt else 0
+    except ValueError:
+        flt = 0
+    if rally is not None:
+        stage = request.get('stage')
         try:
             ss = int(stage) if stage else 0
         except ValueError:
             ss = 0
-        if ss < 0 or ss > rally.stage_count:
+        if rally and (ss < 0 or ss > rally.stage_count):
             ss = 0
-
-        self.response.headers['Content-Type'] = 'text/csv'
-
-        results = rally_util.csv_results(champ, rally, cls, flt == 0)
-        for result in results:
-            self.response.out.write(', '.join(result) + '\r\n')
+    else:
+        ss = 0
+    return (cls, flt, ss)
