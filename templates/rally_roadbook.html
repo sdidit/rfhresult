@@ -16,16 +16,20 @@
 
 <table border="0">
 <tr>
-<td><img src="/rally/{{ rally.key }}/image/"/></td>
+{% if rally.image_data %}<td><img src="/rally/{{ rally.key }}/image/"/></td>{% endif %}
 <td>
   <table class="stages">
-    <th>SS</th><th>Name</th><th>RBR stage</th><th>Mod</th><th>Weather</th><th>Time of day</th>
+    <th>SS</th><th>Name</th><th>RBR stage</th><th>Mod</th><th>New tyres</th><th>Weather</th><th>Time</th>
   {% for stage in rally.stages %}
-    <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+    {% if stage.tyre_change %}
+      <tr><td class="row1" colspan="7" align="center">Service</tr>
+    {% endif %}
+    <tr class="row2">
       <td><a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}&stage={{ forloop.counter }}">SS{{ forloop.counter }}</a></td>
       <td>{{ stage.name|escape }}</td>
       <td>{{ stage.rbr_name|escape }}</td>
       <td>{{ stage.mod|escape }}</td>
+      <td>{{ stage.tyre_change }}</td>
       <td>{{ stage.weather|escape }}</td>
       <td>{{ stage.time_of_day|escape }}</td>
     </tr>
