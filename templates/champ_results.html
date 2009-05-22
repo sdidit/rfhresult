@@ -17,7 +17,8 @@
         <ul>
           <li>
             <a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}">Results</a>
-            ({% for stage in rally.stages %}{% if not forloop.first %}, {% endif %}<a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}&stage={{ forloop.counter }}">{{ forloop.counter }}</a>{% endfor %})
+            ({% for stage in rally.stages %}{% if forloop.first %}SS{% else %},{% endif %}
+              <a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}&stage={{ forloop.counter }}">{{ forloop.counter }}</a>{% endfor %})
           </li>
           <li>
             <a href="/rally/{{ rally.key }}/results/csv/{{ rally.name|escape }}{% if class %} {{ class }}{% endif %}.csv?class={{ class }}&filter={{ filter}}">CSV results</a>

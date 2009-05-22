@@ -21,8 +21,8 @@
   <table class="stages">
     <th>SS</th><th>Name</th><th>RBR stage</th><th>Mod</th><th>New tyres</th><th>Weather</th><th>Time</th>
   {% for stage in rally.stages %}
-    {% if stage.tyre_change %}
-      <tr><td class="row1" colspan="7" align="center">Service</tr>
+    {% if stage.tyre_change and not forloop.first %}
+      <tr><td class="rowh" colspan="7">Service</tr>
     {% endif %}
     <tr class="row2">
       <td><a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}&stage={{ forloop.counter }}">SS{{ forloop.counter }}</a></td>
