@@ -110,6 +110,22 @@ class ChampResultsHandler(webapp.RequestHandler):
             })))
 
 
+class RallyHandler(webapp.RequestHandler):
+    def get(self, rally_id):
+        rally = models.Rally.get(rally_id)
+        champ = rally.champ
+        cls, flt, ss = page_vars(self.request, champ, rally)
+        self.response.out.write(template.render(
+            settings.template_path('rally_roadbook.html'), create_props({
+                'title': unicode(champ),
+                'champ': champ,
+                'rally': rally,
+                'class': cls,
+                'filter': flt,
+                'filters': models.ALL_FILTERS,
+            })))
+
+
 class RallyResultsHandler(webapp.RequestHandler):
     def get(self, rally_id):
         rally = models.Rally.get(rally_id)

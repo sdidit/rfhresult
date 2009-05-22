@@ -11,13 +11,14 @@ def main():
         ('/rally/(.*)/results/csv/(.*)', views.CSVRallyResultsHandler),
         ('/rally/(.*)/results/', views.RallyResultsHandler),
         ('/rally/(.*)/image/', views.RallyImageHandler),
-        ('/champ/(.*)/xml/(.*)', views.XMLChampStandingsHandler),
+        ('/rally/(.*)/', views.RallyHandler),
         ('/champ/(.*)/raw/rally/(.*)/results/', views.RawRallyResultsHandler), #redirects
         ('/champ/(.*)/rally/(.*)/results/raw/', views.RawRallyResultsHandler), #redirects
         ('/champ/(.*)/rally/(.*)/results/', views.OldRallyResultsHandler), #redirects
         ('/champ/(.*)/drivers/', views.ChampDriversHandler),
         ('/champ/(.*)/results/', views.ChampResultsHandler),
         ('/champ/(.*)/raw/', views.RawChampStandingsHandler), #redirects
+        ('/champ/(.*)/xml/(.*)', views.XMLChampStandingsHandler),
         ('/champ/(.*)/', views.ChampStandingsHandler),
         ('/champ/', views.ChampListHandler),
         ('/member/(.*)/', views.MemberHandler),

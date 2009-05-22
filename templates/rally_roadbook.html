@@ -1,0 +1,35 @@
+{% extends "champ_main_base.html" %}
+
+{% block champ_sub %}
+{{ block.super }}
+
+<h2>
+  {{ rally.name|escape }} roadbook
+</h2>
+
+<p>Date: {{ rally.start_date }} - {{ rally.end_date }}</p>
+
+<p><a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}">Overall result</a></p>
+
+<table border="0">
+<tr>
+<td><img src="/rally/{{ rally.key }}/image/"/></td>
+<td>
+  <table class="stages">
+    <th>SS</th><th>Name</th><th>RBR stage</th><th>Weather</th><th>Mod</th><th>Time of day</th>
+  {% for stage in rally.stages %}
+    <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+      <td><a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}&stage={{ forloop.counter }}">SS{{ forloop.counter }}</a></td>
+      <td>{{ stage.name|escape }}</td>
+      <td>{{ stage.rbr_name|escape }}</td>
+      <td>{{ stage.mod|escape }}</td>
+      <td>{{ stage.weather|escape }}</td>
+      <td>{{ stage.time_of_day|escape }}</td>
+    </tr>
+  {% endfor %}
+  </table>
+</td>
+</tr>
+</table>
+
+{% endblock %}

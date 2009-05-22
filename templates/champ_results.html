@@ -6,27 +6,24 @@
 <h2>{% if class %}{{ class }} results{% else %}Results{% endif %}</h2>
 {% if rallies.count %}
 <table class="results">
-  <tr><th></th><th colspan="2">Rally</th><th>Stages</th></tr>
+  <tr><th></th><th colspan="2">Rally</th></tr>
   {% for rally in rallies %}
     <tr>
       <td>{{ forloop.counter }}</td>
-      <td>{% if rally.image_data %}<img src="/rally/{{ rally.key }}/image/"/>{% endif %}</td>
+      <td>{% if rally.image_data %}<a href="/rally/{{ rally.key }}/?class={{ class }}&filter={{ filter }}"><img src="/rally/{{ rally.key }}/image/"/></a>{% endif %}</td>
       <td>
-        {{ rally.name|escape }}
+        <b>{{ rally.name|escape }}</b>
         <p>{{ rally.start_date }} - {{ rally.end_date }}</p>
         <ul>
-        <li><a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}">Results</a></li>
-        <li><a href="/rally/{{ rally.key }}/results/csv/{{ rally.name|escape }}{% if class %} {{ class }}{% endif %}.csv?class={{ class }}&filter={{ filter}}">CSV results</a></li>
+          <li>
+            <a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}">Results</a>
+            ({% for stage in rally.stages %}{% if not forloop.first %}, {% endif %}<a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}&stage={{ forloop.counter }}">{{ forloop.counter }}</a>{% endfor %})
+          </li>
+          <li>
+            <a href="/rally/{{ rally.key }}/results/csv/{{ rally.name|escape }}{% if class %} {{ class }}{% endif %}.csv?class={{ class }}&filter={{ filter}}">CSV results</a>
+          </li>
+          <li><a href="/rally/{{ rally.key }}/?class={{ class }}&filter={{ filter }}">Roadbook</a>
         </ul>
-      </td>
-      <td>
-        <table class="stages">
-          {% for stage in rally.stages %}
-            <tr>
-              <td><a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}&stage={{ forloop.counter }}">SS{{ forloop.counter }}</a>: {{ stage|escape }} </td>
-            </tr>
-          {% endfor %}
-        </table
       </td>
     </tr>
   {% endfor %}
