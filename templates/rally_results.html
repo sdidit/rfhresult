@@ -8,25 +8,25 @@
 {% ifequal stage 0 %}
   <span class="navcur">All</span>
 {% else %}
-  <a href="?class={{ class }}&filter={{ filter }}&stage=">All</a>
+  <a href="?class={{ class }}&amp;filter={{ filter }}&amp;stage=">All</a>
 {% endifequal %}
 {% for ss in stages %}
   |
   {% ifequal ss stage %}
     <span class="navcur">{{ ss }}</span>
   {% else %}
-    <a href="?class={{ class }}&stage={{ ss }}&filter={{ filter }}">{{ ss }}</a>
+    <a href="?class={{ class }}&amp;stage={{ ss }}&amp;filter={{ filter }}">{{ ss }}</a>
   {% endifequal %}
 {% endfor %}
 |
 {% if prevstage %}
-<a href="?class={{ class }}&stage={{ prevstage }}&filter={{ filter }}">Previous</a>
+<a href="?class={{ class }}&amp;stage={{ prevstage }}&amp;filter={{ filter }}">Previous</a>
 {% else %}
   Previous
 {% endif %}
 |
 {% if nextstage %}
-  <a href="?class={{ class }}&stage={{ nextstage }}&filter={{ filter }}">Next</a>
+  <a href="?class={{ class }}&amp;stage={{ nextstage }}&amp;filter={{ filter }}">Next</a>
 {% else %}
   Next
 {% endif %}
@@ -45,7 +45,7 @@
   {% if stage_obj.time_of_day %}<li>Time of day: {{ stage_obj.time_of_day|escape }}</li>{% endif %}
 </ul>
 {% else %}
-  <p><a href="/rally/{{ rally.key }}/?class={{ class }}&filter={{ filter }}">Roadbook</a></p>
+  <p><a href="/rally/{{ rally.key }}/?class={{ class }}&amp;filter={{ filter }}">Roadbook</a></p>
 {% endif %}
 
 {% if results %}

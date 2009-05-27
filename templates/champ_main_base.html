@@ -9,7 +9,7 @@
   {% ifequal flt.value filter %}
     <span class="navcur">{{ flt.name }}</span>
   {% else %}
-    <a href="?class={{ class }}&stage={{ stage }}&filter={{ flt.value }}">{{ flt.name }}</a>
+    <a href="?class={{ class }}&amp;stage={{ stage }}&amp;filter={{ flt.value }}">{{ flt.name }}</a>
   {% endifequal %}
 {% endfor %}
 </p>
@@ -17,7 +17,7 @@
 <p class="navclass">
 <b>class</b>:
 {% if class %}
-  <a href="?class=&stage={{ stage }}&filter={{ filter }}">All</a> 
+  <a href="?class=&amp;stage={{ stage }}&amp;filter={{ filter }}">All</a>
 {% else %}
   <span class="navcur">All</span>
 {% endif %}
@@ -26,7 +26,7 @@
   {% ifequal cls class %}
     <span class="navcur">{{ cls }}</span>
   {% else %}
-    <a href="?class={{ cls }}&stage={{ stage }}&filter={{ filter }}">{{ cls }}</a>
+    <a href="?class={{ cls }}&amp;stage={{ stage }}&amp;filter={{ filter }}">{{ cls }}</a>
   {% endifequal %}
 {% endfor %}
 </p>

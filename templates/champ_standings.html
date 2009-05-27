@@ -6,7 +6,7 @@
 <h2>{% if class %}{{ class }}{% else %}Overall{% endif %} standings</h2>
 {% if standings %}
 {% if champ.relevant_rally_count %}
-  <p>Total points include the best {{ champ.relevant_rally_count }} rally results of each participant.<p>
+  <p>Total points include the best {{ champ.relevant_rally_count }} rally results of each participant.</p>
 {% endif %}
 <table class="standings">
   <colgroup span="4" width="0*">
@@ -20,7 +20,7 @@
     <th>ID</th>
     <th colspan="2">Name</th>
     {% for rally in rallies %}
-      <th><a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}">{{ forloop.counter }}{% if rally.short_name %}<br>{{ rally.short_name }}{% endif %}</a></th>
+      <th><a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}">{{ forloop.counter }}{% if rally.short_name %}<br/>{{ rally.short_name }}{% endif %}</a></th>
     {% endfor %}
     <th>Total</th>
   </tr>

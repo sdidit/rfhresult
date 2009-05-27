@@ -12,20 +12,20 @@
   <li>Number of legs: {{ rally.leg_count }}</li>
 </ul>
 
-<p><a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}">Overall result</a></p>
+<p><a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}">Overall result</a></p>
 
 <table border="0">
 <tr>
-{% if rally.image_data %}<td><img src="/rally/{{ rally.key }}/image/"/></td>{% endif %}
+{% if rally.image_data %}<td><img src="/rally/{{ rally.key }}/image/" alt="flyer"/></td>{% endif %}
 <td>
   <table class="stages">
-    <th>SS</th><th>Name</th><th>RBR stage</th><th>Mod</th><th>New tyres</th><th>Weather</th><th>Time</th>
+    <tr><th>SS</th><th>Name</th><th>RBR stage</th><th>Mod</th><th>New tyres</th><th>Weather</th><th>Time</th></tr>
   {% for stage in rally.stages %}
     {% if stage.tyre_change and not forloop.first %}
-      <tr><td class="rowh" colspan="7">Service</tr>
+      <tr><td class="rowh" colspan="7">Service</td></tr>
     {% endif %}
     <tr class="row2">
-      <td><a href="/rally/{{ rally.key }}/results/?class={{ class }}&filter={{ filter }}&stage={{ forloop.counter }}">SS{{ forloop.counter }}</a></td>
+      <td><a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}&amp;stage={{ forloop.counter }}">SS{{ forloop.counter }}</a></td>
       <td>{{ stage.name|escape }}</td>
       <td>{{ stage.rbr_name|escape }}</td>
       <td>{{ stage.mod|escape }}</td>
