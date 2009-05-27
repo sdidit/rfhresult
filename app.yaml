@@ -3,6 +3,8 @@ version: 2
 runtime: python
 api_version: 1
 
+default_expiration: "365d"
+
 handlers:
 - url: /favicon\.ico
   static_files: static/favicon.ico
