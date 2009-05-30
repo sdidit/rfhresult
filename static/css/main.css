@@ -1,9 +1,11 @@
 .row1 { background:#fe7; }
 .row2 { background:#fe9; }
 .rowh { text-align:center; background:#ffc; color:#844; font-size:13pt; }
-table.standings td.points { text-align:right; }
 .navsub { font-size:13pt; white-space:nowrap; background-color:#fa4; border-top:solid 1px #840; padding:6px; }
 .navfilter { font-size:11pt; white-space:nowrap; background-color:#fec; border-top:solid 1px #840; padding:2px; }
 .navclass { font-size:11pt; white-space:nowrap; background-color:#fe9; border-top:solid 1px #840; padding:2px; }
 .navstage { font-size:11pt; white-space:nowrap; background-color:#fe7; border-top:solid 1px #840; padding:2px; }
 .navcur { color:#c00; }
+table.navchamp { width:100%; }
+table.navchamp td { font-size:12px; }
+table.standings td.points { text-align:right; }

@@ -88,6 +88,9 @@ class Champ(MyModel):
     def __unicode__(self):
         return self.name
 
+def champ_list():
+    return Champ.all().filter('hidden', False).order('name')
+
 class Driver(MyModel):
     member = db.ReferenceProperty(Member)
     champ = db.ReferenceProperty(Champ, required = True)

@@ -56,7 +56,7 @@ class ChampListHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ_list.html'), create_props({
                 'title': 'Championships',
-                'objects': models.Champ.all().filter('hidden', False).order('name'),
+                'objects': models.champ_list(),
             })))
 
 class ChampStandingsHandler(webapp.RequestHandler):
@@ -66,6 +66,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ_standings.html'), create_props({
                 'title': unicode(champ),
+                'champs': models.champ_list(),
                 'champ': champ,
                 'class': cls,
                 'filter': flt,
@@ -87,6 +88,7 @@ class ChampDriversHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ_drivers.html'), create_props({
                 'title': unicode(champ),
+                'champs': models.champ_list(),
                 'champ': champ,
                 'class': cls,
                 'filter': flt,
@@ -102,6 +104,7 @@ class ChampResultsHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ_results.html'), create_props({
                 'title': unicode(champ),
+                'champs': models.champ_list(),
                 'champ': champ,
                 'class': cls,
                 'filter': flt,
@@ -118,6 +121,7 @@ class RallyHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('rally_roadbook.html'), create_props({
                 'title': unicode(champ),
+                'champs': models.champ_list(),
                 'champ': champ,
                 'rally': rally,
                 'class': cls,
@@ -136,6 +140,7 @@ class RallyResultsHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('rally_results.html'), create_props({
                 'title': unicode(champ),
+                'champs': models.champ_list(),
                 'champ': champ,
                 'rally': rally,
                 'class': cls,

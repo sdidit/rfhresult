@@ -2,13 +2,32 @@
 
 {% block main_sub %}
 
-<ul>
-  <li>Plugin: {{ champ.plugin|escape }}</li>
-  <li>Allowed classes: {{ champ.car_classes|join:", "|escape }}</li>
-  {% if champ.external_link %}<li><a href="{{ champ.external_link }}">External link</a></li>{% endif %}
-</ul>
-
-<p><a href="/champ/">Back to list of championships</a></p>
+<table class="hdr">
+<tr>
+<td>
+  <ul>
+    <li>Plugin: {{ champ.plugin|escape }}</li>
+    <li>Allowed classes: {{ champ.car_classes|join:", "|escape }}</li>
+    {% if champ.external_link %}<li><a href="{{ champ.external_link }}">External link</a></li>{% endif %}
+  </ul>
+</td>
+<td>
+  <table class="navchamp">
+    {% for obj in champs %}
+      <tr class="rowh">
+        <td>
+          {% ifequal obj.key champ.key %}
+            {{ obj.name|escape }}
+          {% else %}
+            <a href="/champ/{{ obj.key }}/results/?filter={{ filter }}">{{ obj.name|escape }}</a>
+          {% endifequal %}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</td>
+</tr>
+</table>
 
 <p class="navsub">
 <a href="/champ/{{ champ.key }}/?class={{ class }}&amp;filter={{ filter }}"><b>Standings</b></a>
