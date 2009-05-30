@@ -42,6 +42,9 @@ class Member(MyModel):
     def __unicode__(self):
         return self.name
 
+def champ_list():
+    return Champ.champ_list()
+
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
@@ -50,7 +53,11 @@ class Champ(MyModel):
     external_link = db.LinkProperty()
     rules_link = db.LinkProperty()
     hidden = db.BooleanProperty(default = False)
-#    points = db.ListProperty(int)
+    #points = db.ListProperty(int)
+
+    @staticmethod
+    def champ_list():
+        return Champ.all().filter('hidden', False).order('name')
 
     def delete(self):
         for driver in self.driver_set:
