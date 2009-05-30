@@ -125,6 +125,9 @@ class Rally(MyModel):
     image_data = db.BlobProperty()
     imported_results = db.ListProperty(int)
 
+    def stage_nrs(self):
+        return range(1, self.stage_count + 1)
+
     def delete(self):
         for stage in self.stage_set:
             stage.delete()

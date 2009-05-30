@@ -150,7 +150,6 @@ class RallyResultsHandler(webapp.RequestHandler):
                 'prevstage': ss - 1 if ss > 1 else 0,
                 'nextstage': ss + 1 if ss < rally.stage_count else 0,
                 'stage_obj': rally.get_stage(ss),
-                'stages': range(1, rally.stage_count + 1),
                 'results': results,
             })))
 

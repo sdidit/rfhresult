@@ -10,7 +10,7 @@
 {% else %}
   <a href="?class={{ class }}&amp;filter={{ filter }}&amp;stage=">All</a>
 {% endifequal %}
-{% for ss in stages %}
+{% for ss in rally.stage_nrs %}
   |
   {% ifequal ss stage %}
     <span class="navcur">{{ ss }}</span>
