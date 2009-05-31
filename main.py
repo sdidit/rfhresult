@@ -25,6 +25,7 @@ def main():
         ('/member/', views.MemberListHandler),
         ('/login/', views.LoginHandler),
         ('/logout/', views.LogoutHandler),
+        ('/.*', views.PageNotFoundHandler),
         ], debug = settings.DEBUG)
     wsgiref.handlers.CGIHandler().run(application)
 

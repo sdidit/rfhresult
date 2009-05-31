@@ -13,6 +13,13 @@ def create_props(props):
     p.update(props)
     return p
 
+class PageNotFoundHandler(webapp.RequestHandler):
+    def get(self):
+        self.error(404)
+        self.response.out.write(template.render(
+            settings.template_path('404.html'), create_props({
+                'title': 'Page Not Found',
+            })))
 
 class LogoutHandler(webapp.RequestHandler):
     def get(self):
@@ -56,7 +63,7 @@ class ChampListHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ_list.html'), create_props({
                 'title': 'Championships',
-                'objects': models.Champ.champs(),
+                'objects': models.Champ.visible_champs(),
             })))
 
 class ChampStandingsHandler(webapp.RequestHandler):
@@ -66,7 +73,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ_standings.html'), create_props({
                 'title': unicode(champ),
-                'champs': models.Champ.champs(),
+                'champs': models.Champ.visible_champs(),
                 'champ': champ,
                 'class': cls,
                 'filter': flt,
@@ -88,7 +95,7 @@ class ChampDriversHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ_drivers.html'), create_props({
                 'title': unicode(champ),
-                'champs': models.Champ.champs(),
+                'champs': models.Champ.visible_champs(),
                 'champ': champ,
                 'class': cls,
                 'filter': flt,
@@ -104,7 +111,7 @@ class ChampResultsHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ_results.html'), create_props({
                 'title': unicode(champ),
-                'champs': models.Champ.champs(),
+                'champs': models.Champ.visible_champs(),
                 'champ': champ,
                 'class': cls,
                 'filter': flt,
@@ -121,7 +128,7 @@ class RallyHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('rally_roadbook.html'), create_props({
                 'title': unicode(champ),
-                'champs': models.Champ.champs(),
+                'champs': models.Champ.visible_champs(),
                 'champ': champ,
                 'rally': rally,
                 'class': cls,
@@ -140,7 +147,7 @@ class RallyResultsHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('rally_results.html'), create_props({
                 'title': unicode(champ),
-                'champs': models.Champ.champs(),
+                'champs': models.Champ.visible_champs(),
                 'champ': champ,
                 'rally': rally,
                 'class': cls,

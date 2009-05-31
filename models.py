@@ -53,7 +53,7 @@ class Champ(MyModel):
     #points = db.ListProperty(int)
 
     @staticmethod
-    def champs():
+    def visible_champs():
         return Champ.all().filter('hidden', False).order('name')
 
     def delete(self):

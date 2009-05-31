@@ -27,60 +27,7 @@ roadbook2_url            = url_base + 'roadbook.asp'
 tmp_rally_url = 'http://www.xs4all.nl/~rsdi/rfh/'
 
 
-# plugin_id, country/name, car, group, class, time
-all_official_regex = re.compile( \
-    '<tr >\s*' + \
-    '<td align="right" nowrap bgcolor="#cf5500" class="filets"><font size="1"><b>\d+</b></font></td>\s*' + \
-    '<td align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' + \
-    '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
-    '<td align="left" class="filets">\s*<font size="1">\s*<a href="teams.*">.*</a>&nbsp;</font></td>\s*' + \
-    '<td align="left" class="filets">\s*<font size="1">\s*<a href="stables.*">.*</a>&nbsp;</font></td>\s*' + \
-    '<td align="center" class="filets"><font size="1">(.*)&nbsp;</font></td>\s*' + \
-    '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;</font></td>\s*' + \
-    '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;</font></td>\s*' + \
-    '<td align="center" nowrap class="filets"><font size="1"><b>\s*([0-9:\.]+)\s*</font></td>')
 
-# plugin_id, country/name, mod/pack, car, split1, split2, time
-stage_official_regex = re.compile( \
-    '<tr>\s*' + \
-    '<td align="center" nowrap class="filets"><font size="1"><b>\d+</b></font></td>\s*' + \
-    '<td align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' + \
-    '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
-    '<td align="center" nowrap class="filets"><font size="1">(.+) - (.+)&nbsp;\s*</font></td>\s*' + \
-    '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;\s*</font></td>\s*' + \
-    '<td align="center" nowrap class="filets">\s*<font size="1">([\d:\.]+)&nbsp;\s*</font></td>\s*' + \
-    '<td align="center" nowrap class="filets">\s*<font size="1">([\d:\.]+)&nbsp;\s*</font></td>\s*' + \
-    '<td align="center" nowrap class="filets"><font size="1"><b>([\d:\.]+)\s*&nbsp;</b></font></td>')
-
-# plugin_id, country/name, mod/pack, car, time
-all_regex = re.compile( \
-    '<td align="right" nowrap class="filets"><b>(\d+)</b></td>\s*' + \
-    '<td .*<img src=.*/(\w+)\.jpg .*> (.+)</b></td>\s*' + \
-    '<td .*>(.+) - (.+)&nbsp;</td>\s*' + \
-    '<td .*>(.+)&nbsp;</td>\s*' + \
-    '<td .*><b>\s*(.+)\s*&nbsp;\s*</b></td>')
-
-# plugin_id, country/name, mod/pack, car, split1, split2, time
-stage_regex = re.compile( \
-    '<td align="right" nowrap class="filets"><b>(\d+)</b></td>\s*' + \
-    '<td .*<img src=.*/(\w+)\.jpg .*> (.+)</b></td>\s*' + \
-    '<td .*>(.+) - (.+)&nbsp;</td>\s*' + \
-    '<td .*>(.+)&nbsp;</td>\s*' + \
-    '<td .*>\s*(\S+)\s*&nbsp;\s*</td>\s*' + \
-    '<td .*>\s*(\S+)\s*&nbsp;\s*</td>\s*' + \
-    '<td .*><b>\s*(\S+)\s*&nbsp;\s*</b></td>')
-
-# rally nr, rbr stage name, mod, weather, tyre change, night
-roadbook2_regex = re.compile( \
-    '<tr bgcolor="#700000" class="filets">\s*' + \
-    '<td align="right" class="boutonclass"><font size="1">(\d+)&nbsp;&nbsp;</font></td>\s*' + \
-    '<td class="filets"><font size="1"><[^<>]+>&nbsp;[^<>]+</font></td>\s*' + \
-    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
-    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
-    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
-    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
-    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
-    '</tr>')
 
 # mmm:ss.hh (hours are not included)
 time_regex = re.compile('(\d+):(\d\d)\.(\d\d)')
@@ -152,6 +99,18 @@ def official_results(name, ss = 0):
             return (_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
         convert = convert_rally
         url = '%s?rallye=%s&where=&order=%s' % (rally_official_url, n, urllib.quote('temps ASC'))
+        # plugin_id, country/name, car, group, class, time
+        all_official_regex = re.compile( \
+            '<tr >\s*' + \
+            '<td align="right" nowrap bgcolor="#cf5500" class="filets"><font size="1"><b>\d+</b></font></td>\s*' + \
+            '<td align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' + \
+            '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
+            '<td align="left" class="filets">\s*<font size="1">\s*<a href="teams.*">.*</a>&nbsp;</font></td>\s*' + \
+            '<td align="left" class="filets">\s*<font size="1">\s*<a href="stables.*">.*</a>&nbsp;</font></td>\s*' + \
+            '<td align="center" class="filets"><font size="1">(.*)&nbsp;</font></td>\s*' + \
+            '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;</font></td>\s*' + \
+            '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;</font></td>\s*' + \
+            '<td align="center" nowrap class="filets"><font size="1"><b>\s*([0-9:\.]+)\s*</font></td>')
         regex = all_official_regex
     else:
         # plugin_id, country/name, mod/pack, car, split1, split2, time
@@ -161,6 +120,17 @@ def official_results(name, ss = 0):
         convert = convert_stage
         stage = str(ss)
         url = '%s?rallye=%s&stage=%s&order=' % (rally_official_stage_url, n, stage)
+        # plugin_id, country/name, mod/pack, car, split1, split2, time
+        stage_official_regex = re.compile( \
+            '<tr>\s*' + \
+            '<td align="center" nowrap class="filets"><font size="1"><b>\d+</b></font></td>\s*' + \
+            '<td align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' + \
+            '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
+            '<td align="center" nowrap class="filets"><font size="1">(.+) - (.+)&nbsp;\s*</font></td>\s*' + \
+            '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;\s*</font></td>\s*' + \
+            '<td align="center" nowrap class="filets">\s*<font size="1">([\d:\.]+)&nbsp;\s*</font></td>\s*' + \
+            '<td align="center" nowrap class="filets">\s*<font size="1">([\d:\.]+)&nbsp;\s*</font></td>\s*' + \
+            '<td align="center" nowrap class="filets"><font size="1"><b>([\d:\.]+)\s*&nbsp;</b></font></td>')
         regex = stage_official_regex
     try:
         content = urllib2.urlopen(url).read()
@@ -179,6 +149,13 @@ def express_results(name, ss = 0):
         convert = convert_rally
         stage = 'All'
         suffix = ''
+        # plugin_id, country/name, mod/pack, car, time
+        all_regex = re.compile( \
+            '<td align="right" nowrap class="filets"><b>(\d+)</b></td>\s*' + \
+            '<td .*<img src=.*/(\w+)\.jpg .*> (.+)</b></td>\s*' + \
+            '<td .*>(.+) - (.+)&nbsp;</td>\s*' + \
+            '<td .*>(.+)&nbsp;</td>\s*' + \
+            '<td .*><b>\s*(.+)\s*&nbsp;\s*</b></td>')
         regex = all_regex
     else:
         def convert_stage(result):
@@ -187,6 +164,15 @@ def express_results(name, ss = 0):
         convert = convert_stage
         stage = str(ss)
         suffix = ' SS' + stage
+        # plugin_id, country/name, mod/pack, car, split1, split2, time
+        stage_regex = re.compile( \
+            '<td align="right" nowrap class="filets"><b>(\d+)</b></td>\s*' + \
+            '<td .*<img src=.*/(\w+)\.jpg .*> (.+)</b></td>\s*' + \
+            '<td .*>(.+) - (.+)&nbsp;</td>\s*' + \
+            '<td .*>(.+)&nbsp;</td>\s*' + \
+            '<td .*>\s*(\S+)\s*&nbsp;\s*</td>\s*' + \
+            '<td .*>\s*(\S+)\s*&nbsp;\s*</td>\s*' + \
+            '<td .*><b>\s*(\S+)\s*&nbsp;\s*</b></td>')
         regex = stage_regex
     params = { 'cmbNumero': name, 'cmbNumber': stage, 'cmbAfter': 'All', 'Submit': 'Send' }
     try:
@@ -262,10 +248,21 @@ def roadbook2(name, legs):
             all_stages = []
             if legs <= 0:
                 legs = 1
+                # rally nr, rbr stage name, mod, weather, tyre change, night
+                regex = re.compile( \
+                    '<tr bgcolor="#700000" class="filets">\s*' + \
+                    '<td align="right" class="boutonclass"><font size="1">(\d+)&nbsp;&nbsp;</font></td>\s*' + \
+                    '<td class="filets"><font size="1"><[^<>]+>&nbsp;[^<>]+</font></td>\s*' + \
+                    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+                    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+                    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+                    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+                    '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+                    '</tr>')
             for leg in range(0, legs):
                 n = name if legs == 1 else name + ' Leg ' + str(leg + 1)
                 content = urllib2.urlopen(roadbook2_url + '?rallye=' + urllib.quote(n)).read()
-                stages = re.findall(roadbook2_regex, content)
+                stages = re.findall(regex, content)
                 if stages:
                     all_stages += stages
             roadbook = (None, map(convert_stage, all_stages))
