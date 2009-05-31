@@ -42,9 +42,6 @@ class Member(MyModel):
     def __unicode__(self):
         return self.name
 
-def champ_list():
-    return Champ.champ_list()
-
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
@@ -56,7 +53,7 @@ class Champ(MyModel):
     #points = db.ListProperty(int)
 
     @staticmethod
-    def champ_list():
+    def champs():
         return Champ.all().filter('hidden', False).order('name')
 
     def delete(self):
@@ -94,9 +91,6 @@ class Champ(MyModel):
 
     def __unicode__(self):
         return self.name
-
-def champ_list():
-    return Champ.all().filter('hidden', False).order('name')
 
 class Driver(MyModel):
     member = db.ReferenceProperty(Member)

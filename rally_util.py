@@ -69,7 +69,7 @@ def reimport_rally(rally):
 
 def driver_pos(driver):
     standings = cached_standings(driver.champ, None, False)
-    standing = standings and dict(standings)[driver.plugin_id] or None
+    standing = standings and dict(standings).get(driver.plugin_id) or None
     return standing and standing[-3] or '-'
 
 
