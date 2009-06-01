@@ -192,12 +192,14 @@ def cached_displayable_results(champ, rally, cls, stage, raw = False):
     return value
 
 def displayable_results(champ, rally, cls, stage, raw):
-    return _displayable_results(cached_results, champ, rally, cls, stage, raw)
+    results = cached_results(champ, rally, cls, stage, raw)
+    return make_displayable_results(results, champ, raw)
 
 def displayable_live_results(champ, rally, cls, stage, raw):
-    return _displayable_results(live_results, champ, rally, cls, stage, raw)
+    results = live_results(champ, rally, cls, stage, raw)
+    return make_displayable_results(results, champ, raw)
 
-def _displayable_results(f, champ, rally, cls, stage, raw):
+def make_displayable_results(results, champ, raw):
     drivers = champ.plugin_id_driver_map()
     def full_result(result):
         plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2, pos, points = result
@@ -216,8 +218,6 @@ def _displayable_results(f, champ, rally, cls, stage, raw):
         return {'position': pos, 'country': country, 'member': name, 'plugin_id': plugin_id, 'car_class': car_class,
                 'car': car, 'split1': split1, 'split2': split2, 'time': time, 'diff_first': diff1, 'diff_prev': diff2,
                 'points': points}
-
-    results = f(champ, rally, cls, stage, raw)
 
     # convert to full result
     #return filter(lambda d: d is not None, map(full_result, results))
