@@ -15,6 +15,9 @@ url_base = 'http://' + domain + '/rsrbrlive09/'
 rally_express_url        = url_base + 'classement_general.asp'
 rally_official_url       = url_base + 'classement.asp'
 rally_official_stage_url = url_base + 'classement_es.asp'
+rally_live_url           = url_base + 'classement_live.asp'
+rally_live_stage_url     = url_base + 'live.asp'
+rally_live_index_url     = url_base + 'index_live.asp'
 
 #live rally: http://www.rallyesim.eu/rsrbrlive09/classement_live.asp?rallye=Proflex%20Mervede%20Rallysprint&numero=1972&view=sdi&LiveES=6
 #live stage: http://www.rallyesim.eu/rsrbrlive09/live.asp?rallye=Proflex%20Mervede%20Rallysprint&ES=1&numero=1972&view=sdi&LiveES=6
@@ -193,6 +196,55 @@ def express_results(name, ss = 0):
 
 def results(name, ss = 0):
     return official_results(name, ss) or express_results(name, ss)
+
+def live_results(name, ss_count, ss = 0):
+    params = '?rallye=%s&numero=0&view=x&LiveES=%s&c=%s' % (urllib.quote(name), ss_count, ss_count)
+    if ss == 0:
+        # plugin_id, country/name, car, group, class, time
+        def convert_rally(result):
+            plugin_id, country, name, mod, pack, car, time = result
+            return (_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+        convert = convert_rally
+        url = rally_live_url + params
+
+        # plugin_id, country/name, mod/pack, car, time
+        regex = re.compile( \
+            '<tr .*>\s*' + \
+            '<td align="right" nowrap class="boutonclass"><font size="1"><b>\d+</b></font></td>\s*' + \
+            '<td align="right" nowrap="nowrap" class="boutonclass"><font size="1"><b>\s*.*\s*</b></font></td>\s*' + \
+            '<td align="right" nowrap class="filets"><font color="#[\dA-F]+" size="1"><b>(\d+)</b></font></td>\s*' + \
+            '<td align="left" nowrap class="filets"><font color="#[\dA-F]+" size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
+            '<td align="center" nowrap class="filets"><font color="#[\dA-F]+" size="1">(.+) - (.+)&nbsp;</font></td>\s*' + \
+            '<td align="center" nowrap class="filets"><font color="#[\dA-F]+" size="1">(.+)&nbsp;</font></td>\s*' + \
+            '<td align="center" nowrap class="filets"><font color="#[\dA-F]+" size="1"><b>([0-9:\.]+)</b></font></td>\s*')
+    else:
+        # plugin_id, country/name, mod/pack, car, split1, split2, time
+        def convert_stage(result):
+            plugin_id, country, name, mod, pack, car, split1, split2, time = result
+            return (_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time))
+        convert = convert_stage
+        params += '&ES=%s' % ss
+        url = rally_live_stage_url + params
+
+        # plugin_id, country/name, mod/pack, car, split1, split2, time
+        regex = re.compile( \
+            '<tr .*>\s*' + \
+            '<td align="right" nowrap class="boutonclass"><font size="1"><b>\d+&nbsp;&nbsp;</b></font></td>\s*' + \
+            '<td align="right" nowrap class="filets"><font color="#[\dA-F]+" size="1"><b>(\d+)</b></font></td>\s*' + \
+            '<td align="left" nowrap class="filets"><font color="#[\dA-F]+" size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
+            '<td align="center" class="filets"><font color="#[\dA-F]+" size="1">(.+) - (.+)&nbsp;\s*</font></td>\s*' + \
+            '<td align="center" class="filets"><font color="#[\dA-F]+" size="1">(.+)&nbsp;\s*</font></td>\s*' + \
+            '<td align="center" nowrap class="filets">\s*<font color="#[\dA-F]+" size="1">\s*([\d:\.]+)&nbsp;</font></td>\s*' + \
+            '<td align="center" nowrap class="filets">\s*<font color="#[\dA-F]+" size="1">\s*([\d:\.]+)&nbsp;</font></td>\s*' + \
+            '<td align="center" nowrap class="filets">\s*<font color="#[\dA-F]+" size="1"><b>\s*([\d:\.]+)\s*&nbsp;</b></font></td>')
+    try:
+        content = urllib2.urlopen(url).read()
+        results = map(convert, regex.findall(content))
+        return results
+    except Exception, e:
+        #logging.exception('Could not get results', e)
+        return ()
+
 
 def roadbook(name):
     roadbook = ()

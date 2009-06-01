@@ -36,7 +36,6 @@ def clear_cache():
     memcache.flush_all()
 
 
-
 def import_rally(rally):
     roadbook = PLUGINS[rally.champ.plugin].roadbook(rally.get_import_name())
     if not roadbook:
@@ -193,6 +192,12 @@ def cached_displayable_results(champ, rally, cls, stage, raw = False):
     return value
 
 def displayable_results(champ, rally, cls, stage, raw):
+    return _displayable_results(cached_results, champ, rally, cls, stage, raw)
+
+def displayable_live_results(champ, rally, cls, stage, raw):
+    return _displayable_results(live_results, champ, rally, cls, stage, raw)
+
+def _displayable_results(f, champ, rally, cls, stage, raw):
     drivers = champ.plugin_id_driver_map()
     def full_result(result):
         plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2, pos, points = result
@@ -212,7 +217,7 @@ def displayable_results(champ, rally, cls, stage, raw):
                 'car': car, 'split1': split1, 'split2': split2, 'time': time, 'diff_first': diff1, 'diff_prev': diff2,
                 'points': points}
 
-    results = cached_results(champ, rally, cls, stage, raw)
+    results = f(champ, rally, cls, stage, raw)
 
     # convert to full result
     #return filter(lambda d: d is not None, map(full_result, results))
@@ -262,6 +267,11 @@ def results(champ, rally, cls, stage, raw):
             rally.import_results(stage, raw_results)
     return _process_results(champ, cls, raw_results, raw)
 
+def live_results(champ, rally, cls, stage, raw):
+    if rally.are_live_results_available():
+        raw_results = PLUGINS[champ.plugin].live_results(rally.get_import_name(), rally.stage_count, stage)
+        return _process_results(champ, cls, raw_results, raw)
+    return ()
 
 def _process_results(champ, cls, results, raw):
     results = _filter_results(results, champ, cls, raw)

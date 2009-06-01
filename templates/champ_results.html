@@ -15,14 +15,19 @@
         <b>{{ rally.name|escape }}</b>
         <p>{{ rally.start_date }} - {{ rally.end_date }}</p>
         <ul>
-          <li>
-            <a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}">Results</a>
-            {% for stage in rally.stage_nrs %}{% if forloop.first %}(SS{% else %},{% endif %}
-              <a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}&amp;stage={{ stage }}">{{ stage }}</a>{% if forloop.last %}){% endif %}{% endfor %}
-          </li>
-          <li>
-            <a href="/rally/{{ rally.key }}/results/csv/{{ rally.name|escape }}{% if class %} {{ class }}{% endif %}.csv?class={{ class }}&amp;filter={{ filter}}">CSV results</a>
-          </li>
+          {% if not rally.are_results_imported and rally.are_live_results_available %}
+            <li><a href="/rally/{{ rally.key }}/prov_results/">Provisional results</a></li>
+          {% endif %}
+          {% if rally.is_finished %}
+            <li>
+              <a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}">Results</a>
+              {% for stage in rally.stage_nrs %}{% if forloop.first %}(SS{% else %},{% endif %}
+                <a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}&amp;stage={{ stage }}">{{ stage }}</a>{% if forloop.last %}){% endif %}{% endfor %}
+            </li>
+            <li>
+              <a href="/rally/{{ rally.key }}/results/csv/{{ rally.name|escape }}{% if class %} {{ class }}{% endif %}.csv?class={{ class }}&amp;filter={{ filter}}">CSV results</a>
+            </li>
+          {% endif %}
           <li><a href="/rally/{{ rally.key }}/?class={{ class }}&amp;filter={{ filter }}">Roadbook</a></li>
         </ul>
       </td>

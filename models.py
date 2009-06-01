@@ -198,8 +198,16 @@ class Rally(MyModel):
             logging.exception('Could not import image: %s', e)
         return None
 
-    def are_results_imported(self, stage_nr):
+    def is_finished(self):
+        today = datetime.date.today()
+        return today > self.end_date
+
+    def are_results_imported(self, stage_nr = 0):
         return stage_nr in self.imported_results
+
+    def are_live_results_available(self):
+        today = datetime.date.today()
+        return self.start_date <= datetime.date.today() and (users.is_current_user_admin() or self.end_date < today)
 
     def get_results(self, stage_nr):
         return map(RawResult.get_result, list(self.rawresult_set.filter('stage', stage_nr).order('time')))

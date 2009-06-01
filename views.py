@@ -1,3 +1,4 @@
+import urllib2
 from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
 from google.appengine.api import users
@@ -158,6 +159,31 @@ class RallyResultsHandler(webapp.RequestHandler):
                 'nextstage': ss + 1 if ss < rally.stage_count else 0,
                 'stage_obj': rally.get_stage(ss),
                 'results': results,
+                'provisional': False,
+            })))
+
+class RallyLiveResultsHandler(webapp.RequestHandler):
+    def get(self, rally_id):
+        rally = models.Rally.get(rally_id)
+        champ = rally.champ
+        cls, flt, ss = page_vars(self.request, champ, rally)
+        # get results from plugin site
+        results = rally_util.displayable_live_results(champ, rally, cls, ss, flt == 0)
+        self.response.out.write(template.render(
+            settings.template_path('rally_results.html'), create_props({
+                'title': unicode(champ),
+                'champs': models.Champ.visible_champs(),
+                'champ': champ,
+                'rally': rally,
+                'class': cls,
+                'filter': flt,
+                'filters': models.ALL_FILTERS,
+                'stage': ss,
+                'prevstage': ss - 1 if ss > 1 else 0,
+                'nextstage': ss + 1 if ss < rally.stage_count else 0,
+                'stage_obj': rally.get_stage(ss),
+                'results': results,
+                'provisional': True,
             })))
 
 class RallyImageHandler(webapp.RequestHandler):

@@ -25,6 +25,9 @@ url = 'http://rbr.onlineracing.cz/tools.php?act=tour_stages_res_csv'
 def results(name, ss = 0):
     return ()
 
+def live_results(name, ss_count, ss = 0):
+    return ()
+
 def roadbook(name):
     return ()
 

@@ -33,7 +33,7 @@
 </p>
 
 <h2>
-  {{ rally.name|escape }} {% if stage %}SS{{ stage }}{% else %}overall{% endif %} results{% if class %} for class {{ class }}{% endif %}
+  {{ rally.name|escape }} {% if provisional %}provisional {% endif %}{% if stage %}SS{{ stage }}{% else %}overall{% endif %} results{% if class %} for class {{ class }}{% endif %}
 </h2>
 
 {% if stage_obj %}
