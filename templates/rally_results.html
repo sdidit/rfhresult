@@ -36,6 +36,10 @@
   {{ rally.name|escape }} {% if provisional %}provisional {% endif %}{% if stage %}SS{{ stage }}{% else %}overall{% endif %} results{% if class %} for class {{ class }}{% endif %}
 </h2>
 
+{% if not rally.is_finished %}
+  <p>Rally is still underway, open from {{ rally.start_date }} to {{ rally.end_date }}.</p>
+{% endif %}
+
 {% if stage_obj %}
 <ul>
   {% if stage_obj.name %}<li>Stage name: {{ stage_obj.name|escape }}</li>{% endif %}
