@@ -17,6 +17,9 @@ def _make_results_key(prefix, rally, cls, stage, raw):
 def make_results_key(rally, cls, stage, raw):
     return _make_results_key('results', rally, cls, stage, raw)
 
+def make_live_results_key(rally, stage):
+    return 'liveresults_%s_%s' % (rally, stage)
+
 def make_displayable_results_key(rally, cls, stage, raw):
     return _make_results_key('displayable_results', rally, cls, stage, raw)
 
@@ -270,6 +273,14 @@ def results(champ, rally, cls, stage, raw):
 def live_results(champ, rally, cls, stage, raw):
     if rally.are_live_results_available():
         raw_results = PLUGINS[champ.plugin].live_results(rally.get_import_name(), rally.stage_count, stage)
+        # cache last known live result
+        key = make_live_results_key(rally, stage)
+        if raw_results:
+            memcache.add(key, raw_results, 86400)
+        else:
+            raw_results = memcache.get(key)
+            if raw_results is None:
+                raw_results = ()
         return _process_results(champ, cls, raw_results, raw)
     return ()
 
