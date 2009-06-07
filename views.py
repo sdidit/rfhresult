@@ -8,6 +8,7 @@ import settings
 import models
 import forms
 import rally_util
+import time_util
 
 def create_props(props):
     p = models.base_user_props().copy()
@@ -33,7 +34,7 @@ class LoginHandler(webapp.RequestHandler):
 
 class MainHandler(webapp.RequestHandler):
     def get(self):
-        today = datetime.date.today()
+        today = time_util.today()
         in_progress = filter(lambda r: today <= r.end_date, models.Rally.all().filter('start_date <= ', today).order('start_date'))
         future = models.Rally.all().filter('start_date > ', today).order('start_date').fetch(3)
         self.response.out.write(template.render(
@@ -41,6 +42,7 @@ class MainHandler(webapp.RequestHandler):
                 'title': 'Rallying For Holland Results',
                 'in_progress': in_progress,
                 'future': future,
+                'now': time_util.now_str(),
             })))
 
 class MemberListHandler(webapp.RequestHandler):

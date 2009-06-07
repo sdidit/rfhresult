@@ -48,7 +48,7 @@ def import_rally(rally):
     if start_date:
         rally.start_date = start_date
     elif not rally.start_date:
-        rally.start_date = datetime.date.today()
+        rally.start_date = time_util.today()
     if end_date:
         rally.end_date = end_date
     elif not rally.end_date:
@@ -131,7 +131,7 @@ def cached_standings(champ, cls, raw):
     return value
 
 def standings(champ, cls, raw):
-    today = datetime.date.today()
+    today = time_util.today()
     rallies = champ.rally_set.order('start_date')
     count = rallies.count()
     standings = {}
