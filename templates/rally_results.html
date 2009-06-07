@@ -37,7 +37,7 @@
 </h2>
 
 {% if not rally.is_finished %}
-  <p>Rally is still underway, open from {{ rally.start_date }} to {{ rally.end_date }}.</p>
+  <p>Rally is still underway, open from {{ rally.period_str }}.</p>
 {% endif %}
 
 {% if stage_obj %}

@@ -119,6 +119,15 @@ class Rally(MyModel):
     image_data = db.BlobProperty()
     imported_results = db.ListProperty(int)
 
+    def sdate_str(self):
+        return time_util.format_date(self.start_date)
+
+    def edate_str(self):
+        return time_util.format_date(self.end_date)
+
+    def period_str(self):
+        return '%s to %s' % (self.sdate_str(), self.edate_str())
+
     def stage_nrs(self):
         return range(1, self.stage_count + 1)
 

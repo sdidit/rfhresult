@@ -20,7 +20,7 @@
     <tr>
       <td><a href="rally/{{ rally.key }}/">{{ rally.key.id }}</a></td>
       <td>{{ rally.name|escape }}</td>
-      <td>{{ rally.start_date }} to {{ rally.end_date}}</td>
+      <td>{{ rally.period_str }}</td>
       <td>{{ rally.stage_count }}</td>
     </tr>
   {% endfor %}
