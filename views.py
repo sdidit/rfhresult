@@ -1,4 +1,4 @@
-import urllib2
+import datetime
 from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
 from google.appengine.api import users
@@ -33,9 +33,14 @@ class LoginHandler(webapp.RequestHandler):
 
 class MainHandler(webapp.RequestHandler):
     def get(self):
+        today = datetime.date.today()
+        in_progress = filter(lambda r: today <= r.end_date, models.Rally.all().filter('start_date <= ', today).order('start_date'))
+        future = models.Rally.all().filter('start_date > ', today).order('start_date').fetch(3)
         self.response.out.write(template.render(
             settings.template_path('main.html'), create_props({
                 'title': 'Rallying For Holland Results',
+                'in_progress': in_progress,
+                'future': future,
             })))
 
 class MemberListHandler(webapp.RequestHandler):
