@@ -1,6 +1,6 @@
 {% extends "main_base.html" %}
 
-{% block main_sub %}
+{% block content %}
 
 <p>
 Welcome to the Rallying For Holland Results site.
@@ -9,9 +9,9 @@ Welcome to the Rallying For Holland Results site.
 <h2>Rallies in progress</h2>
 {% if in_progress|length %}
   {% for rally in in_progress %}
-      <h3>{{ rally.start_date }} - {{ rally.end_date }}: {{ rally.name|escape }}</h3>
-      <p><a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name|escape }}</a> hosted on {{ rally.champ.plugin }}.</p>
-      <p><a href="/rally/{{ rally.key }}/">{% if rally.image_data %}<img src="/rally/{{ rally.key }}/image/" alt="flyer" height="100"/>{% else %}Roadbook{% endif %}</a></p>
+    <h3>{{ rally.start_date }} - {{ rally.end_date }}: {{ rally.name|escape }}, {{ rally.stage_count }} stages</h3>
+    <p><a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name|escape }}</a> hosted on {{ rally.champ.plugin }}.</p>
+    <p><a href="/rally/{{ rally.key }}/">{% if rally.image_data %}<img src="/rally/{{ rally.key }}/image/" alt="flyer"/>{% else %}Roadbook{% endif %}</a></p>
   {% endfor %}
 {% else %}
   <p>No rallies in progress.</p>
@@ -21,9 +21,9 @@ Welcome to the Rallying For Holland Results site.
 <h2>Upcoming rallies</h2>
 {% if future|length %}
   {% for rally in future %}
-      <h3>{{ rally.start_date }} - {{ rally.end_date }} {{ rally.name|escape }}</h3>
-      <p><a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name|escape }}</a> hosted on {{ rally.champ.plugin }}.</p>
-      <p><a href="/rally/{{ rally.key }}/">{% if rally.image_data %}<img src="/rally/{{ rally.key }}/image/" alt="flyer"/>{% else %}Roadbook{% endif %}</a></p>
+    <h3>{{ rally.start_date }} - {{ rally.end_date }} {{ rally.name|escape }}, {{ rally.stage_count }} stages</h3>
+    <p><a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name|escape }}</a> hosted on {{ rally.champ.plugin }}.</p>
+    <p><a href="/rally/{{ rally.key }}/">{% if rally.image_data %}<img src="/rally/{{ rally.key }}/image/" alt="flyer" height="100"/>{% else %}Roadbook{% endif %}</a></p>
   {% endfor %}
 {% else %}
   <p>No upcoming rallies.</p>
