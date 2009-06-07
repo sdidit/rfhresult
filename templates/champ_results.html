@@ -8,7 +8,7 @@
 <table class="results">
   <tr><th></th><th colspan="2">Rally</th></tr>
   {% for rally in rallies %}
-    <tr>
+    <tr {% if rally.is_in_progress %}class="current"{% else %}{% if rally.is_future %}class="future"{% endif %}{% endif %}>
       <td>{{ forloop.counter }}</td>
       <td>{% if rally.image_data %}<a href="/rally/{{ rally.key }}/?class={{ class }}&amp;filter={{ filter }}"><img src="/rally/{{ rally.key }}/image/" alt="flyer"/></a>{% endif %}</td>
       <td>

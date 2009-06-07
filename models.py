@@ -199,8 +199,13 @@ class Rally(MyModel):
         return None
 
     def is_finished(self):
-        today = datetime.date.today()
-        return today > self.end_date
+        return datetime.date.today() > self.end_date
+
+    def is_in_progress(self):
+        return self.start_date <= datetime.date.today() <= self.end_date
+
+    def is_future(self):
+        return datetime.date.today() < self.start_date
 
     def are_results_imported(self, stage_nr = 0):
         return stage_nr in self.imported_results

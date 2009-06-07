@@ -9,3 +9,5 @@
 table.navchamp { width:100%; }
 table.navchamp td { font-size:12px; }
 table.standings td.points { text-align:right; }
+.current { background:#eab; }
+.future { background:#bea; }
