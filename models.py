@@ -154,25 +154,28 @@ class Rally(MyModel):
         stage_names = self.stage_names
         name_count = len(stage_names)
         for nr in range(1, self.stage_count + 1):
+            default_name = 'SS' + str(nr)
             stage = stage_map.get(nr)
             if not stage:
                 stage = Stage(nr = nr, rally = self)
                 if nr <= name_count:
                     stage.name = stage_names[nr - 1]
                 else:
-                    stage.name = 'SS' + str(nr)
+                    stage.name = default_name
                     stage_names.append(stage.name)
                 stage.tyre_change = nr == 1
                 stage_map[nr] = stage
                 stage.put()
             elif nr <= name_count:
                 stage_name = stage_names[nr - 1]
-                if stage.name != stage_name:
-                    stage.name = stage_name
-                    stage.put()
-        if len(stage_names) > name_count:
-            self.stage_names = stage_names
-            self.put()
+                if stage_name != default_name:
+                    if stage.name != stage_name:
+                        stage.name = stage_name
+                        stage.put()
+                else:
+                    stage_names[nr - 1] = stage.name
+        self.stage_names = stage_names
+        self.put()
 
     def import_stages(self, stages):
         stage_map = {}

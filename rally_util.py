@@ -268,6 +268,9 @@ def results(champ, rally, cls, stage, raw):
         raw_results = PLUGINS[champ.plugin].results(rally.get_import_name(), stage)
         if raw_results:
             rally.import_results(stage, raw_results)
+            if not stage:
+                # todo: only flush cached standings
+                clear_cache()
     return _process_results(champ, cls, raw_results, raw)
 
 def live_results(champ, rally, cls, stage, raw):

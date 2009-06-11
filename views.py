@@ -12,6 +12,7 @@ import time_util
 
 def create_props(props):
     p = models.base_user_props().copy()
+    p['now'] = time_util.now_str()
     p.update(props)
     return p
 
@@ -42,7 +43,6 @@ class MainHandler(webapp.RequestHandler):
                 'title': 'Rallying For Holland Results',
                 'in_progress': in_progress,
                 'future': future,
-                'now': time_util.now_str(),
             })))
 
 class MemberListHandler(webapp.RequestHandler):
