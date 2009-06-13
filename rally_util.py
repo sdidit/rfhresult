@@ -275,7 +275,7 @@ def results(champ, rally, cls, stage, raw):
 
 def live_results(champ, rally, cls, stage, raw):
     if rally.are_live_results_available():
-        raw_results = PLUGINS[champ.plugin].live_results(rally.get_import_name(), rally.stage_count, stage)
+        raw_results = PLUGINS[champ.plugin].live_results(rally, stage)
         # cache last known live result
         key = make_live_results_key(rally, stage)
         if raw_results:

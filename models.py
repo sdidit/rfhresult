@@ -145,7 +145,26 @@ class Rally(MyModel):
         return self.stage_set.order('nr')
 
     def get_stage(self, nr):
-        return nr and self.stage_set.filter('nr', nr).get()
+        if not nr:
+            return None
+        return self.stage_set.filter('nr', nr).get()
+
+    def get_leg_for_stage(self, ss):
+        if self.leg_count <= 1:
+            return 1
+        if not ss:
+            return self.leg_count
+        leg = 0
+        for stage in self.stage_set.order('nr').fetch(ss):
+            if stage.nr_in_leg == 1:
+                leg += 1
+        return leg or 1
+
+    def get_stagenr_in_leg(self, ss):
+        stage = self.get_stage(ss)
+        if stage and stage.nr_in_leg:
+            return stage.nr_in_leg
+        return ss
 
     def generate_stages(self):
         stage_map = {}
@@ -164,6 +183,7 @@ class Rally(MyModel):
                     stage.name = default_name
                     stage_names.append(stage.name)
                 stage.tyre_change = nr == 1
+                stage.auto_fields()
                 stage_map[nr] = stage
                 stage.put()
             elif nr <= name_count:
@@ -182,17 +202,41 @@ class Rally(MyModel):
         stage_names = []
         for stage in self.stage_set:
             stage_map[stage.nr] = stage
+        legs = 0
         for nr, sd in enumerate(stages):
             nr += 1
             stage = stage_map.get(nr)
             if not stage:
                 stage = Stage(nr = nr, rally = self)
                 stage_map[nr] = stage
-            stage.import_stage(sd)
+
+            stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg = sd
+            if stage_name:
+                stage.name = stage_name
+            if rbr_stage_name:
+                stage.rbr_name = rbr_stage_name
+            if mod:
+                stage.mod = mod
+            if weather:
+                stage.weather = weather
+            if nr_in_leg:
+                stage.nr_in_leg = nr_in_leg
+            if tyre_change is not None:
+                stage.tyre_change = tyre_change
+            if time_of_day:
+                stage.time_of_day = time_of_day
+            stage.auto_fields()
+            stage.put()
+
+            if nr_in_leg == 1:
+                legs += 1
             stage_names.append(stage.name)
         if stage_names:
             self.stage_names = stage_names
-            self.put()
+        if legs > self.leg_count:
+            self.leg_count = legs
+        self.put()
+
 
     def import_image(self, data = None):
         try:
@@ -252,6 +296,7 @@ class Rally(MyModel):
 
 class Stage(MyModel):
     nr = db.IntegerProperty(required = True)
+    nr_in_leg = db.IntegerProperty(default = 0)
     name = db.StringProperty()
     rbr_name = db.StringProperty()
     rally = db.ReferenceProperty(Rally, required = True)
@@ -260,18 +305,19 @@ class Stage(MyModel):
     tyre_change = db.BooleanProperty(default = False)
     time_of_day = db.StringProperty()
 
-    def import_stage(self, stage_data):
-        stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day = stage_data
-        self.name = stage_name or self.name or (u'SS%s' % self.nr)
-        self.rbr_name = rbr_stage_name or self.rbr_name
-        self.mod = mod or self.mod or u'Normal'
-        self.weather = weather or self.weather or u'Good'
-        if tyre_change is not None:
-            self.tyre_change = tyre_change
-        elif self.tyre_change is None:
-            self.tyre_change = self.nr == 1
-        self.time_of_day = time_of_day or self.time_of_day or u'Day'
-        self.put()
+    def auto_fields(self):
+        if not self.name:
+            self.name = (u'SS%s' % self.nr)
+        if not self.mod:
+            mod = u'Normal'
+        if not self.weather:
+            self.weather = u'Good'
+        if not self.time_of_day:
+            self.time_of_day = u'Day'
+        if not self.nr_in_leg:
+            self.nr_in_leg = self.nr
+        if self.tyre_change is None:
+            self.tyre_change = self.nr_in_leg == 1
 
     def __unicode__(self):
         if self.rbr_name:

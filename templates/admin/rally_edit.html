@@ -50,11 +50,12 @@
 <h2>Stages</h2>
 {% if stages.count %}
 <table>
-<tr><th>ID</th><th>Nr.</th><th>Name</th><th>RBR name</th><th>Mod</th><th>Weather</th><th>Tyre change</th><th>Time of day</th></tr>
+<tr><th>ID</th><th>Nr.</th><th>Nr. in leg</th><th>Name</th><th>RBR name</th><th>Mod</th><th>Weather</th><th>Tyre change</th><th>Time of day</th></tr>
 {% for stage in stages %}
   <tr>
     <td><a href="stage/{{ stage.key }}/">{{ stage.key.id }}</a></td>
     <td>{{ stage.nr }}</td>
+    <td>{{ stage.nr_in_leg }}</td>
     <td>{{ stage.name }}</td>
     <td>{{ stage.rbr_name }}</td>
     <td>{{ stage.mod }}</td>

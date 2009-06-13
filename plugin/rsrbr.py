@@ -189,8 +189,16 @@ def express_results(name, ss = 0):
 def results(name, ss = 0):
     return official_results(name, ss) or express_results(name, ss)
 
-def live_results(name, ss_count, ss = 0):
-    params = '?rallye=%s&numero=0&view=x&LiveES=%s&c=%s' % (urllib.quote(name), ss_count, ss_count)
+def live_results(rally, ss = 0):
+    name = rally.get_import_name()
+    if rally.leg_count > 1:
+        leg_name = '%s Leg %s' % (name, rally.get_leg_for_stage(ss))
+    else:
+        leg_name = name
+    ss_count = rally.stage_count
+    params = '?rallye=%s&numero=0&view=x&LiveES=%s&c=%s' % (urllib.quote(leg_name), ss_count, ss_count)
+    #'http://rscenter.rallyesim.com/rsrbrlive09/live.asp?pseudo=sdi&numero=1972&rallye=Paradigit_ELE_Rally_Leg_2&ES=9&pays=3&voiture=Subaru Impreza WRC 2007&PM=Tarmac Mod - A8W-07&view=sdi'
+
     if ss == 0:
         # plugin_id, country/name, car, group, class, time
         def convert_rally(result):
@@ -215,7 +223,7 @@ def live_results(name, ss_count, ss = 0):
             plugin_id, country, name, mod, pack, car, split1, split2, time = result
             return (_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time))
         convert = convert_stage
-        params += '&ES=%s' % ss
+        params += '&ES=%s' % rally.get_stagenr_in_leg(ss)
         url = rally_live_stage_url + params
 
         # plugin_id, country/name, mod/pack, car, split1, split2, time
@@ -244,7 +252,7 @@ def roadbook(name):
         try:
             def convert_stage(stage):
                 stage_name, rbr_stage_name, mod, weather, time_of_day = stage
-                return (_decode(stage_name), _decode(rbr_stage_name), _decode(mod), _decode(weather), None, _decode(time_of_day).capitalize())
+                return (_decode(stage_name), _decode(rbr_stage_name), _decode(mod), _decode(weather), None, _decode(time_of_day).capitalize(), None)
 
             # find id
             content = urllib2.urlopen(roadbook_list_url).read()
@@ -287,7 +295,7 @@ def roadbook2(name, legs):
             def convert_stage(stage):
                 # rally nr, rbr stage name, mod, weather, tyre change, night
                 nr, rbr_stage_name, mod, weather, tyre_change, night = stage
-                return (None, _decode(rbr_stage_name), _decode(mod), _decode(weather), tyre_change == 'True', 'Night' if night == 'True' else 'Day')
+                return (None, _decode(rbr_stage_name), _decode(mod), _decode(weather), tyre_change == 'True', 'Night' if night == 'True' else 'Day', int(nr))
 
             all_stages = []
             if legs <= 0:
