@@ -319,6 +319,9 @@ class Stage(MyModel):
         if self.tyre_change is None:
             self.tyre_change = self.nr_in_leg == 1
 
+    def is_first_in_leg(self):
+        return self.nr == 1 or self.nr_in_leg == 1
+
     def __unicode__(self):
         if self.rbr_name:
             return u'%s (%s)' % (self.name, self.rbr_name) if self.name else self.rbr_name
