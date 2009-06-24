@@ -10,15 +10,19 @@
 {% else %}
   <a href="?class={{ class }}&amp;filter={{ filter }}&amp;stage=">All</a>
 {% endifequal %}
-{% for ss in rally.stage_nrs %}
-  |
-  {% ifequal ss stage %}
-    <span class="navcur">{{ ss }}</span>
+{% for s in rally.stages %}
+  {% if s.is_first_in_leg %}
+  &nbsp;-&nbsp;
   {% else %}
-    <a href="?class={{ class }}&amp;stage={{ ss }}&amp;filter={{ filter }}">{{ ss }}</a>
+  |
+  {% endif %}
+  {% ifequal s.nr stage %}
+    <span class="navcur">{{ s.nr }}</span>
+  {% else %}
+    <a href="?class={{ class }}&amp;stage={{ s.nr }}&amp;filter={{ filter }}">{{ s.nr }}</a>
   {% endifequal %}
 {% endfor %}
-|
+&nbsp;-&nbsp;
 {% if prevstage %}
 <a href="?class={{ class }}&amp;stage={{ prevstage }}&amp;filter={{ filter }}">Previous</a>
 {% else %}
