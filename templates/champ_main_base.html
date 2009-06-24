@@ -5,12 +5,14 @@
 <p class="navfilter">
 <b>filter:</b>
 {% for flt in filters %}
-  {% if not forloop.first %} | {% endif %}
   {% ifequal flt.value filter %}
     <span class="navcur">{{ flt.name }}</span>
   {% else %}
     <a href="?class={{ class }}&amp;stage={{ stage }}&amp;filter={{ flt.value }}">{{ flt.name }}</a>
   {% endifequal %}
+  {% if not forloop.last %}
+    {% if forloop.first %}&nbsp;-&nbsp;{% else %}|{% endif %}
+  {% endif %}
 {% endfor %}
 </p>
 
@@ -22,7 +24,7 @@
   <span class="navcur">All</span>
 {% endif %}
 {% for cls in champ.car_classes %}
-  |
+  {% if forloop.first %}&nbsp;-&nbsp;{% else %}|{% endif %}
   {% ifequal cls class %}
     <span class="navcur">{{ cls }}</span>
   {% else %}

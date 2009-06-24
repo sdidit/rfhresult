@@ -11,11 +11,7 @@
   <a href="?class={{ class }}&amp;filter={{ filter }}&amp;stage=">All</a>
 {% endifequal %}
 {% for s in rally.stages %}
-  {% if s.is_first_in_leg %}
-  &nbsp;-&nbsp;
-  {% else %}
-  |
-  {% endif %}
+  {% if s.is_first_in_leg %}&nbsp;-&nbsp;{% else %}|{% endif %}
   {% ifequal s.nr stage %}
     <span class="navcur">{{ s.nr }}</span>
   {% else %}
