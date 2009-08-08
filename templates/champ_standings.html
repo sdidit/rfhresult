@@ -20,7 +20,8 @@
     <th>ID</th>
     <th colspan="2">Name</th>
     {% for rally in rallies %}
-      <th><a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}">{{ forloop.counter }}{% if rally.short_name %}<br/>{{ rally.short_name }}{% endif %}</a></th>
+      {% if rally.is_finished %}<th>{% else %}<th class="future">{% endif %}
+      <a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}">{{ forloop.counter }}{% if rally.short_name %}<br/>{{ rally.short_name }}{% endif %}</a></th>
     {% endfor %}
     <th>Total</th>
   </tr>
@@ -32,11 +33,10 @@
       <td>{{ s.name|escape }}</td>
       {% for rp in s.rally_points %}
         {% if rp.relevant %}
-          <td class="points">
+          <td class="points">{% ifequal rp.points 0 %}-{% else %}{{ rp.points }}{% endifequal %}</td>
         {% else %}
-          <td class="scrap_points">
+          <td class="scrap_points">{{ rp.points }}</td>
         {% endif %}
-        {% ifequal rp.points 0 %}-{% else %}{{ rp.points }}{% endifequal %}</td>
       {% endfor %}
       <td class="points"><b>{{ s.points }}</b></td>
     </tr>

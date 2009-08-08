@@ -1,8 +1,8 @@
-.row1 { background:#fe7; }
-.row2 { background:#fe9; }
-.row3 { background:#ee8; }
-.rowh { text-align:center; background:#ffc; color:#844; font-size:13pt; }
-.rowl { text-align:center; background:#fd7; color:#000; font-size:13pt; height:30px; }
+.row1 { background-color:#fe7; }
+.row2 { background-color:#fe9; }
+.row3 { background-color:#ee8; }
+.rowh { text-align:center; background-color:#ffc; color:#844; font-size:13pt; }
+.rowl { text-align:center; background-color:#fd7; color:#000; font-size:13pt; height:30px; }
 .navsub { font-size:13pt; white-space:nowrap; background-color:#fa4; border-top:solid 1px #840; padding:6px; }
 .navfilter { font-size:11pt; white-space:nowrap; background-color:#fec; border-top:solid 1px #840; padding:2px; }
 .navclass { font-size:11pt; white-space:nowrap; background-color:#fe9; border-top:solid 1px #840; padding:2px; }
@@ -10,7 +10,8 @@
 .navcur { color:#c00; }
 table.navchamp { width:100%; }
 table.navchamp td { font-size:12px; }
+table.standings th.future { background-color:#f62; font-style:italic; }
 table.standings td.points { text-align:right; }
-table.standings td.scrap_points { text-align:right; text-decoration: line-through; color:#a00; }
-.current { background:#fdb; }
-.future { background:#dfb; }
+table.standings td.scrap_points { text-align:right; text-decoration:line-through; color:#a00; }
+.current { background-color:#fdb; }
+.future { background-color:#dfb; }
