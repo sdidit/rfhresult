@@ -131,8 +131,11 @@ def cached_standings(champ, cls, raw):
     return value
 
 class Points:
-    p = 0
-    r = False
+    def __init__(self, nr):
+        self.points = 0
+        self.relevant = False
+        self.nr = nr
+
 
 def standings(champ, cls, raw):
     today = time_util.today()
@@ -146,8 +149,8 @@ def standings(champ, cls, raw):
         results = cached_results(champ, rally, cls, 0, raw)
         for i, result in enumerate(results):
             plugin_id = result[0]
-            plist = standings.get(plugin_id) or [Points() for p in range(0, count)] # points, relevant
-            plist[r].p = result[-1]  # points
+            plist = standings.get(plugin_id) or [Points(p) for p in range(0, count)] # points, relevant
+            plist[r].points = result[-1]  # points
             standings[plugin_id] = plist
             if not plugin_id in names:
                 name = result[1]
@@ -156,8 +159,11 @@ def standings(champ, cls, raw):
 
     # calculate total points, including the best relevant rally results only
     # total points are appended to the end of the rally points list
-    def points_cmp_func(points1, points2):
-        return points1.p - points2.p
+    def points_cmp_func(p1, p2):
+        c = p1.points - p2.points
+        if c:
+            return c
+        return p1.nr - p2.nr
 
     relevant_rally_count = min(count, champ.relevant_rally_count) if champ.relevant_rally_count > 0 else count
     for plist in standings.values():
@@ -165,8 +171,8 @@ def standings(champ, cls, raw):
         rally_points = rally_points[:relevant_rally_count]
         total_points = 0
         for points in rally_points:
-            total_points += points.p
-            points.r = True    # mark as relevant
+            total_points += points.points
+            points.relevant = True    # mark as relevant
         plist.append(total_points)
 
     # sort on drivers with most total points
@@ -178,7 +184,7 @@ def standings(champ, cls, raw):
         if c:
             return c
         for i in range(count - 1, -1, -1):
-            c = plist1[i].p - plist2[i].p
+            c = plist1[i].points - plist2[i].points
             if c:
                 return c
         return 0

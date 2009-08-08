@@ -31,12 +31,12 @@
       <td><img src="/images/flags/{{ s.country }}.gif" alt="{{ s.country }}"/></td>
       <td>{{ s.name|escape }}</td>
       {% for rp in s.rally_points %}
-        {% if rp.r %}
+        {% if rp.relevant %}
           <td class="points">
         {% else %}
           <td class="scrap_points">
         {% endif %}
-        {% ifequal rp.p 0 %}-{% else %}{{ rp.p }}{% endifequal %}</td>
+        {% ifequal rp.points 0 %}-{% else %}{{ rp.points }}{% endifequal %}</td>
       {% endfor %}
       <td class="points"><b>{{ s.points }}</b></td>
     </tr>
