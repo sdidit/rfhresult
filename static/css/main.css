@@ -11,5 +11,6 @@
 table.navchamp { width:100%; }
 table.navchamp td { font-size:12px; }
 table.standings td.points { text-align:right; }
+table.standings td.scrap_points { text-align:right; text-decoration: line-through; color:#a00; }
 .current { background:#fdb; }
 .future { background:#dfb; }

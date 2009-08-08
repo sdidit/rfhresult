@@ -130,40 +130,61 @@ def cached_standings(champ, cls, raw):
             memcache.add(key, value, 3600)
     return value
 
+class Points:
+    p = 0
+    r = False
+
 def standings(champ, cls, raw):
     today = time_util.today()
     rallies = champ.rally_set.order('start_date')
     count = rallies.count()
     standings = {}
     names = {}
+
     # calculate driver points for each rally
     for r, rally in enumerate(rallies):
         results = cached_results(champ, rally, cls, 0, raw)
         for i, result in enumerate(results):
             plugin_id = result[0]
-            plist = standings.get(plugin_id) or [0] * count
-            plist[r] = result[-1]  # points
+            plist = standings.get(plugin_id) or [Points() for p in range(0, count)] # points, relevant
+            plist[r].p = result[-1]  # points
             standings[plugin_id] = plist
             if not plugin_id in names:
                 name = result[1]
                 country = result[2]
                 names[plugin_id] = (name, country)
+
     # calculate total points, including the best relevant rally results only
     # total points are appended to the end of the rally points list
+    def points_cmp_func(points1, points2):
+        return points1.p - points2.p
+
     relevant_rally_count = min(count, champ.relevant_rally_count) if champ.relevant_rally_count > 0 else count
     for plist in standings.values():
-        plist.append(sum(sorted(plist, reverse = True)[:relevant_rally_count]))
+        rally_points = sorted(plist, cmp = points_cmp_func, reverse = True)
+        rally_points = rally_points[:relevant_rally_count]
+        total_points = 0
+        for points in rally_points:
+            total_points += points.p
+            points.r = True    # mark as relevant
+        plist.append(total_points)
+
     # sort on drivers with most total points
     # if total is equal, rally results from last to first will decide order
-    def cmp_func(entry1, entry2):
+    def standings_cmp_func(entry1, entry2):
         plist1 = entry1[1]
         plist2 = entry2[1]
-        for i in range(count, -1, -1):
-            c = plist1[i] - plist2[i]
+        c = plist1[-1] - plist2[-1]
+        if c:
+            return c
+        for i in range(count - 1, -1, -1):
+            c = plist1[i].p - plist2[i].p
             if c:
                 return c
         return 0
-    return _expand_standings(sorted(standings.items(), cmp = cmp_func, reverse = True), names)
+
+    sorted_standings = sorted(standings.items(), cmp = standings_cmp_func, reverse = True)
+    return _expand_standings(sorted_standings, names)
 
 def _expand_standings(standings, names):
     # append pos to each entry
