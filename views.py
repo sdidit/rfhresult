@@ -58,7 +58,7 @@ class MemberHandler(webapp.RequestHandler):
         member = models.Member.get(obj_id)
         drivers = filter(lambda d: not d.champ.hidden, member.driver_set.filter('active', True).order('champ'))
         for driver in drivers:
-            driver.pos = rally_util.driver_pos(driver)
+            driver.pos = rally_util.driver_pos_s(driver)
         self.response.out.write(template.render(
             settings.template_path('member.html'), create_props({
                 'title': unicode(member),
