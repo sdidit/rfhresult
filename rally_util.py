@@ -8,6 +8,7 @@ import time_util
 PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
 POINTS = range(100, 1, -2)
 
+
 class Points:
     def __init__(self, nr):
         self.points = 0
@@ -55,9 +56,6 @@ def make_results_key(rally, cls, stage, raw):
 
 def make_live_results_key(rally, stage):
     return 'liveresults_%s_%s' % (rally, stage)
-
-def make_displayable_results_key(rally, cls, stage, raw):
-    return _make_results_key('displayable_results', rally, cls, stage, raw)
 
 def _make_standings_key(prefix, champ, cls, raw):
     r = '_' if raw else ''
@@ -114,13 +112,6 @@ def driver_standing(driver):
     return None
 
 
-def displayable_standings(champ, cls, raw):
-    def full_standing(ds):
-        return {'pos_s': ds.pos_s, 'name': ds.name, 'country': ds.country, 'plugin_id': ds.plugin_id,
-                'rally_points': ds.rally_points, 'total': ds.total}
-
-    return map(full_standing, cached_standings(champ, cls, raw))
-
 def xml_standings(champ, cls, raw = False):
     return map(lambda ds: (ds.pos_s, ds.name, ds.country, ds.total), cached_standings(champ, cls, raw))
 
@@ -144,21 +135,14 @@ def standings(champ, cls, raw):
     for r, rally in enumerate(rallies):
         results = cached_results(champ, rally, cls, 0, raw)
         for i, result in enumerate(results):
-            plugin_id = result[0]
+            plugin_id = result.plugin_id
             ds = standings.get(plugin_id)
             if ds is None:
                 ds = DriverStandings(plugin_id, count)
-                ds.name = result[1]
-                ds.country = result[2]
-                if not ds.country in models.ALL_COUNTRIES:
-                    ds.country = '-'
-                if not raw:
-                    driver = champ.get_driver(ds.plugin_id)
-                    if driver is not None:
-                        ds.name = driver.member.name
-                        ds.country = driver.member.country
+                ds.name = result.name
+                ds.country = result.country
                 standings[plugin_id] = ds
-            ds.rally_points[r].points = result[-1]  # points
+            ds.rally_points[r].points = result.points  # points
 
     # calculate total points, including the best relevant rally results only
     # total points are appended to the end of the rally points list
@@ -175,9 +159,9 @@ def standings(champ, cls, raw):
     # sort on drivers with most total points
     # if total is equal, rally results from last to first will decide order
     sorted_standings = sorted(standings.values(), reverse = True)
-    return _calc_positions(sorted_standings)
+    return _calc_standing_positions(sorted_standings)
 
-def _calc_positions(standings):
+def _calc_standing_positions(standings):
     prev_points = -1
     pos = 1
     for i, ds in enumerate(standings):
@@ -192,69 +176,12 @@ def _calc_positions(standings):
         prev_points = points
     return standings
 
-def cached_displayable_results(champ, rally, cls, stage, raw = False):
-    key = make_displayable_results_key(rally, cls, stage, raw)
-    value = memcache.get(key)
-    if value is None:
-        value = displayable_results(champ, rally, cls, stage, raw)
-        # do not cache empty results
-        if value:
-            memcache.add(key, value, 3600)
-    return value
-
-def displayable_results(champ, rally, cls, stage, raw):
-    results = cached_results(champ, rally, cls, stage, raw)
-    return make_displayable_results(results, champ, raw)
-
-def displayable_live_results(champ, rally, cls, stage, raw):
-    results = live_results(champ, rally, cls, stage, raw)
-    return make_displayable_results(results, champ, raw)
-
-def make_displayable_results(results, champ, raw):
-    drivers = champ.plugin_id_driver_map()
-    def full_result(result):
-        plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2, pos, points = result
-        if not country in models.ALL_COUNTRIES:
-            country = '-'
-        if not raw:
-            driver = drivers.get(plugin_id)
-            if driver is not None:
-                name = driver.member.name
-                country = driver.member.country
-        split1 = time_util.format_time(t1)
-        split2 = time_util.format_time(t2)
-        time = time_util.format_time(t3)
-        diff1 = time_util.format_time(d1)
-        diff2 = time_util.format_time(d2)
-        return {'pos': pos, 'country': country, 'member': name, 'plugin_id': plugin_id, 'car_class': car_class,
-                'car': car, 'split1': split1, 'split2': split2, 'time': time, 'diff_first': diff1, 'diff_prev': diff2,
-                'points': points}
-
-    # convert to full result
-    #return filter(lambda d: d is not None, map(full_result, results))
-    return map(full_result, results)
 
 def csv_results(champ, rally, cls, raw = False):
-    drivers = champ.plugin_id_driver_map()
     def full_result(result):
-        plugin_id, name, country, car_class, car, t1, t2, t3, d1, d2, pos, points = result
-        if not country in models.ALL_COUNTRIES:
-            country = '-'
-        if not raw:
-            driver = drivers.get(plugin_id)
-            if driver is not None:
-                name = driver.member.name
-                country = driver.member.country
-        #split1 = time_util.format_time(t1)
-        #split2 = time_util.format_time(t2)
-        time = time_util.format_time(t3)
-        diff1 = time_util.format_time(d1)
-        diff2 = time_util.format_time(d2)
-        return (name, plugin_id, country, car_class, car, time, diff1, diff2)
+        return (result.name, result.plugin_id, result.country, result.car_class, result.car, result.time, result.diff1, result.diff2)
 
     results = cached_results(champ, rally, cls, 0, raw)
-
-    # convert to full result
     return map(full_result, results)
 
 
@@ -296,29 +223,23 @@ def live_results(champ, rally, cls, stage, raw):
     return ()
 
 def _process_results(champ, cls, results, raw):
-    results = _filter_results(results, champ, cls, raw)
-    return results and _expand_results(list(results))
-
-def _filter_results(results, champ, cls, raw):
     # filter on car class
-    results = filter(lambda result: not cls or cls == result[3], results)
+    results = filter(lambda result: not cls or cls == result.car_class, results)
     if not raw:
-        # filter on our own registered drivers
-        plugin_ids = champ.plugin_ids()
-        results = filter(lambda result: result[0] in plugin_ids, results)
-    return results
+        results = champ.filter_results(results)
+    return results and _calc_result_points(list(results))
 
-def _expand_results(results):
+def _calc_result_points(results):
     # append diff to first, diff to prev, position and points to each result
     # position will be equal as long as diff to prev is zero
     first = results[0]
-    first_t = first[-1]
+    first_t = first.t3
     prev_t = first_t
     pos = 1
     points = POINTS[0]
     points_len = len(POINTS)
     for i, result in enumerate(results):
-        t = result[-1]
+        t = result.t3
         diff_prev_t = t - prev_t
         if diff_prev_t or i == 0:
             points = POINTS[i] if i < points_len else 0
@@ -326,6 +247,6 @@ def _expand_results(results):
             pos_s = '%d.' % pos
         else:
             pos_s = '%d=' % pos
-        results[i] += (t - first_t, diff_prev_t, pos_s, points)
+        result.set_extra(t - first_t, diff_prev_t, pos_s, points)
         prev_t = t
     return results

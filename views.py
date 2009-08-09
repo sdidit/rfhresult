@@ -87,7 +87,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
                 'filter': flt,
                 'filters': models.ALL_FILTERS,
                 'rallies': champ.rally_set.order('start_date'),
-                'standings': rally_util.displayable_standings(champ, cls, flt == 0),
+                'standings': rally_util.cached_standings(champ, cls, flt == 0),
             })))
 
 # redirects to new url
@@ -151,7 +151,7 @@ class RallyResultsHandler(webapp.RequestHandler):
         champ = rally.champ
         cls, flt, ss = page_vars(self.request, champ, rally)
         # get results from plugin site
-        results = rally_util.cached_displayable_results(champ, rally, cls, ss, flt == 0)
+        results = rally_util.cached_results(champ, rally, cls, ss, flt == 0)
         self.response.out.write(template.render(
             settings.template_path('rally_results.html'), create_props({
                 'title': unicode(champ),
@@ -176,7 +176,7 @@ class RallyLiveResultsHandler(webapp.RequestHandler):
             champ = rally.champ
             cls, flt, ss = page_vars(self.request, champ, rally)
             # get results from plugin site
-            results = rally_util.displayable_live_results(champ, rally, cls, ss, flt == 0)
+            results = rally_util.live_results(champ, rally, cls, ss, flt == 0)
             self.response.out.write(template.render(
                 settings.template_path('rally_results.html'), create_props({
                     'title': unicode(champ),

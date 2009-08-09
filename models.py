@@ -22,6 +22,35 @@ RALLY_IMAGE_TYPE = images.PNG
 RALLY_IMAGE_CONTENT_TYPE = "image/png"
 
 
+class Result:
+    #def __init__(self, plugin_id, name, country, car_class, car, time, pos):
+        #self.__init__(pos, country, member, plugin_id, car_class, car, time_util.INVALID_TIME, time_util.INVALID_TIME, time)
+
+    def __init__(self, plugin_id, name, country, car_class, car, t1, t2, t3):
+        if not country in ALL_COUNTRIES:
+            country = '-'
+        self.country = country
+        self.name = name
+        self.plugin_id = plugin_id
+        self.car_class = car_class
+        self.car = car
+        self.t1 = t1
+        self.t2 = t2
+        self.t3 = t3
+        self.split1 = time_util.format_time(self.t1)
+        self.split2 = time_util.format_time(self.t2)
+        self.time = time_util.format_time(self.t3)
+
+    def set_extra(self, d1, d2, pos_s, points):
+        self.pos_s = pos_s
+        self.points = points
+        self.d1 = d1
+        self.d2 = d2
+        self.diff_first = time_util.format_time(self.d1)
+        self.diff_prev = time_util.format_time(self.d2)
+
+
+
 class MyModel(db.Model):
     def __str__(self):
         return unicode(self).encode(settings.DEFAULT_CHARSET)
@@ -52,6 +81,8 @@ class Champ(MyModel):
     hidden = db.BooleanProperty(default = False)
     #points = db.ListProperty(int)
 
+    plugin_id_driver = None
+
     @staticmethod
     def visible_champs():
         return Champ.all().filter('hidden', False).order('name')
@@ -75,10 +106,27 @@ class Champ(MyModel):
         #return set(map(lambda driver: driver.plugin_id, self.driver_set.filter('member IN ', dutch_members)))
 
     def plugin_id_driver_map(self):
-        return dict(map(lambda driver: (driver.plugin_id, driver), self.participants()))
+        if self.plugin_id_driver is None:
+            # lazy init
+            self.plugin_id_driver = dict(map(lambda driver: (driver.plugin_id, driver), self.participants()))
+        return self.plugin_id_driver;
+
+    def get_driver(self, plugin_id):
+        return self.plugin_id_driver_map().get(plugin_id)
 
     def plugin_ids(self):
         return set(map(lambda driver: driver.plugin_id, self.participants()))
+
+    def filter_results(self, results):
+        # filter on our own registered drivers
+        plugin_ids = self.plugin_ids()
+        results = filter(lambda result: result.plugin_id in plugin_ids, results)
+        # change name to member name
+        for result in results:
+            driver = self.get_driver(result.plugin_id)
+            if driver is not None:
+                result.name = driver.member.name
+        return results
 
     def generate_participants(self):
         curmembers = set(map(lambda d: d.member, self.participants()))
@@ -278,8 +326,7 @@ class Rally(MyModel):
         for result in self.rawresult_set.filter('stage', stage_nr):
             result_map[result.plugin_id] = result
         for result in results:
-            plugin_id = result[0]
-            obj = result_map.get(plugin_id) or RawResult(rally = self, stage = stage_nr)
+            obj = result_map.get(result.plugin_id) or RawResult(rally = self, stage = stage_nr)
             obj.import_result(result)
         if not stage_nr in self.imported_results:
             self.imported_results.append(stage_nr)
@@ -340,22 +387,21 @@ class RawResult(MyModel):
     time = db.IntegerProperty()
 
     def get_result(self):
-        return (self.plugin_id, self.name, self.country, self.car_class, self.car,
+        return Result(self.plugin_id, self.name, self.country, self.car_class, self.car,
                 self.split1 or time_util.INVALID_TIME, self.split2 or time_util.INVALID_TIME, self.time or time_util.INVALID_TIME)
 
     def import_result(self, result):
-        plugin_id, name, country, car_class, car, t1, t2, t3 = result
-        self.plugin_id = plugin_id
-        self.name = name
-        self.country = country
-        self.car_class = car_class
-        self.car = car
-        if t1 != time_util.INVALID_TIME:
-            self.split1 = t1
-        if t2 != time_util.INVALID_TIME:
-            self.split2 = t2
-        if t3 != time_util.INVALID_TIME:
-            self.time = t3
+        self.plugin_id = result.plugin_id
+        self.name = result.name
+        self.country = result.country
+        self.car_class = result.car_class
+        self.car = result.car
+        if result.t1 != time_util.INVALID_TIME:
+            self.split1 = result.t1
+        if result.t2 != time_util.INVALID_TIME:
+            self.split2 = result.t2
+        if result.t3 != time_util.INVALID_TIME:
+            self.time = result.t3
         self.put()
 
 
