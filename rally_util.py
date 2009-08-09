@@ -136,6 +136,12 @@ class Points:
         self.relevant = False
         self.nr = nr
 
+    def __cmp__(self, p):
+        c = self.points - p.points
+        if c:
+            return c
+        return self.nr - p.nr
+
 
 def standings(champ, cls, raw):
     today = time_util.today()
@@ -159,15 +165,9 @@ def standings(champ, cls, raw):
 
     # calculate total points, including the best relevant rally results only
     # total points are appended to the end of the rally points list
-    def points_cmp_func(p1, p2):
-        c = p1.points - p2.points
-        if c:
-            return c
-        return p1.nr - p2.nr
-
     relevant_rally_count = min(count, champ.relevant_rally_count) if champ.relevant_rally_count > 0 else count
     for plist in standings.values():
-        rally_points = sorted(plist, cmp = points_cmp_func, reverse = True)
+        rally_points = sorted(plist, reverse = True)
         rally_points = rally_points[:relevant_rally_count]
         total_points = 0
         for points in rally_points:
