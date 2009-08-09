@@ -71,8 +71,8 @@ def reimport_rally(rally):
 
 def driver_pos(driver):
     standings = cached_standings(driver.champ, None, False)
-    standing = standings and dict(standings).get(driver.plugin_id) or None
-    return standing and standing[-3] or '-'
+    ds = standings and dict(standings).get(driver.plugin_id) or None
+    return standing and ds.pos_s or '-'
 
 
 def cached_displayable_standings(champ, cls, raw = False):
@@ -87,9 +87,9 @@ def cached_displayable_standings(champ, cls, raw = False):
 
 def displayable_standings(champ, cls, raw):
     def full_standing(standing):
-        plugin_id, plist = standing
-        name = plist[-2]
-        country = plist[-1]
+        plugin_id, ds = standing
+        name = ds.name
+        country = ds.country
         if not country in models.ALL_COUNTRIES:
             country = '-'
         if not raw:
@@ -97,16 +97,16 @@ def displayable_standings(champ, cls, raw):
             if driver is not None:
                 name = driver.member.name
                 country = driver.member.country
-        return {'position': plist[-3], 'name': name, 'country': country, 'plugin_id': plugin_id,
-                'rally_points': plist[:-4], 'points': plist[-4]}
+        return {'position': ds.pos_s, 'name': name, 'country': country, 'plugin_id': plugin_id,
+                'rally_points': ds.plist, 'points': ds.total}
 
     return map(full_standing, cached_standings(champ, cls, raw))
 
 def xml_standings(champ, cls, raw = False):
     def full_standing(standing):
-        plugin_id, plist = standing
-        name = plist[-2]
-        country = plist[-1]
+        plugin_id, ds = standing
+        name = ds.name
+        country = ds.country
         if not country in models.ALL_COUNTRIES:
             country = '-'
         if not raw:
@@ -114,8 +114,8 @@ def xml_standings(champ, cls, raw = False):
             if driver is not None:
                 name = driver.member.name
                 country = driver.member.country
-        pos = plist[-3]
-        points = plist[-4]
+        pos = ds.pos_s
+        points = ds.total
         return (pos, name, country, points)
 
     return map(full_standing, cached_standings(champ, cls, raw))
@@ -142,6 +142,26 @@ class Points:
             return c
         return self.nr - p.nr
 
+# all championship points for one driver, including total and position in standings
+class DriverStandings:
+    def __init__(self, rally_count):
+        self.plist = [Points(p) for p in range(0, rally_count)]
+        self.total = 0
+        self.pos_s = ""
+        self.name = ""
+        self.country = ""
+
+    def __cmp__(self, ds):
+        c = self.total - ds.total
+        if c:
+            return c
+        plist1 = self.plist
+        plist2 = ds.plist
+        for i in range(len(plist1) - 1, -1, -1):
+            c = plist1[i].points - plist2[i].points
+            if c:
+                return c
+        return 0
 
 def standings(champ, cls, raw):
     today = time_util.today()
@@ -155,9 +175,9 @@ def standings(champ, cls, raw):
         results = cached_results(champ, rally, cls, 0, raw)
         for i, result in enumerate(results):
             plugin_id = result[0]
-            plist = standings.get(plugin_id) or [Points(p) for p in range(0, count)] # points, relevant
-            plist[r].points = result[-1]  # points
-            standings[plugin_id] = plist
+            ds = standings.get(plugin_id) or DriverStandings(count)
+            ds.plist[r].points = result[-1]  # points
+            standings[plugin_id] = ds
             if not plugin_id in names:
                 name = result[1]
                 country = result[2]
@@ -166,30 +186,18 @@ def standings(champ, cls, raw):
     # calculate total points, including the best relevant rally results only
     # total points are appended to the end of the rally points list
     relevant_rally_count = min(count, champ.relevant_rally_count) if champ.relevant_rally_count > 0 else count
-    for plist in standings.values():
-        rally_points = sorted(plist, reverse = True)
+    for ds in standings.values():
+        rally_points = sorted(ds.plist, reverse = True)
         rally_points = rally_points[:relevant_rally_count]
         total_points = 0
         for points in rally_points:
             total_points += points.points
             points.relevant = True    # mark as relevant
-        plist.append(total_points)
+        ds.total = total_points
 
     # sort on drivers with most total points
     # if total is equal, rally results from last to first will decide order
-    def standings_cmp_func(entry1, entry2):
-        plist1 = entry1[1]
-        plist2 = entry2[1]
-        c = plist1[-1] - plist2[-1]
-        if c:
-            return c
-        for i in range(count - 1, -1, -1):
-            c = plist1[i].points - plist2[i].points
-            if c:
-                return c
-        return 0
-
-    sorted_standings = sorted(standings.items(), cmp = standings_cmp_func, reverse = True)
+    sorted_standings = sorted(standings.items(), cmp = lambda e1, e2: e1[1].__cmp__(e2[1]), reverse = True)
     return _expand_standings(sorted_standings, names)
 
 def _expand_standings(standings, names):
@@ -197,17 +205,17 @@ def _expand_standings(standings, names):
     prev_points = -1
     pos = 1
     for i, entry in enumerate(standings):
-        plugin_id, plist = entry
+        plugin_id, ds = entry
         name, country = names[plugin_id]
-        points = plist[-1]
+        points = ds.total
         if points != prev_points:
             pos = i + 1
             pos_s = '%d.' % pos
         else:
             pos_s = '%d=' % pos
-        plist.append(pos_s)
-        plist.append(name)
-        plist.append(country)
+        ds.pos_s = pos_s
+        ds.name = name
+        ds.country = country
         prev_points = points
     return standings
 
