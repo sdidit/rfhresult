@@ -29,7 +29,7 @@ def live_results(rally, ss = 0):
     return ()
 
 def roadbook(name):
-    return ()
+    return None
 
 def roadbook2(name, legs):
-    return ()
+    return None

@@ -9,7 +9,7 @@ PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
 POINTS = range(100, 1, -2)
 
 
-class Points:
+class Points(object):
     def __init__(self, nr):
         self.points = 0
         self.relevant = False
@@ -22,7 +22,7 @@ class Points:
         return self.nr - p.nr
 
 # all championship points for one driver, including total and position in standings
-class DriverStandings:
+class DriverStandings(object):
     def __init__(self, plugin_id, rally_count):
         self.plugin_id = plugin_id
         self.rally_points = [Points(p) for p in range(0, rally_count)]
@@ -74,29 +74,14 @@ def import_rally(rally):
     roadbook = PLUGINS[rally.champ.plugin].roadbook(rally.get_import_name())
     if not roadbook:
         return False
-    rally_info, stages = roadbook
-    start_date, end_date, img_link = rally_info
-    if start_date:
-        rally.start_date = start_date
-    elif not rally.start_date:
-        rally.start_date = time_util.today()
-    if end_date:
-        rally.end_date = end_date
-    elif not rally.end_date:
-        rally.end_date = rally.start_date
-    if img_link:
-        rally.image_link = img_link
-    rally.stage_count = len(stages)
-    rally.put()
-    rally.import_stages(stages)
+    rally.import_roadbook(roadbook)
     return True
 
 def reimport_rally(rally):
     roadbook = PLUGINS[rally.champ.plugin].roadbook2(rally.get_import_name(), rally.leg_count)
     if not roadbook:
         return False
-    rally_info, stages = roadbook
-    rally.import_stages(stages)
+    rally.import_stages(roadbook.stages)
     return True
 
 

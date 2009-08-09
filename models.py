@@ -22,10 +22,7 @@ RALLY_IMAGE_TYPE = images.PNG
 RALLY_IMAGE_CONTENT_TYPE = "image/png"
 
 
-class Result:
-    #def __init__(self, plugin_id, name, country, car_class, car, time, pos):
-        #self.__init__(pos, country, member, plugin_id, car_class, car, time_util.INVALID_TIME, time_util.INVALID_TIME, time)
-
+class Result(object):
     def __init__(self, plugin_id, name, country, car_class, car, t1, t2, t3):
         if not country in ALL_COUNTRIES:
             country = '-'
@@ -49,7 +46,25 @@ class Result:
         self.diff_first = time_util.format_time(self.d1)
         self.diff_prev = time_util.format_time(self.d2)
 
+class RoadbookStage(object):
+    def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg):
+        self.stage_name = stage_name
+        self.rbr_stage_name = rbr_stage_name
+        self.mod = mod
+        self.weather = weather
+        self.tyre_change = tyre_change
+        self.time_of_day = time_of_day
+        self.nr_in_leg = nr_in_leg
 
+class Roadbook(object):
+    def __init__(self, sdate, edate, img_link, stages):
+        self.sdate = sdate
+        self.edate = edate
+        self.img_link = img_link
+        self.stages = stages
+
+
+################################################################################################
 
 class MyModel(db.Model):
     def __str__(self):
@@ -245,38 +260,52 @@ class Rally(MyModel):
         self.stage_names = stage_names
         self.put()
 
+    def import_roadbook(self, roadbook):
+        if roadbook.sdate:
+            self.start_date = roadbook.sdate
+        elif not self.start_date:
+            self.start_date = time_util.today()
+        if roadbook.edate:
+            self.end_date = roadbook.edate
+        elif not self.end_date:
+            self.end_date = self.start_date
+        if roadbook.img_link:
+            self.image_link = roadbook.img_link
+        self.stage_count = len(roadbook.stages)
+        self.put()
+        self.import_stages(roadbook.stages)
+
     def import_stages(self, stages):
         stage_map = {}
         stage_names = []
         for stage in self.stage_set:
             stage_map[stage.nr] = stage
         legs = 0
-        for nr, sd in enumerate(stages):
+        for nr, rs in enumerate(stages):
             nr += 1
             stage = stage_map.get(nr)
             if not stage:
                 stage = Stage(nr = nr, rally = self)
                 stage_map[nr] = stage
 
-            stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg = sd
-            if stage_name:
-                stage.name = stage_name
-            if rbr_stage_name:
-                stage.rbr_name = rbr_stage_name
-            if mod:
-                stage.mod = mod
-            if weather:
-                stage.weather = weather
-            if nr_in_leg:
-                stage.nr_in_leg = nr_in_leg
-            if tyre_change is not None:
-                stage.tyre_change = tyre_change
-            if time_of_day:
-                stage.time_of_day = time_of_day
+            if rs.stage_name:
+                stage.name = rs.stage_name
+            if rs.rbr_stage_name:
+                stage.rbr_name = rs.rbr_stage_name
+            if rs.mod:
+                stage.mod = rs.mod
+            if rs.weather:
+                stage.weather = rs.weather
+            if rs.nr_in_leg:
+                stage.nr_in_leg = rs.nr_in_leg
+            if rs.tyre_change is not None:
+                stage.tyre_change = rs.tyre_change
+            if rs.time_of_day:
+                stage.time_of_day = rs.time_of_day
             stage.auto_fields()
             stage.put()
 
-            if nr_in_leg == 1:
+            if rs.nr_in_leg == 1:
                 legs += 1
             stage_names.append(stage.name)
         if stage_names:

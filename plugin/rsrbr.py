@@ -4,7 +4,7 @@ import logging
 import re
 import datetime
 import time_util
-from models import Result
+from models import Result, Roadbook, RoadbookStage
 from google.appengine.api import memcache
 
 domain = 'rallyesim.com'
@@ -253,7 +253,7 @@ def roadbook(name):
         try:
             def convert_stage(stage):
                 stage_name, rbr_stage_name, mod, weather, time_of_day = stage
-                return (_decode(stage_name), _decode(rbr_stage_name), _decode(mod), _decode(weather), None, _decode(time_of_day).capitalize(), None)
+                return RoadbookStage(_decode(stage_name), _decode(rbr_stage_name), _decode(mod), _decode(weather), None, _decode(time_of_day).capitalize(), None)
 
             # find id
             content = urllib2.urlopen(roadbook_list_url).read()
@@ -281,7 +281,7 @@ def roadbook(name):
                         sdate = None
                         edate = None
                     stages = re.findall('<br>\s*ES\s*:\s*\d+\s*<span style=" font-style: italic;">\s*([^\t<]+)\s*</span> /\s*([^\t]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
-                    roadbook = ((sdate, edate, img_link), map(convert_stage, stages))
+                    roadbook = Roadbook(sdate, edate, img_link, map(convert_stage, stages))
                     break;
         except Exception, e:
             #logging.exception('Could not get roadbook', e)
@@ -296,7 +296,7 @@ def roadbook2(name, legs):
             def convert_stage(stage):
                 # rally nr, rbr stage name, mod, weather, tyre change, night
                 nr, rbr_stage_name, mod, weather, tyre_change, night = stage
-                return (None, _decode(rbr_stage_name), _decode(mod), _decode(weather), tyre_change == 'True', 'Night' if night == 'True' else 'Day', int(nr))
+                return RoadbookStage(None, _decode(rbr_stage_name), _decode(mod), _decode(weather), tyre_change == 'True', 'Night' if night == 'True' else 'Day', int(nr))
 
             all_stages = []
             if legs <= 0:
@@ -318,7 +318,7 @@ def roadbook2(name, legs):
                 stages = re.findall(regex, content)
                 if stages:
                     all_stages += stages
-            roadbook = (None, map(convert_stage, all_stages))
+            roadbook = Roadbook(None, None, None, map(convert_stage, all_stages))
         except Exception, e:
             #logging.exception('Could not get roadbook', e)
             pass
