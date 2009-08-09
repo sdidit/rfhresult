@@ -87,7 +87,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
                 'filter': flt,
                 'filters': models.ALL_FILTERS,
                 'rallies': champ.rally_set.order('start_date'),
-                'standings': rally_util.displayable_standings(champ, cls, flt == 0), #rally_util.cached_displayable_standings(champ, cls, flt == 0),
+                'standings': rally_util.displayable_standings(champ, cls, flt == 0),
             })))
 
 # redirects to new url

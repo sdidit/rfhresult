@@ -68,9 +68,6 @@ def _make_standings_key(prefix, champ, cls, raw):
 def make_standings_key(champ, cls, raw):
     return _make_standings_key('standings', champ, cls, raw)
 
-def make_displayable_standings_key(champ, cls, raw):
-    return _make_standings_key('displayable_standings', champ, cls, raw)
-
 def clear_cache():
     memcache.flush_all()
 
@@ -117,48 +114,15 @@ def driver_standing(driver):
     return None
 
 
-def cached_displayable_standings(champ, cls, raw = False):
-    key = make_displayable_standings_key(champ, cls, raw)
-    value = memcache.get(key)
-    if value is None:
-        value = displayable_standings(champ, cls, raw)
-        # do not cache empty standings
-        if value:
-            memcache.add(key, value, 3600)
-    return value
-
 def displayable_standings(champ, cls, raw):
     def full_standing(ds):
-        name = ds.name
-        country = ds.country
-        if not country in models.ALL_COUNTRIES:
-            country = '-'
-        if not raw:
-            driver = champ.get_driver(ds.plugin_id)
-            if driver is not None:
-                name = driver.member.name
-                country = driver.member.country
-        return {'position': ds.pos_s, 'name': name, 'country': country, 'plugin_id': ds.plugin_id,
+        return {'position': ds.pos_s, 'name': ds.name, 'country': ds.country, 'plugin_id': ds.plugin_id,
                 'rally_points': ds.plist, 'points': ds.total}
 
     return map(full_standing, cached_standings(champ, cls, raw))
 
 def xml_standings(champ, cls, raw = False):
-    def full_standing(ds):
-        name = ds.name
-        country = ds.country
-        if not country in models.ALL_COUNTRIES:
-            country = '-'
-        if not raw:
-            driver = champ.get_driver(ds.plugin_id)
-            if driver is not None:
-                name = driver.member.name
-                country = driver.member.country
-        pos = ds.pos_s
-        points = ds.total
-        return (pos, name, country, points)
-
-    return map(full_standing, cached_standings(champ, cls, raw))
+    return map(lambda ds: (ds.pos_s, ds.name, ds.country, ds.total), cached_standings(champ, cls, raw))
 
 def cached_standings(champ, cls, raw):
     key = make_standings_key(champ, cls, raw)
@@ -175,20 +139,26 @@ def standings(champ, cls, raw):
     rallies = champ.rally_set.order('start_date')
     count = rallies.count()
     standings = {}
-    names = {}
 
     # calculate driver points for each rally
     for r, rally in enumerate(rallies):
         results = cached_results(champ, rally, cls, 0, raw)
         for i, result in enumerate(results):
             plugin_id = result[0]
-            ds = standings.get(plugin_id) or DriverStandings(plugin_id, count)
+            ds = standings.get(plugin_id)
+            if ds is None:
+                ds = DriverStandings(plugin_id, count)
+                ds.name = result[1]
+                ds.country = result[2]
+                if not ds.country in models.ALL_COUNTRIES:
+                    ds.country = '-'
+                if not raw:
+                    driver = champ.get_driver(ds.plugin_id)
+                    if driver is not None:
+                        ds.name = driver.member.name
+                        ds.country = driver.member.country
+                standings[plugin_id] = ds
             ds.plist[r].points = result[-1]  # points
-            standings[plugin_id] = ds
-            if not plugin_id in names:
-                name = result[1]
-                country = result[2]
-                names[plugin_id] = (name, country)
 
     # calculate total points, including the best relevant rally results only
     # total points are appended to the end of the rally points list
@@ -205,14 +175,12 @@ def standings(champ, cls, raw):
     # sort on drivers with most total points
     # if total is equal, rally results from last to first will decide order
     sorted_standings = sorted(standings.values(), reverse = True)
-    return _expand_standings(sorted_standings, names)
+    return _calc_positions(sorted_standings)
 
-def _expand_standings(standings, names):
-    # append pos, name and country to each entry
+def _calc_positions(standings):
     prev_points = -1
     pos = 1
     for i, ds in enumerate(standings):
-        name, country = names[ds.plugin_id]
         points = ds.total
         if points != prev_points:
             pos = i + 1
@@ -221,8 +189,6 @@ def _expand_standings(standings, names):
             pos_s = '%d=' % pos
         ds.pos = pos
         ds.pos_s = pos_s
-        ds.name = name
-        ds.country = country
         prev_points = points
     return standings
 
