@@ -24,7 +24,7 @@ class Points:
 class DriverStandings:
     def __init__(self, plugin_id, rally_count):
         self.plugin_id = plugin_id
-        self.plist = [Points(p) for p in range(0, rally_count)]
+        self.rally_points = [Points(p) for p in range(0, rally_count)]
         self.total = 0
         self.pos = 0
         self.pos_s = ""
@@ -35,8 +35,8 @@ class DriverStandings:
         c = self.total - ds.total
         if c:
             return c
-        plist1 = self.plist
-        plist2 = ds.plist
+        plist1 = self.rally_points
+        plist2 = ds.rally_points
         for i in range(len(plist1) - 1, -1, -1):
             c = plist1[i].points - plist2[i].points
             if c:
@@ -116,8 +116,8 @@ def driver_standing(driver):
 
 def displayable_standings(champ, cls, raw):
     def full_standing(ds):
-        return {'position': ds.pos_s, 'name': ds.name, 'country': ds.country, 'plugin_id': ds.plugin_id,
-                'rally_points': ds.plist, 'points': ds.total}
+        return {'pos_s': ds.pos_s, 'name': ds.name, 'country': ds.country, 'plugin_id': ds.plugin_id,
+                'rally_points': ds.rally_points, 'total': ds.total}
 
     return map(full_standing, cached_standings(champ, cls, raw))
 
@@ -158,13 +158,13 @@ def standings(champ, cls, raw):
                         ds.name = driver.member.name
                         ds.country = driver.member.country
                 standings[plugin_id] = ds
-            ds.plist[r].points = result[-1]  # points
+            ds.rally_points[r].points = result[-1]  # points
 
     # calculate total points, including the best relevant rally results only
     # total points are appended to the end of the rally points list
     relevant_rally_count = min(count, champ.relevant_rally_count) if champ.relevant_rally_count > 0 else count
     for ds in standings.values():
-        rally_points = sorted(ds.plist, reverse = True)
+        rally_points = sorted(ds.rally_points, reverse = True)
         rally_points = rally_points[:relevant_rally_count]
         total_points = 0
         for points in rally_points:
@@ -226,7 +226,7 @@ def make_displayable_results(results, champ, raw):
         time = time_util.format_time(t3)
         diff1 = time_util.format_time(d1)
         diff2 = time_util.format_time(d2)
-        return {'position': pos, 'country': country, 'member': name, 'plugin_id': plugin_id, 'car_class': car_class,
+        return {'pos': pos, 'country': country, 'member': name, 'plugin_id': plugin_id, 'car_class': car_class,
                 'car': car, 'split1': split1, 'split2': split2, 'time': time, 'diff_first': diff1, 'diff_prev': diff2,
                 'points': points}
 

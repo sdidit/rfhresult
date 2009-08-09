@@ -27,7 +27,7 @@
   </tr>
   {% for s in standings %}
     <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
-      <td>{{ s.position }}</td>
+      <td>{{ s.pos_s }}</td>
       <td>{{ s.plugin_id|escape }}</td>
       <td><img src="/images/flags/{{ s.country }}.gif" alt="{{ s.country }}"/></td>
       <td>{{ s.name|escape }}</td>
@@ -38,7 +38,7 @@
           <td class="scrap_points">{{ rp.points }}</td>
         {% endif %}
       {% endfor %}
-      <td class="points"><b>{{ s.points }}</b></td>
+      <td class="points"><b>{{ s.total }}</b></td>
     </tr>
   {% endfor %}
 </table>
