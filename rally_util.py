@@ -164,7 +164,7 @@ def _calc_standing_positions(standings):
 
 def csv_results(champ, rally, cls, raw = False):
     def full_result(result):
-        return (result.name, result.plugin_id, result.country, result.car_class, result.car, result.time, result.diff1, result.diff2)
+        return (result.name, result.plugin_id, result.country, result.car_class, result.car, result.time, result.diff_first, result.diff_prev)
 
     results = cached_results(champ, rally, cls, 0, raw)
     return map(full_result, results)
