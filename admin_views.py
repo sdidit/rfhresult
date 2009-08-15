@@ -4,12 +4,11 @@ from google.appengine.api import memcache
 from google.appengine.api import users
 from google.appengine.ext.webapp import template
 from google.appengine.ext.db import djangoforms
-from views import create_props
 import settings
 import models
 import admin_forms
 import rally_util
-
+import time_util
 
 def notify_result_manager_added(user):
     from google.appengine.api import mail
@@ -27,6 +26,15 @@ def notify_result_manager_deleted(user):
               body="%s with email address %s has been deleted as a result manager.\n"
               % (user, user.email()))
 
+def create_props(more_props):
+    p = {
+        'user': users.get_current_user(),
+        'admin': users.is_current_user_admin(),
+        'result_manager': models.is_current_user_result_manager(),
+        'now': time_util.now_str(),
+    }
+    p.update(more_props)
+    return p
 
 def stat_props():
     stats = memcache.get_stats()
