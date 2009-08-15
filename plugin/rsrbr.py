@@ -312,7 +312,7 @@ def roadbook2(name, legs):
                 '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
                 '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
                 '</tr>')
-            for leg in range(0, legs):
+            for leg in range(legs):
                 n = name if legs == 1 else name + ' Leg ' + str(leg + 1)
                 content = urllib2.urlopen(roadbook2_url + '?rallye=' + urllib.quote(n)).read()
                 stages = re.findall(regex, content)

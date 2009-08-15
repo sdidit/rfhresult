@@ -25,7 +25,7 @@ class Points(object):
 class DriverStandings(object):
     def __init__(self, plugin_id, rally_count):
         self.plugin_id = plugin_id
-        self.rally_points = [Points(p) for p in range(0, rally_count)]
+        self.rally_points = [Points(p) for p in range(rally_count)]
         self.total = 0
         self.pos = 0
         self.pos_s = ""
