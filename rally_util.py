@@ -4,6 +4,7 @@ import plugin.rsrbr
 import plugin.rbrtm
 import models
 import time_util
+import itertools
 
 PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
 POINTS = range(100, 1, -2)
@@ -36,10 +37,11 @@ class DriverStandings(object):
         c = self.total - ds.total
         if c:
             return c
-        plist1 = self.rally_points
-        plist2 = ds.rally_points
-        for i in range(len(plist1) - 1, -1, -1):
-            c = plist1[i].points - plist2[i].points
+        # don't use reversed(zip(plist1, plist2)) because iterators are more efficient
+        plist1 = reversed(self.rally_points)
+        plist2 = reversed(ds.rally_points)
+        for t in itertools.izip(plist1, plist2):
+            c = t[0].points - t[1].points
             if c:
                 return c
         return 0
