@@ -53,8 +53,8 @@ class MainHandler(webapp.RequestHandler):
     def get(self):
         p = models.base_props()
         p['title'] = 'Rallying For Holland Results'
-        p['in_progress'] = rally_util.rallies_in_progress()
-        p['future'] = rally_util.rallies_in_future().fetch(3)
+        p['in_progress'] = models.Rally.rallies_in_progress()
+        p['future'] = models.Rally.rallies_in_future().fetch(3)
         self.response.out.write(template.render(settings.template_path('main.html'), p))
 
 class MemberListHandler(webapp.RequestHandler):

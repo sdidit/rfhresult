@@ -64,17 +64,6 @@ def reimport_rally(rally):
     rally.import_stages(roadbook.stages)
     return True
 
-def rallies_in_progress():
-    today = time_util.today()
-    # cannot use two inequality tests in one query, so end date filter manually
-    return filter(lambda r: today <= r.end_date, models.Rally.all().filter('start_date <= ', today).order('start_date'))
-
-def rallies_in_future():
-    return models.Rally.all().filter('start_date > ', time_util.today()).order('start_date')
-
-def rallies_in_past():
-    return models.Rally.all().filter('end_date < ', time_util.today()).order('end_date')
-
 
 class Context(object):
     def __init__(self, champ, rally, stage, cls, flt):

@@ -184,6 +184,20 @@ class Rally(MyModel):
     image_data = db.BlobProperty()
     imported_results = db.ListProperty(int)
 
+    @staticmethod
+    def rallies_in_progress():
+        today = time_util.today()
+        # cannot use two inequality tests in one query, so end date filter manually
+        return filter(lambda r: today <= r.end_date, Rally.all().filter('start_date <= ', today).order('start_date'))
+
+    @staticmethod
+    def rallies_in_future():
+        return Rally.all().filter('start_date > ', time_util.today()).order('start_date')
+
+    @staticmethod
+    def rallies_in_past():
+        return Rally.all().filter('end_date < ', time_util.today()).order('end_date')
+
     def sdate_str(self):
         return time_util.format_date(self.start_date)
 
