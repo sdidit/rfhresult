@@ -45,26 +45,6 @@ class DriverStandings(object):
         return 0
 
 
-def _make_results_key(prefix, rally, cls, stage, raw):
-    r = '_' if raw else ''
-    if cls:
-        return '%s%s_%s_%s_%s' % (r, prefix, rally.name, cls, stage)
-    return '%s%s_%s_%s' % (r, prefix, rally.name, stage)
-
-def make_results_key(rally, cls, stage, raw):
-    return _make_results_key('results', rally, cls, stage, raw)
-
-def make_live_results_key(rally, stage):
-    return 'liveresults_%s_%s' % (rally, stage)
-
-def _make_standings_key(prefix, champ, cls, raw):
-    r = '_' if raw else ''
-    if cls:
-        return '%s%s_%s_%s' % (r, prefix, champ.name, cls)
-    return '%s%s_%s' % (r, prefix, champ.name)
-
-def make_standings_key(champ, cls, raw):
-    return _make_standings_key('standings', champ, cls, raw)
 
 def clear_cache():
     memcache.flush_all()
@@ -84,154 +64,218 @@ def reimport_rally(rally):
     rally.import_stages(roadbook.stages)
     return True
 
-
-def driver_pos_s(driver):
-    ds = driver_standing(driver)
-    return ds and ds.pos_s or '-'
-
-def driver_standing(driver):
-    standings = cached_standings(driver.champ, None, False)
-    for ds in standings:
-        if ds.plugin_id == driver.plugin_id:
-            return ds
-    return None
-
-
-def xml_standings(champ, cls, raw = False):
-    return map(lambda ds: (ds.pos_s, ds.name, ds.country, ds.total), cached_standings(champ, cls, raw))
-
-def cached_standings(champ, cls, raw):
-    key = make_standings_key(champ, cls, raw)
-    value = memcache.get(key)
-    if value is None:
-        value = standings(champ, cls, raw)
-        # do not cache empty standings
-        if value:
-            memcache.add(key, value, 3600)
-    return value
-
-def standings(champ, cls, raw):
+def rallies_in_progress():
     today = time_util.today()
-    rallies = champ.rally_set.order('start_date')
-    count = rallies.count()
-    standings = {}
+    # cannot use two inequality tests in one query, so end date filter manually
+    return filter(lambda r: today <= r.end_date, models.Rally.all().filter('start_date <= ', today).order('start_date'))
 
-    # calculate driver points for each rally
-    for r, rally in enumerate(rallies):
-        results = cached_results(champ, rally, cls, 0, raw)
+def rallies_in_future():
+    return models.Rally.all().filter('start_date > ', time_util.today()).order('start_date')
+
+def rallies_in_past():
+    return models.Rally.all().filter('end_date < ', time_util.today()).order('end_date')
+
+
+class Context(object):
+    def __init__(self, champ, rally, stage, cls, flt):
+        self.champ = champ
+        self.rally = rally
+        self.stage = stage
+        self.cls = cls
+        self.flt = flt
+
+    def props(self, more_props):
+        p = models.base_props()
+        # class and filter are globally available, even if not used
+        p['class'] = self.cls
+        p['filter'] = self.flt
+        if self.champ:
+            p['champ'] = self.champ
+            if self.rally:
+                p['rally'] = self.rally
+                p['stage'] = self.stage
+                p['prevstage'] = self.prev_stage()
+                p['nextstage'] = self.next_stage()
+                if self.stage:
+                    p['stage_obj'] = self.get_stage_obj()
+        p.update(more_props)
+        return p
+
+    def prev_stage(self):
+        return self.stage - 1 if self.stage > 1 else 0
+
+    def next_stage(self):
+        return self.stage + 1 if self.stage < self.rally.stage_count else 0
+
+    def get_stage_obj(self):
+        return self.rally.get_stage(self.stage)
+
+    def make_results_key(self):
+        prefix = 'results'
+        r = '_' if self.flt == 0 else ''
+        if self.cls:
+            return '%s%s_%s_%s_%s' % (r, prefix, self.rally.name, self.cls, self.stage)
+        return '%s%s_%s_%s' % (r, prefix, self.rally.name, self.stage)
+
+    def make_live_results_key(self):
+        return 'liveresults_%s_%s' % (self.rally, self.stage)
+
+    def make_standings_key(self):
+        prefix = 'standings'
+        r = '_' if self.flt == 0 else ''
+        if self.cls:
+            return '%s%s_%s_%s' % (r, prefix, self.champ.name, self.cls)
+        return '%s%s_%s' % (r, prefix, self.champ.name)
+
+    def driver_pos_s(self, driver):
+        self.champ = driver.champ
+        ds = self.driver_standing(driver)
+        self.champ = None
+        return ds and ds.pos_s or '-'
+
+    def driver_standing(self, driver):
+        standings = self.cached_standings()
+        for ds in standings:
+            if ds.plugin_id == driver.plugin_id:
+                return ds
+        return None
+
+    def xml_standings(self):
+        return map(lambda ds: (ds.pos_s, ds.name, ds.country, ds.total), self.cached_standings(ctx))
+
+    def cached_standings(self):
+        key = self.make_standings_key()
+        value = memcache.get(key)
+        if value is None:
+            value = self.standings()
+            # do not cache empty standings
+            if value:
+                memcache.add(key, value, 3600)
+        return value
+
+    def standings(self):
+        today = time_util.today()
+        rallies = self.champ.rally_set.order('start_date')
+        count = rallies.count()
+        standings = {}
+        self.stage = 0
+
+        # calculate driver points for each rally
+        for r, rally in enumerate(rallies):
+            self.rally = rally
+            results = self.cached_results()
+            for i, result in enumerate(results):
+                plugin_id = result.plugin_id
+                ds = standings.get(plugin_id)
+                if ds is None:
+                    ds = DriverStandings(plugin_id, count)
+                    ds.name = result.name
+                    ds.country = result.country
+                    standings[plugin_id] = ds
+                ds.rally_points[r].points = result.points  # points
+        self.rally = None
+
+        # calculate total points, including the best relevant rally results only
+        # total points are appended to the end of the rally points list
+        relevant_rally_count = min(count, self.champ.relevant_rally_count) if self.champ.relevant_rally_count > 0 else count
+        for ds in standings.values():
+            rally_points = sorted(ds.rally_points, reverse = True)
+            rally_points = rally_points[:relevant_rally_count]
+            total_points = 0
+            for points in rally_points:
+                total_points += points.points
+                points.relevant = True    # mark as relevant
+            ds.total = total_points
+
+        # sort on drivers with most total points
+        # if total is equal, rally results from last to first will decide order
+        sorted_standings = sorted(standings.values(), reverse = True)
+        return self._calc_standing_positions(sorted_standings)
+
+    def _calc_standing_positions(self, standings):
+        prev_points = -1
+        pos = 1
+        for i, ds in enumerate(standings):
+            points = ds.total
+            if points != prev_points:
+                pos = i + 1
+                pos_s = '%d.' % pos
+            else:
+                pos_s = '%d=' % pos
+            ds.pos = pos
+            ds.pos_s = pos_s
+            prev_points = points
+        return standings
+
+
+    def csv_results(self):
+        self.stage = 0
+        results = self.cached_results()
+        return map(models.Result.csv_values, results)
+
+
+    def cached_results(self):
+        key = self.make_results_key()
+        value = memcache.get(key)
+        if value is None:
+            value = self.results()
+            # do not cache empty results
+            if value:
+                memcache.add(key, value)
+        return value
+
+
+    def results(self):
+        if self.rally.are_results_imported(self.stage):
+            raw_results = self.rally.get_results(self.stage)
+        else:
+            raw_results = PLUGINS[self.champ.plugin].results(self.rally.get_import_name(), self.stage)
+            if raw_results:
+                self.rally.import_results(self.stage, raw_results)
+                if not self.stage:
+                    # todo: only flush cached standings
+                    clear_cache()
+        return self._process_results(raw_results)
+
+    def live_results(self):
+        if self.rally.are_live_results_available():
+            raw_results = PLUGINS[self.champ.plugin].live_results(self.rally, self.stage)
+            # cache last known live result
+            key = self.make_live_results_key()
+            if raw_results:
+                memcache.add(key, raw_results, 86400)
+            else:
+                raw_results = memcache.get(key)
+                if raw_results is None:
+                    raw_results = ()
+            return self._process_results(raw_results)
+        return ()
+
+    def _process_results(self, results):
+        # filter on car class
+        results = filter(lambda result: not self.cls or self.cls == result.car_class, results)
+        if self.flt != 0:
+            results = self.champ.filter_results(results)
+        return results and self._calc_result_points(list(results))
+
+    def _calc_result_points(self, results):
+        # append diff to first, diff to prev, position and points to each result
+        # position will be equal as long as diff to prev is zero
+        first = results[0]
+        first_t = first.t3
+        prev_t = first_t
+        pos = 1
+        points = POINTS[0]
+        points_len = len(POINTS)
         for i, result in enumerate(results):
-            plugin_id = result.plugin_id
-            ds = standings.get(plugin_id)
-            if ds is None:
-                ds = DriverStandings(plugin_id, count)
-                ds.name = result.name
-                ds.country = result.country
-                standings[plugin_id] = ds
-            ds.rally_points[r].points = result.points  # points
-
-    # calculate total points, including the best relevant rally results only
-    # total points are appended to the end of the rally points list
-    relevant_rally_count = min(count, champ.relevant_rally_count) if champ.relevant_rally_count > 0 else count
-    for ds in standings.values():
-        rally_points = sorted(ds.rally_points, reverse = True)
-        rally_points = rally_points[:relevant_rally_count]
-        total_points = 0
-        for points in rally_points:
-            total_points += points.points
-            points.relevant = True    # mark as relevant
-        ds.total = total_points
-
-    # sort on drivers with most total points
-    # if total is equal, rally results from last to first will decide order
-    sorted_standings = sorted(standings.values(), reverse = True)
-    return _calc_standing_positions(sorted_standings)
-
-def _calc_standing_positions(standings):
-    prev_points = -1
-    pos = 1
-    for i, ds in enumerate(standings):
-        points = ds.total
-        if points != prev_points:
-            pos = i + 1
-            pos_s = '%d.' % pos
-        else:
-            pos_s = '%d=' % pos
-        ds.pos = pos
-        ds.pos_s = pos_s
-        prev_points = points
-    return standings
-
-
-def csv_results(champ, rally, cls, raw = False):
-    def full_result(result):
-        return (result.name, result.plugin_id, result.country, result.car_class, result.car, result.time, result.diff_first, result.diff_prev)
-
-    results = cached_results(champ, rally, cls, 0, raw)
-    return map(full_result, results)
-
-
-def cached_results(champ, rally, cls, stage, raw):
-    key = make_results_key(rally, cls, stage, raw)
-    value = memcache.get(key)
-    if value is None:
-        value = results(champ, rally, cls, stage, raw)
-        # do not cache empty results
-        if value:
-            memcache.add(key, value)
-    return value
-
-
-def results(champ, rally, cls, stage, raw):
-    if rally.are_results_imported(stage):
-        raw_results = rally.get_results(stage)
-    else:
-        raw_results = PLUGINS[champ.plugin].results(rally.get_import_name(), stage)
-        if raw_results:
-            rally.import_results(stage, raw_results)
-            if not stage:
-                # todo: only flush cached standings
-                clear_cache()
-    return _process_results(champ, cls, raw_results, raw)
-
-def live_results(champ, rally, cls, stage, raw):
-    if rally.are_live_results_available():
-        raw_results = PLUGINS[champ.plugin].live_results(rally, stage)
-        # cache last known live result
-        key = make_live_results_key(rally, stage)
-        if raw_results:
-            memcache.add(key, raw_results, 86400)
-        else:
-            raw_results = memcache.get(key)
-            if raw_results is None:
-                raw_results = ()
-        return _process_results(champ, cls, raw_results, raw)
-    return ()
-
-def _process_results(champ, cls, results, raw):
-    # filter on car class
-    results = filter(lambda result: not cls or cls == result.car_class, results)
-    if not raw:
-        results = champ.filter_results(results)
-    return results and _calc_result_points(list(results))
-
-def _calc_result_points(results):
-    # append diff to first, diff to prev, position and points to each result
-    # position will be equal as long as diff to prev is zero
-    first = results[0]
-    first_t = first.t3
-    prev_t = first_t
-    pos = 1
-    points = POINTS[0]
-    points_len = len(POINTS)
-    for i, result in enumerate(results):
-        t = result.t3
-        diff_prev_t = t - prev_t
-        if diff_prev_t or i == 0:
-            points = POINTS[i] if i < points_len else 0
-            pos = i + 1
-            pos_s = '%d.' % pos
-        else:
-            pos_s = '%d=' % pos
-        result.set_extra(t - first_t, diff_prev_t, pos_s, points)
-        prev_t = t
-    return results
+            t = result.t3
+            diff_prev_t = t - prev_t
+            if diff_prev_t or i == 0:
+                points = POINTS[i] if i < points_len else 0
+                pos = i + 1
+                pos_s = '%d.' % pos
+            else:
+                pos_s = '%d=' % pos
+            result.set_extra(t - first_t, diff_prev_t, pos_s, points)
+            prev_t = t
+        return results

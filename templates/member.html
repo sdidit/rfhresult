@@ -13,7 +13,7 @@
 <tr><th>Name</th><th>Class</th><th>Plugin</th><th>Position</th></tr>
 {% for driver in drivers %}
   <tr>
-    <td><a href="/champ/{{ driver.champ.key }}/?filter=1">{{ driver.champ.name|escape }}</a></td>
+    <td><a href="/champ/{{ driver.champ.key }}/?class={{ class }}&amp;filter={{ filter }}">{{ driver.champ.name|escape }}</a></td>
     <td>{{ driver.car_class }}</td>
     <td>{{ driver.champ.plugin|escape }}</td>
     <td>{{ driver.pos }}</td>

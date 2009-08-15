@@ -46,6 +46,8 @@ class Result(object):
         self.diff_first = time_util.format_time(self.d1)
         self.diff_prev = time_util.format_time(self.d2)
 
+    def csv_values(self):
+        return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time, self.diff_first, self.diff_prev)
 class RoadbookStage(object):
     def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg):
         self.stage_name = stage_name
@@ -437,10 +439,13 @@ class RawResult(MyModel):
 def is_current_user_result_manager():
     return ResultManager.all().filter('user', users.get_current_user()).get() is not None
 
-def base_user_props():
+def base_props():
     return {
         'user': users.get_current_user(),
         'admin': users.is_current_user_admin(),
         'result_manager': is_current_user_result_manager(),
+        'now': time_util.now_str(),
+        'filters': ALL_FILTERS,
+        'champs': Champ.visible_champs(),
     }
 
