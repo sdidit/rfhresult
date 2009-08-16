@@ -40,8 +40,8 @@ class DriverStandings(object):
         # don't use reversed(zip(plist1, plist2)) because iterators are more efficient
         plist1 = reversed(self.rally_points)
         plist2 = reversed(ds.rally_points)
-        for t in itertools.izip(plist1, plist2):
-            c = t[0].points - t[1].points
+        for p1, p2 in itertools.izip(plist1, plist2):
+            c = p1.points - p2.points
             if c:
                 return c
         return 0
