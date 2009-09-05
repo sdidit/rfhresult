@@ -30,7 +30,7 @@ def context(request, champ = None, rally = None):
             ss = 0
     else:
         ss = 0
-    return rally_util.Context(champ, rally, ss, ss, flt)
+    return rally_util.Context(champ, rally, ss, cls, flt)
 
 
 class PageNotFoundHandler(webapp.RequestHandler):
