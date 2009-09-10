@@ -456,7 +456,7 @@ class RawResult(MyModel):
 
 
 def is_current_user_result_manager():
-    return ResultManager.all().filter('user', users.get_current_user()).get() is not None
+    return False #ResultManager.all().filter('user', users.get_current_user()).get() is not None
 
 def base_props():
     return {
