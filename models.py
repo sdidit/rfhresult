@@ -48,6 +48,7 @@ class Result(object):
 
     def csv_values(self):
         return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time, self.diff_first, self.diff_prev)
+
 class RoadbookStage(object):
     def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg):
         self.stage_name = stage_name
@@ -134,15 +135,19 @@ class Champ(MyModel):
     def plugin_ids(self):
         return set(map(lambda driver: driver.plugin_id, self.participants()))
 
-    def filter_results(self, results):
-        # filter on our own registered drivers
-        plugin_ids = self.plugin_ids()
-        results = filter(lambda result: result.plugin_id in plugin_ids, results)
+    def filter_results(self, results, flt):
+        if flt != 0:
+            # filter on our own registered drivers
+            plugin_ids = self.plugin_ids()
+            results = filter(lambda result: result.plugin_id in plugin_ids, results)
         # change name to member name
         for result in results:
             driver = self.get_driver(result.plugin_id)
             if driver is not None:
-                result.name = driver.member.name
+                if flt != 0:
+                    result.name = driver.member.name
+                elif result.name != driver.member.name:
+                    result.name += ' (%s)' % driver.member.name
         return results
 
     def generate_participants(self):
