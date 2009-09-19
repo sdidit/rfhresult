@@ -321,6 +321,12 @@ class ImportRallyHandler(webapp.RequestHandler):
 class ReimportRallyHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
+        rally_util.import_rally(rally)
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
+
+class ReimportStagesHandler(webapp.RequestHandler):
+    def post(self, champ_id, rally_id):
+        rally = models.Rally.get(rally_id)
         rally_util.reimport_rally(rally)
         self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
 
