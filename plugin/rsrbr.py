@@ -22,11 +22,14 @@ rally_live_index_url     = url_base + 'index_live.asp'
 roadbook_list_url        = url_base + 'roadbook_view.asp'
 roadbook_url             = url_base + 'mod_select_roadbook.asp'
 roadbook2_url            = url_base + 'roadbook.asp'
+public_roadbook_url      = url_base + 'public_index_live.asp'
+public_rally_url         = url_base + 'public_classement_live.asp'
+public_stage_url         = url_base + 'public_live.asp'
 
-#public session overall result:
-#http://www.rallyesim.com/rsrbrlive09/public_classement_live.asp?rallye=ROTABATO&numero=&view=
-#public session stage result:
-#http://www.rallyesim.com/rsrbrlive09/public_live.asp?rallye=ROTABATO&ES=1&numero=&view=
+# --- public session:
+#       roadbook: public_roadbook_url + '?rallye=RFH%20EVO%206%20TME%20Cup%20Gravel5'
+# overall result: public_rally_url    + '?rallye=RFH%20EVO%206%20TME%20Cup%20Gravel5'
+#   stage result: public_stage_url    + '?rallye=RFH%20EVO%206%20TME%20Cup%20Gravel5&ES=1'
 
 
 # temporarily get express rally results from here, else we get a timeout

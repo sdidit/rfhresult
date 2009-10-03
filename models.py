@@ -114,6 +114,15 @@ class Champ(MyModel):
             rally.delete()
         super(Champ, self).delete()
 
+    def is_official(self):
+        return self.championship_type == 'Official'
+
+    def is_unofficial(self):
+        return self.championship_type == 'Unofficial'
+
+    def is_public(self):
+        return self.championship_type == 'Public'
+
     def get_driver(self, plugin_id):
         return self.driver_set.filter('plugin_id', plugin_id).get()
 
