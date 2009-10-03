@@ -233,6 +233,9 @@ class Rally(MyModel):
             return None
         return self.stage_set.filter('nr', nr).get()
 
+    def is_multiple_legs(self):
+        return self.leg_count > 1
+
     def get_leg_for_stage(self, ss):
         if self.leg_count <= 1:
             return 1
