@@ -231,8 +231,6 @@ class Context(object):
                 if not self.stage:
                     # todo: only flush cached standings
                     clear_cache()
-            else:
-                raw_results = ()
         return self._process_results(raw_results)
 
     def live_results(self):

@@ -212,7 +212,7 @@ def results(rally, ss = 0):
         return express_results(name, ss)
     if ctype == 'Public':
         return public_results(rally, ss)
-    return None
+    return ()
 
 def live_results(rally, ss = 0):
     name = rally.get_import_name()
