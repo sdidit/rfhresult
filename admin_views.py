@@ -195,7 +195,7 @@ class EditChampHandler(webapp.RequestHandler):
             settings.admin_template_path('champ_edit.html'), create_props({
                 'title': 'Edit Championship',
                 'form': form,
-                'rallies': form.instance.rally_set.order('start_date'),
+                'rallies': form.instance.rallies(),
                 'drivers': form.instance.driver_set.order('plugin_id'),
             })))
     def get(self, obj_id):

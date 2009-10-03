@@ -91,7 +91,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ_standings.html'), ctx.props({
                 'title': unicode(champ),
-                'rallies': champ.rally_set.order('start_date'),
+                'rallies': champ.rallies(),
                 'standings': ctx.cached_standings(),
             })))
 
@@ -109,7 +109,7 @@ class ChampDriversHandler(webapp.RequestHandler):
             settings.template_path('champ_drivers.html'), ctx.props({
                 'title': unicode(champ),
                 'filters': (models.FILTER_RFH,), # override with only RFH filter
-                'rallies': champ.rally_set.order('start_date'),
+                'rallies': champ.rallies(),
                 'drivers': champ.participants(ctx.cls).order('plugin_id'),
             })))
 
@@ -120,7 +120,7 @@ class ChampResultsHandler(webapp.RequestHandler):
         self.response.out.write(template.render(
             settings.template_path('champ_results.html'), ctx.props({
                 'title': unicode(champ),
-                'rallies': champ.rally_set.order('start_date'),
+                'rallies': champ.rallies(),
             })))
 
 

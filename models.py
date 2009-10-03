@@ -107,6 +107,9 @@ class Champ(MyModel):
     def visible_champs():
         return Champ.all().filter('hidden', False).order('name')
 
+    def rallies(self):
+        return self.rally_set.order('start_date')
+
     def delete(self):
         for driver in self.driver_set:
             driver.delete()

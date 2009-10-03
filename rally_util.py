@@ -151,7 +151,7 @@ class Context(object):
 
     def standings(self):
         today = time_util.today()
-        rallies = self.champ.rally_set.order('start_date')
+        rallies = self.champ.rallies()
         count = rallies.count()
         standings = {}
         self.stage = 0
@@ -231,6 +231,8 @@ class Context(object):
                 if not self.stage:
                     # todo: only flush cached standings
                     clear_cache()
+            else:
+                raw_results = ()
         return self._process_results(raw_results)
 
     def live_results(self):

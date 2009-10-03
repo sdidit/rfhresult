@@ -106,6 +106,7 @@ def official_results(name, ss = 0):
             plugin_id, country, name, car, group, cls, time = result
             pack = group + cls
             return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+
         convert = convert_rally
         url = '%s?rallye=%s&where=&order=%s' % (rally_official_url, n, urllib.quote('temps ASC'))
         # plugin_id, country/name, car, group, class, time
@@ -125,6 +126,7 @@ def official_results(name, ss = 0):
         def convert_stage(result):
             plugin_id, country, name, mod, pack, car, split1, split2, time = result
             return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time))
+
         convert = convert_stage
         stage = str(ss)
         url = '%s?rallye=%s&stage=%s&order=' % (rally_official_stage_url, n, stage)
@@ -153,6 +155,7 @@ def express_results(name, ss = 0):
         def convert_rally(result):
             plugin_id, country, name, mod, pack, car, time = result
             return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+
         convert = convert_rally
         stage = 'All'
         suffix = ''
@@ -167,6 +170,7 @@ def express_results(name, ss = 0):
         def convert_stage(result):
             plugin_id, country, name, mod, pack, car, split1, split2, time = result
             return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time))
+
         convert = convert_stage
         stage = str(ss)
         suffix = ' SS' + stage
@@ -196,19 +200,25 @@ def express_results(name, ss = 0):
         #logging.exception('Could not get results', e)
         return ()
 
+def public_results(rally, ss = 0):
+    return ()
+
 def results(rally, ss = 0):
     name = rally.get_import_name()
     ctype = rally.champ.championship_type
     if ctype == 'Official':
         return official_results(name, ss)
-    elif ctype == 'Unofficial':
+    if ctype == 'Unofficial':
         return express_results(name, ss)
-    elif ctype == 'Public':
-        return public_results(name, ss)
+    if ctype == 'Public':
+        return public_results(rally, ss)
     return None
 
 def live_results(rally, ss = 0):
     name = rally.get_import_name()
+    if rally.champ.championship_type == 'Public':
+        return public_results(name, ss)
+
     if rally.leg_count > 1:
         leg_name = '%s Leg %s' % (name, rally.get_leg_for_stage(ss))
     else:
@@ -222,6 +232,7 @@ def live_results(rally, ss = 0):
         def convert_rally(result):
             plugin_id, country, name, mod, pack, car, time = result
             return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+
         convert = convert_rally
         url = rally_live_url + params
 
