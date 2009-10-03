@@ -69,11 +69,15 @@
   </tr>
 {% endfor %}
 </table>
+
+{% if not form.instance.champ.is_public %}
 <p>
 <form action="reimport/" method="post">
   <input type="submit" value="Update stages from roadbook" name="submit" />
 </form>
 </p>
+{% endif %}
+
 {% else %}
 <p>No stages</p>
 {% endif %}
