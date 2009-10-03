@@ -12,6 +12,7 @@ ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'br', 'ca', 'ch', 'cz', 'de', 'dk', 'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'ir', 'it', 'lv',
                  'mg', 'mq', 'mx', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
 ALL_PLUGINS = ('RSRBR', 'RBRTM')
+ALL_CTYPES = ('Official', 'Unofficial', 'Public')
 
 FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
@@ -92,6 +93,7 @@ class Member(MyModel):
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
+    championship_type = db.StringProperty(required = True, choices = ALL_CTYPES, default = 'Official')
     car_classes = db.StringListProperty(default = ALL_CLASSES)
     relevant_rally_count = db.IntegerProperty()
     external_link = db.LinkProperty()

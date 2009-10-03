@@ -23,6 +23,12 @@ roadbook_list_url        = url_base + 'roadbook_view.asp'
 roadbook_url             = url_base + 'mod_select_roadbook.asp'
 roadbook2_url            = url_base + 'roadbook.asp'
 
+#public session overall result:
+#http://www.rallyesim.com/rsrbrlive09/public_classement_live.asp?rallye=ROTABATO&numero=&view=
+#public session stage result:
+#http://www.rallyesim.com/rsrbrlive09/public_live.asp?rallye=ROTABATO&ES=1&numero=&view=
+
+
 # temporarily get express rally results from here, else we get a timeout
 tmp_rally_url = 'http://www.xs4all.nl/~rsdi/rfh/'
 
@@ -187,8 +193,14 @@ def express_results(name, ss = 0):
         #logging.exception('Could not get results', e)
         return ()
 
-def results(name, ss = 0):
-    return official_results(name, ss) or express_results(name, ss)
+def results(rally, ss = 0):
+    name = rally.get_import_name()
+    ctype = rally.champ.championship_type
+    if ctype == 'Official':
+        return official_results(name, ss)
+    elif ctype == 'Unofficial':
+        return express_results(name, ss)
+    return None
 
 def live_results(rally, ss = 0):
     name = rally.get_import_name()

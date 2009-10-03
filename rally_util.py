@@ -220,7 +220,7 @@ class Context(object):
         if self.rally.are_results_imported(self.stage):
             raw_results = self.rally.get_results(self.stage)
         else:
-            raw_results = PLUGINS[self.champ.plugin].results(self.rally.get_import_name(), self.stage)
+            raw_results = PLUGINS[self.champ.plugin].results(self.rally, self.stage)
             if raw_results:
                 self.rally.import_results(self.stage, raw_results)
                 if not self.stage:
