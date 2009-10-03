@@ -33,3 +33,6 @@ def roadbook(name):
 
 def roadbook2(name, legs):
     return None
+
+def roadbook_public(name):
+    return None

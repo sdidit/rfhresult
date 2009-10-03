@@ -338,3 +338,37 @@ def roadbook2(name, legs):
             #logging.exception('Could not get roadbook', e)
             pass
     return roadbook
+
+def roadbook_public(name):
+    roadbook = ()
+    if name:
+        try:
+            def convert_stage(stage):
+                # rally nr, rbr stage name, mod, weather, tyre change, night
+                nr, rbr_stage_name, mod, weather, tyre_change, night, day, month, year = stage
+                return RoadbookStage(None, _decode(rbr_stage_name), _decode(mod), _decode(weather), tyre_change == 'True', 'Night' if night == 'True' else 'Day', int(nr))
+
+            # rally nr, rbr stage name, mod, weather, tyre change, night, date/time start
+            regex = re.compile( \
+                '<tr class="filets">\s*' + \
+                '<td align="right" nowrap class="boutonclass"><b><font size="1">(\d+)&nbsp;&nbsp;</font></b></td>\s*' + \
+                '<td class="filets"><font size="1"><img [^<>]+>&nbsp;[^<>]+</font></td>\s*' + \
+                '<td class="filets"><font size="1"><a [^<>]+>([^<>]+)</a></font></td>\s*' + \
+                '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+                '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+                '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+                '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' + \
+                '<td colspan="2" class="filets"><font size="1">(\d\d)/(\d\d)/(\d\d\d\d)\s+\d\d?:\d\d:\d\d</font></td>\s*' + \
+                '</tr>')
+            content = urllib2.urlopen(public_roadbook_url + '?rallye=' + urllib.quote(name)).read()
+            stages = re.findall(regex, content)
+            if stages:
+                first_stage = stages[0]
+                sdate = datetime.date(int(first_stage[-1]), int(first_stage[-2]), int(first_stage[-3]))
+                last_stage = stages[-1]
+                edate = datetime.date(int(last_stage[-1]), int(last_stage[-2]), int(last_stage[-3]))
+                roadbook = Roadbook(sdate, edate, None, map(convert_stage, stages))
+        except Exception, e:
+            #logging.exception('Could not get roadbook', e)
+            pass
+    return roadbook

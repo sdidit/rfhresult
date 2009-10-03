@@ -53,17 +53,22 @@ def clear_cache():
 
 
 def import_rally(rally):
-    roadbook = PLUGINS[rally.champ.plugin].roadbook(rally.get_import_name())
+    if rally.champ.is_public():
+        roadbook = PLUGINS[rally.champ.plugin].roadbook_public(rally.get_import_name())
+    else:
+        roadbook = PLUGINS[rally.champ.plugin].roadbook(rally.get_import_name())
     if not roadbook:
         return False
     rally.import_roadbook(roadbook)
+
     return True
 
 def reimport_rally(rally):
-    roadbook = PLUGINS[rally.champ.plugin].roadbook2(rally.get_import_name(), rally.leg_count)
-    if not roadbook:
-        return False
-    rally.import_stages(roadbook.stages)
+    if not rally.champ.is_public():
+        roadbook = PLUGINS[rally.champ.plugin].roadbook2(rally.get_import_name(), rally.leg_count)
+        if not roadbook:
+            return False
+        rally.import_stages(roadbook.stages)
     return True
 
 
