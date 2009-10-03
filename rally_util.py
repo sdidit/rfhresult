@@ -55,7 +55,10 @@ def clear_cache():
 def import_rally(rally):
     name = rally.get_import_name()
     if rally.champ.is_public():
-        roadbook = PLUGINS[rally.champ.plugin].roadbook_public(name)
+        for s in range(1, rally.session_count + 1):
+            roadbook = PLUGINS[rally.champ.plugin].roadbook_public(name + str(s))
+            if roadbook:
+                break
     else:
         roadbook = PLUGINS[rally.champ.plugin].roadbook(name)
     if not roadbook:
