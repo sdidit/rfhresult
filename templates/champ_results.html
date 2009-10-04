@@ -15,7 +15,7 @@
         <b>{{ rally.name|escape }}</b>
         <p>{{ rally.period_str }}</p>
         <ul>
-          {% if not rally.are_results_imported and rally.are_live_results_available %}
+          {% if rally.show_provisional_results %}
             <li>
               <a href="/rally/{{ rally.key }}/prov_results/?class={{ class }}&amp;filter={{ filter }}">Provisional results</a>
               {% for stage in rally.stage_nrs %}{% if forloop.first %}(SS{% else %},{% endif %}

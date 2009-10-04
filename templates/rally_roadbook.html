@@ -12,7 +12,7 @@
   <li>Number of legs: {{ rally.leg_count }}</li>
 </ul>
 
-{% if not rally.are_results_imported and rally.are_live_results_available %}
+{% if rally.show_provisional_results %}
   <p><a href="/rally/{{ rally.key }}/prov_results/?class={{ class }}&amp;filter={{ filter }}">Provisional result</a></p>
 {% endif %}
 {% if rally.is_finished %}

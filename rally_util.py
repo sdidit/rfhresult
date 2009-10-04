@@ -158,17 +158,18 @@ class Context(object):
 
         # calculate driver points for each rally
         for r, rally in enumerate(rallies):
-            self.rally = rally
-            results = self.cached_results()
-            for i, result in enumerate(results):
-                plugin_id = result.plugin_id
-                ds = standings.get(plugin_id)
-                if ds is None:
-                    ds = DriverStandings(plugin_id, count)
-                    ds.name = result.name
-                    ds.country = result.country
-                    standings[plugin_id] = ds
-                ds.rally_points[r].points = result.points  # points
+            if rally.are_results_imported():
+                self.rally = rally
+                results = self.cached_results()
+                for i, result in enumerate(results):
+                    plugin_id = result.plugin_id
+                    ds = standings.get(plugin_id)
+                    if ds is None:
+                        ds = DriverStandings(plugin_id, count)
+                        ds.name = result.name
+                        ds.country = result.country
+                        standings[plugin_id] = ds
+                    ds.rally_points[r].points = result.points  # points
         self.rally = None
 
         # calculate total points, including the best relevant rally results only

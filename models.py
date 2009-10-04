@@ -403,6 +403,9 @@ class Rally(MyModel):
         today = time_util.today()
         return self.start_date <= today and (self.champ.is_public() or users.is_current_user_admin()) or self.end_date < today
 
+    def show_provisional_results(self):
+        return not self.are_results_imported() and self.are_live_results_available()
+
     def get_results(self, stage_nr):
         return map(RawResult.get_result, list(self.rawresult_set.filter('stage', stage_nr).order('time')))
 

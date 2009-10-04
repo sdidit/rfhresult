@@ -47,6 +47,9 @@
 {% if form.instance.imported_results %}
 <form action="clear/" method="post">
   <input type="submit" value="Clear imported results" name="submit" />
+  {% if champ.is_public %}
+    BEWARE: the result have been imported from a public session and can only be reimported if the results are still available on the plugin site!
+  {% endif %}
 </form>
 {% endif %}
 </p>
@@ -70,7 +73,7 @@
 {% endfor %}
 </table>
 
-{% if not form.instance.champ.is_public %}
+{% if not champ.is_public %}
 <p>
 <form action="reimport/" method="post">
   <input type="submit" value="Update stages from roadbook" name="submit" />

@@ -4,7 +4,7 @@ table th { background-color:#fa4; border:1px solid #c80; vertical-align:top; pad
 table td { border:1px solid #c80; vertical-align:top; padding:3px; font-family:"Lucida Grande", Verdana, Arial, sans-serif; font-size:14px; white-space:nowrap; }
 table.hdr { border:1px solid #c80; width:100%; margin:2px; }
 table.hdr td { background-color:#fed; border:0px; vertical-align:top; text-align:left; padding:1px; }
-table.empty { border:0px; margin:0px; }
+table.empty { border:1px solid #c80; margin:0px; }
 table.empty td { background-color:#fd7; border:0px; vertical-align:top; text-align:left; padding:2px; }
 #header { position:relative; margin:2px; padding:0px; white-space:nowrap; background-color:#000; color:#fff; }
 #header a:link { color: #ccf; text-decoration:none; }
