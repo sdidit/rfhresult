@@ -26,11 +26,11 @@ public_roadbook_url      = url_base + 'public_index_live.asp'
 public_rally_url         = url_base + 'public_classement_live.asp'
 public_stage_url         = url_base + 'public_live.asp'
 
-# --- public session:
-#       roadbook: public_roadbook_url + '?rallye=RFH%20EVO%206%20TME%20Cup%20Gravel5'
-# overall result: public_rally_url    + '?rallye=RFH%20EVO%206%20TME%20Cup%20Gravel5'
-#   stage result: public_stage_url    + '?rallye=RFH%20EVO%206%20TME%20Cup%20Gravel5&ES=1'
-
+# --- public session ----------------------------------------------------------------------#
+#       roadbook: public_roadbook_url + '?rallye=RFH%20EVO%206%20TME%20Cup%20Gravel5'      #
+# overall result: public_rally_url    + '?rallye=RFH%20EVO%206%20TME%20Cup%20Gravel5'      #
+#   stage result: public_stage_url    + '?rallye=RFH%20EVO%206%20TME%20Cup%20Gravel5&ES=1' #
+# -----------------------------------------------------------------------------------------#
 
 # temporarily get express rally results from here, else we get a timeout
 tmp_rally_url = 'http://www.xs4all.nl/~rsdi/rfh/'
@@ -201,24 +201,62 @@ def express_results(name, ss = 0):
         return ()
 
 def public_results(rally, ss = 0):
-    return ()
+    name = rally.get_import_name()
+    if ss == 0:
+        # plugin_id, country/name, car, group, class, time
+        def convert_rally(result):
+            plugin_id, country, name, time = result
+            return Result(_decode(plugin_id), _decode(name), parse_country(country), None, None, time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+
+        convert = convert_rally
+        url = '%s?rallye=%s' % (public_rally_url, urllib.quote(name))
+        # plugin_id, country/name, time, diff_leader, diff_prev
+        regex = re.compile( \
+            '<tr class="filets" >\s*' + \
+            '<td align="right" nowrap class="boutonclass"><b><font size="1">\d+&nbsp;&nbsp;</font></b></td>\s*' + \
+            '<td width="\d+" align="right" nowrap class="filets"><font size="1">(\d+)</font></td>\s*' + \
+            '<td align="left" nowrap class="filets"><font size="1"><img src=.*/(\w+)\.jpg .*> (.+)&nbsp;</font></td>\s*' + \
+            '<td align="center" nowrap class="filets"><font size="1">([0-9:\.]+)</font></td>\s*')
+    else:
+        # plugin_id, country/name, mod/pack, car, split1, split2, time
+        def convert_stage(result):
+            plugin_id, country, name, mod, pack, car, split1, split2, time = result
+            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time))
+
+        convert = convert_stage
+        url = '%s?rallye=%s&ES=%s' % (public_stage_url, urllib.quote(name), ss)
+        # plugin_id, country/name, mod/pack, car, split1, split2, time
+        regex = re.compile( \
+            '<tr >\s*' + \
+            '<td width="\d+" align="right" nowrap bgcolor="#cf5500" class="filets"><font size="1"><b>\d+</b></font></td>\s*' + \
+            '<td align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' + \
+            '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b>&nbsp;</font></td>\s*' + \
+            '<td align="center" class="filets"><font size="1">(.+) - (.+)&nbsp;\s*</font></td>\s*' + \
+            '<td align="center" class="filets"><font size="1">(.+)&nbsp;\s*</font></td>\s*' + \
+            '<td align="center" nowrap class="filets">\s*<font size="1">\s*([\d:\.]+)&nbsp;</font></td>\s*' + \
+            '<td align="center" nowrap class="filets">\s*<font size="1">\s*([\d:\.]+)&nbsp;</font></td>\s*' + \
+            '<td align="center" nowrap class="filets">\s*<font size="1"><b>\s*([\d:\.]+)\s*&nbsp;</b></font></td>')
+    try:
+        content = urllib2.urlopen(url).read()
+        return map(convert, regex.findall(content))
+    except Exception, e:
+        #logging.exception('Could not get results', e)
+        return ()
 
 def results(rally, ss = 0):
-    name = rally.get_import_name()
-    ctype = rally.champ.championship_type
-    if ctype == 'Official':
-        return official_results(name, ss)
-    if ctype == 'Unofficial':
-        return express_results(name, ss)
-    if ctype == 'Public':
+    if rally.champ.is_official():
+        return official_results(rally.get_import_name(), ss)
+    if rally.champ.is_unofficial():
+        return express_results(rally.get_import_name(), ss)
+    if rally.champ.is_public():
         return public_results(rally, ss)
     return ()
 
 def live_results(rally, ss = 0):
-    name = rally.get_import_name()
-    if rally.champ.championship_type == 'Public':
-        return public_results(name, ss)
+    if rally.champ.is_public():
+        return public_results(rally, ss)
 
+    name = rally.get_import_name()
     if rally.leg_count > 1:
         leg_name = '%s Leg %s' % (name, rally.get_leg_for_stage(ss))
     else:
