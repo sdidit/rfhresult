@@ -251,7 +251,7 @@ def merge_result(final_result, result):
         pid = r.plugin_id
         # first session done by driver is the one that counts, no retries
         if not final_result.get(pid):
-            final_result[pid] = result
+            final_result[pid] = r
 
 def public_results(rally, ss = 0):
     try:

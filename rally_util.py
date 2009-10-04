@@ -226,7 +226,8 @@ class Context(object):
             raw_results = self.rally.get_results(self.stage)
         else:
             raw_results = PLUGINS[self.champ.plugin].results(self.rally, self.stage)
-            if raw_results:
+            # do not import before rally is finished
+            if raw_results and self.rally.is_finished():
                 self.rally.import_results(self.stage, raw_results)
                 if not self.stage:
                     # todo: only flush cached standings
