@@ -287,10 +287,14 @@ class RallyImageImportHandler(webapp.RequestHandler):
     def post(self, champ_id, obj_id):
         rally = models.Rally.get(obj_id)
         data = self.request.POST.get('image')
-        if data is not None:
+        if data:
             if rally.import_image(data.file.read()):
                 rally.image_link = None
                 rally.put()
+        else:
+            # clear image
+            rally.image_data = None
+            rally.put()
         self.redirect('/admin/champ/' + champ_id + '/rally/' + obj_id + '/')
 
 class ImportRallyHandler(webapp.RequestHandler):
