@@ -309,8 +309,11 @@ class Rally(MyModel):
             self.end_date = roadbook.edate
         elif not self.end_date:
             self.end_date = self.start_date
-        if roadbook.img_link:
+        if roadbook.img_link and not self.image_data:
             self.image_link = roadbook.img_link
+            self.import_image()
+        if self.champ.is_public():
+            self.leg_count = 1
         self.stage_count = len(roadbook.stages)
         self.put()
         self.import_stages(roadbook.stages)
