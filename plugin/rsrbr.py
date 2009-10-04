@@ -240,17 +240,18 @@ def single_public_stage_result(rally, session, ss):
     content = urllib2.urlopen(url).read()
     return map(convert, regex.findall(content))
 
-def merge_result(final_result, result):
-    for r in result:
-        pid = r.plugin_id
-        if not final_result.get(pid):
-            final_result[pid] = result
-
 def single_public_result(rally, session, ss):
     if ss == 0:
         return single_public_rally_result(rally, session)
     else:
         return single_public_stage_result(rally, session, ss)
+
+def merge_result(final_result, result):
+    for r in result:
+        pid = r.plugin_id
+        # first session done by driver is the one that counts, no retries
+        if not final_result.get(pid):
+            final_result[pid] = result
 
 def public_results(rally, ss = 0):
     try:
