@@ -48,11 +48,11 @@ class Result(object):
         self.diff_prev = time_util.format_time(self.d2)
 
     def __cmp__(self, r):
-        c = r.t3 - self.t3
+        c = self.t3 - r.t3
         if not c:
-            c = r.t2 - self.t2
+            c = self.t2 - r.t2
             if not c:
-                c = r.t1 - self.t1
+                c = self.t1 - r.t1
                 if not c:
                     return cmp(self.name, r.name)
         return c
