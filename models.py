@@ -47,6 +47,16 @@ class Result(object):
         self.diff_first = time_util.format_time(self.d1)
         self.diff_prev = time_util.format_time(self.d2)
 
+    def __cmp__(self, r):
+        c = r.t3 - self.t3
+        if not c:
+            c = r.t2 - self.t2
+            if not c:
+                c = r.t1 - self.t1
+                if not c:
+                    return cmp(self.name, r.name)
+        return c
+
     def csv_values(self):
         return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time, self.diff_first, self.diff_prev)
 
@@ -238,8 +248,11 @@ class Rally(MyModel):
             result.delete()
         super(Rally, self).delete()
 
-    def get_import_name(self):
-        return self.import_name or self.name
+    def get_import_name(self, session = 0):
+        name = self.import_name or self.name
+        if session:
+            name += str(session)
+        return name
 
     def stages(self):
         return self.stage_set.order('nr')
