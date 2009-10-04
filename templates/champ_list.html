@@ -8,7 +8,7 @@
     <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
       <td><a href="{{ champ.key }}/results/?filter=1">{{ champ.name|escape }}</a></td>
       <td>{{ champ.plugin|escape }}</td>
-      <td>{{ champ.car_classes|join:", "|escape }}</td>
+      <td>{% if champ.fixed_car %}{{ champ.car_classes|first|escape }} {{ champ.fixed_car|escape }}{% else %}{{ champ.car_classes|join:", "|escape }}{% endif %}</td>
     </tr>
   {% endfor %}
 </table>
