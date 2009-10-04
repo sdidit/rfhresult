@@ -16,6 +16,7 @@
 {% endfor %}
 </p>
 
+{% if not champ.fixed_car %}
 <p class="navclass">
 <b>class</b>:
 {% if class %}
@@ -32,5 +33,6 @@
   {% endifequal %}
 {% endfor %}
 </p>
+{% endif %}
 
 {% endblock %}

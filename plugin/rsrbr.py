@@ -101,7 +101,6 @@ def official_results(name, ss = 0):
             return
     n = name.replace(' ', '_')
     if ss == 0:
-        # plugin_id, country/name, car, group, class, time
         def convert_rally(result):
             plugin_id, country, name, car, group, cls, time = result
             pack = group + cls
@@ -203,10 +202,12 @@ def express_results(name, ss = 0):
 def public_results(rally, ss = 0):
     name = rally.get_import_name()
     if ss == 0:
-        # plugin_id, country/name, car, group, class, time
+        pack = rally.champ.car_classes[0]
+        car = rally.champ.fixed_car
+
         def convert_rally(result):
             plugin_id, country, name, time = result
-            return Result(_decode(plugin_id), _decode(name), parse_country(country), None, None, time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+            return Result(_decode(plugin_id), _decode(name), parse_country(country), pack, car, time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
 
         convert = convert_rally
         url = '%s?rallye=%s' % (public_rally_url, urllib.quote(name))

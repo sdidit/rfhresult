@@ -95,6 +95,7 @@ class Champ(MyModel):
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
     championship_type = db.StringProperty(required = True, choices = ALL_CTYPES, default = 'Official')
     car_classes = db.StringListProperty(default = ALL_CLASSES)
+    fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
     external_link = db.LinkProperty()
     rules_link = db.LinkProperty()
