@@ -380,8 +380,11 @@ class AddBlacklistedDriverHandler(webapp.RequestHandler):
     def post(self, champ_id):
         plugin_id = self.request.POST.get('plugin_id')
         if plugin_id:
+            plugin_ids = plugin_id.split()
             champ = models.Champ.get(champ_id)
-            models.BlacklistedDriver(champ = champ, plugin_id = plugin_id).put()
+            for pid in plugin_ids:
+                spid = pid.strip(',;/|-+_')
+                models.BlacklistedDriver(champ = champ, plugin_id = spid).put()
             rally_util.clear_cache()
         self.redirect('/admin/champ/' + champ_id + '/')
 

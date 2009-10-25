@@ -167,7 +167,7 @@ class Champ(MyModel):
         return set(map(lambda driver: driver.plugin_id, self.blacklisteddriver_set))
 
     def filter_results(self, results, flt):
-        if flt == 1:
+        if flt != 0:
             # filter on our own registered drivers
             plugin_ids = self.participant_plugin_ids()
             results = filter(lambda result: result.plugin_id in plugin_ids, results)
