@@ -140,6 +140,9 @@ class Champ(MyModel):
     def get_driver(self, plugin_id):
         return self.driver_set.filter('plugin_id', plugin_id).get()
 
+    def is_driver_blacklisted(self, plugin_id):
+        return self.blacklisteddriver_set.filter('plugin_id', plugin_id).get() is not None
+
     def participants(self, cls = None):
         drivers = self.driver_set.filter('active', True)
         if cls:
@@ -157,14 +160,23 @@ class Champ(MyModel):
     def get_driver(self, plugin_id):
         return self.plugin_id_driver_map().get(plugin_id)
 
-    def plugin_ids(self):
+    def participant_plugin_ids(self):
         return set(map(lambda driver: driver.plugin_id, self.participants()))
 
+    def blacklisted_plugin_ids(self):
+        return set(map(lambda driver: driver.plugin_id, self.blacklisteddriver_set))
+
     def filter_results(self, results, flt):
-        if flt != 0:
+        if flt == 1:
             # filter on our own registered drivers
-            plugin_ids = self.plugin_ids()
+            plugin_ids = self.participant_plugin_ids()
             results = filter(lambda result: result.plugin_id in plugin_ids, results)
+
+        # exclude drivers on blacklist
+        blacklist = self.blacklisted_plugin_ids()
+        if blacklist:
+            results = filter(lambda result: result.plugin_id not in blacklist, results)
+
         # change name to member name
         for result in results:
             driver = self.get_driver(result.plugin_id)
@@ -198,6 +210,13 @@ class Driver(MyModel):
     def __unicode__(self):
         if self.member:
             return u'%s (%s)' % (self.plugin_id, unicode(self.member))
+        return self.plugin_id
+
+class BlacklistedDriver(MyModel):
+    champ = db.ReferenceProperty(Champ, required = True)
+    plugin_id = db.StringProperty()
+
+    def __unicode__(self):
         return self.plugin_id
 
 class Rally(MyModel):

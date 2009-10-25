@@ -376,6 +376,24 @@ class EditStageHandler(webapp.RequestHandler):
             self.render_form(form)
 
 
+class AddBlacklistedDriverHandler(webapp.RequestHandler):
+    def post(self, champ_id):
+        plugin_id = self.request.POST.get('plugin_id')
+        if plugin_id:
+            champ = models.Champ.get(champ_id)
+            models.BlacklistedDriver(champ = champ, plugin_id = plugin_id).put()
+            rally_util.clear_cache()
+        self.redirect('/admin/champ/' + champ_id + '/')
+
+class DeleteBlacklistedDriverHandler(webapp.RequestHandler):
+    def get(self, champ_id, obj_id):
+        obj = models.BlacklistedDriver.get(obj_id)
+        if obj:
+            obj.delete()
+            rally_util.clear_cache()
+        self.redirect('/admin/champ/' + champ_id + '/')
+
+
 class AddDriverHandler(ChampSubFormHandler):
     def render_form(self, form, champ):
         super(AddDriverHandler, self).render_form(form, champ, 'driver_add.html', 'Add Driver')

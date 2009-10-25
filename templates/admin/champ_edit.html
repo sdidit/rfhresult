@@ -30,6 +30,23 @@
 <input type="button" value="Import rally" onclick="self.location='rally/import/'" />
 </p>
 
+<h2>Blacklisted Drivers</h2>
+<table class="object">
+  {% for driver in form.instance.blacklisteddriver_set %}
+    <tr>
+      <td>{{ driver.plugin_id|escape }}</td>
+      <td><input type="button" value="Have mercy" onclick="self.location='blacklist/{{ driver.key }}/delete/'" /></td>
+    </tr>
+  {% endfor %}
+</table>
+<form action="blacklist/add/" method="post">
+  <p>
+  <label for="id_plugin_id">Plugin id:</label>
+  <input type="text" name="plugin_id" value="" id="id_plugin_id" />
+  <input type="submit" value="Blacklist 'em!" name="submit" />
+  </p>
+</form>
+
 <h2>Drivers</h2>
 <table class="object">
   <tr><th>id</th><th>Member</th><th>Plugin ID</th><th>Class</th><th>Active</th></tr>
