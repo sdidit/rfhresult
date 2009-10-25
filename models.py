@@ -137,12 +137,6 @@ class Champ(MyModel):
     def is_public(self):
         return self.championship_type == 'Public'
 
-    def get_driver(self, plugin_id):
-        return self.driver_set.filter('plugin_id', plugin_id).get()
-
-    def is_driver_blacklisted(self, plugin_id):
-        return self.blacklisteddriver_set.filter('plugin_id', plugin_id).get() is not None
-
     def participants(self, cls = None):
         drivers = self.driver_set.filter('active', True)
         if cls:
@@ -165,6 +159,16 @@ class Champ(MyModel):
 
     def blacklisted_plugin_ids(self):
         return set(map(lambda driver: driver.plugin_id, self.blacklisteddriver_set))
+
+    def get_blacklisted_driver(self, plugin_id):
+        return self.blacklisteddriver_set.filter('plugin_id', plugin_id).get()
+
+    def blacklist(self, plugin_ids):
+        for plugin_id in plugin_ids:
+            driver = self.get_blacklisted_driver(plugin_id)
+            if driver is None:
+                driver = BlacklistedDriver(champ = self, plugin_id = plugin_id)
+                driver.put()
 
     def filter_results(self, results, flt):
         if flt != 0:
