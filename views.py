@@ -3,13 +3,23 @@ from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
 from google.appengine.api import users
 from google.appengine.api import mail
+from google.appengine.api import xmpp
 from django.core.paginator import ObjectPaginator, InvalidPage
 import settings
 import models
 import forms
 import rally_util
 import time_util
+import logging
 
+def send_xmpp_message(msg):
+    user_address = settings.ADMIN_EMAIL
+    if xmpp.get_presence(user_address):
+        status_code = xmpp.send_message(user_address, msg)
+        if status_code != xmpp.NO_ERROR:
+            logging.error('XMPP failed with status ' + str(status_code))
+    #else:
+        #xmpp.send_invite(user_address)
 
 def context(request, champ = None, rally = None):
     cls = request.get('class')
@@ -88,6 +98,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
         ctx = context(self.request, champ)
+        send_xmpp_message("Someone is looking at the standings: " + str(self.request.remote_addr))
         self.response.out.write(template.render(
             settings.template_path('champ_standings.html'), ctx.props({
                 'title': unicode(champ),

@@ -71,6 +71,8 @@ def reimport_rally(rally):
         rally.import_stages(roadbook.stages)
     return True
 
+def parse_plugin_ids(ids):
+    return map(lambda pid: pid.strip(',;/|-+_'), ids.split())
 
 class Context(object):
     def __init__(self, champ, rally, stage, cls, flt):

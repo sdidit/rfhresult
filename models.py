@@ -449,6 +449,11 @@ class Rally(MyModel):
         self.imported_results = []
         self.put()
 
+    def delete_driver_results(self, plugin_ids):
+        results = self.rawresult_set.filter('plugin_id IN', plugin_ids)
+        for result in results:
+            result.delete()
+
     def __unicode__(self):
         return self.name
 

@@ -198,10 +198,10 @@ class EditChampHandler(webapp.RequestHandler):
                 'rallies': form.instance.rallies(),
                 'drivers': form.instance.driver_set.order('plugin_id'),
             })))
-    def get(self, obj_id):
-        self.render_form(admin_forms.ChampForm(instance = models.Champ.get(obj_id)))
-    def post(self, obj_id):
-        form = admin_forms.ChampForm(self.request.POST, instance = models.Champ.get(obj_id))
+    def get(self, champ_id):
+        self.render_form(admin_forms.ChampForm(instance = models.Champ.get(champ_id)))
+    def post(self, champ_id):
+        form = admin_forms.ChampForm(self.request.POST, instance = models.Champ.get(champ_id))
         if form.is_valid():
             form.save()
             self.redirect('/admin/champ/')
@@ -209,15 +209,15 @@ class EditChampHandler(webapp.RequestHandler):
             self.render_form(form)
 
 class DeleteChampHandler(webapp.RequestHandler):
-    def get(self, obj_id):
-        obj = models.Champ.get(obj_id)
+    def get(self, champ_id):
+        obj = models.Champ.get(champ_id)
         self.response.out.write(template.render(
             settings.admin_template_path('champ_delete.html'), create_props({
                 'title': 'Admin Console - Delete Championship',
                 'object': obj,
             })))
-    def post(self, obj_id):
-        obj = models.Champ.get(obj_id)
+    def post(self, champ_id):
+        obj = models.Champ.get(champ_id)
         if obj:
             obj.delete()
         self.redirect('/admin/champ/')
@@ -262,10 +262,10 @@ class EditRallyHandler(webapp.RequestHandler):
                 'stages': form.instance.stages(),
                 'image_width': models.RALLY_IMAGE_WIDTH,
             })))
-    def get(self, champ_id, obj_id):
-        self.render_form(admin_forms.RallyForm(instance = models.Rally.get(obj_id)))
-    def post(self, champ_id, obj_id):
-        form = admin_forms.RallyForm(self.request.POST, instance = models.Rally.get(obj_id))
+    def get(self, champ_id, rally_id):
+        self.render_form(admin_forms.RallyForm(instance = models.Rally.get(rally_id)))
+    def post(self, champ_id, rally_id):
+        form = admin_forms.RallyForm(self.request.POST, instance = models.Rally.get(rally_id))
         if form.is_valid():
             rally = form.save(commit = False)
             rally.import_image()
@@ -277,15 +277,15 @@ class EditRallyHandler(webapp.RequestHandler):
             self.render_form(form)
 
 class RallyImageHandler(webapp.RequestHandler):
-    def get(self, champ_id, obj_id):
-        rally = models.Rally.get(obj_id)
+    def get(self, champ_id, rally_id):
+        rally = models.Rally.get(rally_id)
         if rally.image_data:
             self.response.headers['Content-Type'] = models.RALLY_IMAGE_CONTENT_TYPE
             self.response.out.write(rally.image_data)
 
 class RallyImageImportHandler(webapp.RequestHandler):
-    def post(self, champ_id, obj_id):
-        rally = models.Rally.get(obj_id)
+    def post(self, champ_id, rally_id):
+        rally = models.Rally.get(rally_id)
         data = self.request.POST.get('image')
         if data:
             if rally.import_image(data.file.read()):
@@ -295,7 +295,7 @@ class RallyImageImportHandler(webapp.RequestHandler):
             # clear image
             rally.image_data = None
             rally.put()
-        self.redirect('/admin/champ/' + champ_id + '/rally/' + obj_id + '/')
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
 class ImportRallyHandler(webapp.RequestHandler):
     def render_form(self, champ, name = '', error = None):
@@ -326,31 +326,40 @@ class ReimportRallyHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
         rally_util.import_rally(rally)
-        self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
 class ReimportStagesHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
         rally_util.reimport_rally(rally)
-        self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
 class ClearRallyResultsHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
         rally.clear_results()
-        self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
+class DeleteRallyDriverResultsHandler(webapp.RequestHandler):
+    def post(self, champ_id, rally_id):
+        rally = models.Rally.get(rally_id)
+        plugin_id = self.request.POST.get('plugin_id')
+        if plugin_id:
+            plugin_ids = rally_util.parse_plugin_ids(plugin_id)
+            rally.delete_driver_results(plugin_ids)
+            rally_util.clear_cache()
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
 class DeleteRallyHandler(AdminFormHandler):
-    def get(self, champ_id, obj_id):
-        obj = models.Rally.get(obj_id)
+    def get(self, champ_id, rally_id):
+        obj = models.Rally.get(rally_id)
         self.response.out.write(template.render(
             settings.admin_template_path('rally_delete.html'), create_props({
                 'title': 'Admin Console - Delete Rally',
                 'object': obj,
             })))
-    def post(self, champ_id, obj_id):
-        obj = models.Rally.get(obj_id)
+    def post(self, champ_id, rally_id):
+        obj = models.Rally.get(rally_id)
         if obj:
             obj.delete()
         self.redirect('/admin/champ/' + champ_id + '/')
@@ -365,10 +374,10 @@ class EditStageHandler(webapp.RequestHandler):
                 'rally': form.instance.rally,
                 'champ': form.instance.rally.champ,
             })))
-    def get(self, champ_id, rally_id, obj_id):
-        self.render_form(admin_forms.StageForm(instance = models.Stage.get(obj_id)))
-    def post(self, champ_id, rally_id, obj_id):
-        form = admin_forms.StageForm(self.request.POST, instance = models.Stage.get(obj_id))
+    def get(self, champ_id, rally_id, stage_id):
+        self.render_form(admin_forms.StageForm(instance = models.Stage.get(stage_id)))
+    def post(self, champ_id, rally_id, stage_id):
+        form = admin_forms.StageForm(self.request.POST, instance = models.Stage.get(stage_id))
         if form.is_valid():
             form.save()
             self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
@@ -380,9 +389,9 @@ class AddBlacklistedDriverHandler(webapp.RequestHandler):
     def post(self, champ_id):
         plugin_id = self.request.POST.get('plugin_id')
         if plugin_id:
-            plugin_ids = plugin_id.split()
+            plugin_ids = rally_util.parse_plugin_ids(plugin_id)
             champ = models.Champ.get(champ_id)
-            champ.blacklist(map(lambda pid: pid.strip(',;/|-+_'), plugin_ids))
+            champ.blacklist(plugin_ids)
             rally_util.clear_cache()
         self.redirect('/admin/champ/' + champ_id + '/')
 
