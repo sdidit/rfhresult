@@ -253,7 +253,8 @@ class Context(object):
 
     def _process_results(self, results):
         # filter on car class
-        results = filter(lambda result: not self.cls or self.cls == result.car_class, results)
+        if self.cls:
+            results = filter(lambda result: self.cls == result.car_class, results)
         # filter on participant filter
         results = self.champ.filter_results(results, self.flt)
         return results and self._calc_result_points(list(results))

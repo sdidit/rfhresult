@@ -5,7 +5,7 @@ from google.appengine.ext import webapp
 from models import is_current_user_result_manager
 import settings
 import manager_views
-        
+
 def main():
     application = webapp.WSGIApplication([
         ('/manager/rally/(.*)/', manager_views.RallyHandler),
