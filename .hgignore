@@ -4,5 +4,6 @@ syntax: glob
 *.wpr
 *.bat
 *.db
+*.sql3
 *~
 index.yaml

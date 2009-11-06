@@ -44,4 +44,5 @@ skip_files: |
  (.*\.wpr)|
  (test.*\.py)|
  (.*\.db)|
+ (.*\.sql3)|
  )$
