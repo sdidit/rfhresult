@@ -98,7 +98,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
         ctx = context(self.request, champ)
-        send_xmpp_message("Someone is looking at the standings: " + str(self.request.remote_addr))
+        send_xmpp_message("Someone is looking at the %s (%s) standings: %s" % (champ, ctx, str(self.request.remote_addr)))
         self.response.out.write(template.render(
             settings.template_path('champ_standings.html'), ctx.props({
                 'title': unicode(champ),

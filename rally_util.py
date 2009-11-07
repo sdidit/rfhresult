@@ -82,6 +82,9 @@ class Context(object):
         self.cls = cls
         self.flt = flt
 
+    def __str__(self):
+        return 'stage %s, class %s, filter %s' % (self.stage, self.cls, self.flt)
+    
     def props(self, more_props):
         p = models.base_props()
         # class and filter are globally available, even if not used
@@ -171,7 +174,8 @@ class Context(object):
                         ds.name = result.name
                         ds.country = result.country
                         standings[plugin_id] = ds
-                    ds.rally_points[r].points = result.points  # points
+                    rally_points = ds.rally_points[r]
+                    rally_points.points = result.points  # points
         self.rally = None
 
         # calculate total points, including the best relevant rally results only

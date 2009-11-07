@@ -51,6 +51,8 @@ from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
 
 import settings
+from admin_views import create_props
+
 
 # Set to True if stack traces should be shown in the browser, etc.
 _DEBUG = True
@@ -192,7 +194,7 @@ class FrontPageHandler(webapp.RequestHandler):
              'session': str(session_key),
              'title': 'Interactive Shell',
              }
-    rendered = webapp.template.render(template_file, vars, debug=_DEBUG)
+    rendered = webapp.template.render(template_file, create_props(vars), debug=_DEBUG)
     self.response.out.write(rendered)
 
 
