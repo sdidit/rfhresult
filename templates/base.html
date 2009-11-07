@@ -17,9 +17,9 @@
       {% if user %}Welcome, <strong>{{ user }}</strong>
         {% if admin %} | <a href="/admin/">Admin console</a>{% endif %}
         {% if result_manager %} | <a href="/manager/">Enter Results</a>{% endif %}
-        | <a href="/logout/">Sign out</a>
+        | <a href="{{ logout_url }}">Sign out</a>
       {% else %}
-        <a href="/login/">Sign in</a>
+        <a href="{{ login_url }}">Sign in</a>
       {% endif %}
     {% endblock %}
     </div>
