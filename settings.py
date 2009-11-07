@@ -13,6 +13,9 @@ def template_path(tmpl):
 def admin_template_path(tmpl):
     return os.path.join(TEMPLATE_ROOT, 'admin', tmpl)
 
+def shell_template_path(tmpl):
+    return os.path.join(TEMPLATE_ROOT, 'shell', tmpl)
+
 def manager_template_path(tmpl):
     return os.path.join(TEMPLATE_ROOT, 'manager', tmpl)
 

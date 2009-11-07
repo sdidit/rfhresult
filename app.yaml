@@ -29,6 +29,9 @@ handlers:
 - url: /(manager)/.*
   script: \1.py
   login: required
+- url: /(shell)/.*
+  script: \1.py
+  login: admin
 - url: /.*
   script: main.py
 
