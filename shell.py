@@ -194,7 +194,7 @@ class FrontPageHandler(webapp.RequestHandler):
              'session': str(session_key),
              'title': 'Interactive Shell',
              }
-    rendered = webapp.template.render(template_file, create_props(vars), debug=_DEBUG)
+    rendered = webapp.template.render(template_file, create_props(self.request, vars), debug=_DEBUG)
     self.response.out.write(rendered)
 
 

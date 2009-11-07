@@ -12,6 +12,16 @@ import rally_util
 import time_util
 import logging
 
+
+def create_props(request, ctx = None, more_props = None):
+    p = models.extended_props(request)
+    if ctx:
+        p.update(ctx.props())
+    if more_props:
+        p.update(more_props)
+    return p
+
+
 def send_xmpp_message(msg):
     user_address = settings.ADMIN_EMAIL
     if xmpp.get_presence(user_address):
@@ -46,8 +56,7 @@ def context(request, champ = None, rally = None):
 class PageNotFoundHandler(webapp.RequestHandler):
     def get(self):
         self.error(404)
-        p = models.base_props()
-        p['title'] = 'Page Not Found'
+        p = create_props(self.request, None, {'title': 'Page Not Found'})
         self.response.out.write(template.render(settings.template_path('404.html'), p))
 
 class LogoutHandler(webapp.RequestHandler):
@@ -61,16 +70,16 @@ class LoginHandler(webapp.RequestHandler):
 
 class MainHandler(webapp.RequestHandler):
     def get(self):
-        p = models.base_props()
-        p['title'] = 'Rallying For Holland Results'
-        p['in_progress'] = models.Rally.rallies_in_progress()
-        p['future'] = models.Rally.rallies_in_future().fetch(3)
-        self.response.out.write(template.render(settings.template_path('main.html'), p))
+        self.response.out.write(template.render(settings.template_path('main.html'), create_props(self.request, None, {
+            'title': 'Rallying For Holland Results',
+            'in_progress': models.Rally.rallies_in_progress(),
+            'future': models.Rally.rallies_in_future().fetch(3),
+        })))
 
 class MemberListHandler(webapp.RequestHandler):
     def get(self):
         ctx = context(self.request)
-        self.response.out.write(template.render(settings.template_path('member_list.html'), ctx.props({
+        self.response.out.write(template.render(settings.template_path('member_list.html'), create_props(self.request, ctx, {
                 'title': 'Members',
                 'objects': models.Member.all().order('name'),
             })))
@@ -82,7 +91,7 @@ class MemberHandler(webapp.RequestHandler):
         drivers = filter(lambda d: not d.champ.hidden, member.driver_set.filter('active', True).order('champ'))
         for driver in drivers:
             driver.pos = ctx.driver_pos_s(driver)
-        self.response.out.write(template.render(settings.template_path('member.html'), ctx.props({
+        self.response.out.write(template.render(settings.template_path('member.html'), create_props(self.request, ctx, {
                 'title': unicode(member),
                 'object': member,
                 'drivers': drivers,
@@ -90,8 +99,7 @@ class MemberHandler(webapp.RequestHandler):
 
 class ChampListHandler(webapp.RequestHandler):
     def get(self):
-        p = models.base_props()
-        p['title'] = 'Championships'
+        p = create_props(self.request, None, {'title': 'Championships'})
         self.response.out.write(template.render(settings.template_path('champ_list.html'), p))
 
 class ChampStandingsHandler(webapp.RequestHandler):
@@ -100,7 +108,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
         ctx = context(self.request, champ)
         send_xmpp_message("Someone is looking at the %s (%s) standings: %s" % (champ, ctx, str(self.request.remote_addr)))
         self.response.out.write(template.render(
-            settings.template_path('champ_standings.html'), ctx.props({
+            settings.template_path('champ_standings.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
                 'rallies': champ.rallies(),
                 'standings': ctx.cached_standings(),
@@ -117,7 +125,7 @@ class ChampDriversHandler(webapp.RequestHandler):
         champ = models.Champ.get(obj_id)
         ctx = context(self.request, champ)
         self.response.out.write(template.render(
-            settings.template_path('champ_drivers.html'), ctx.props({
+            settings.template_path('champ_drivers.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
                 'filters': (models.FILTER_RFH,), # override with only RFH filter
                 'rallies': champ.rallies(),
@@ -129,7 +137,7 @@ class ChampResultsHandler(webapp.RequestHandler):
         champ = models.Champ.get(obj_id)
         ctx = context(self.request, champ)
         self.response.out.write(template.render(
-            settings.template_path('champ_results.html'), ctx.props({
+            settings.template_path('champ_results.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
                 'rallies': champ.rallies(),
             })))
@@ -141,7 +149,7 @@ class RallyHandler(webapp.RequestHandler):
         champ = rally.champ
         ctx = context(self.request, champ, rally)
         self.response.out.write(template.render(
-            settings.template_path('rally_roadbook.html'), ctx.props({
+            settings.template_path('rally_roadbook.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
             })))
 
@@ -154,7 +162,7 @@ class RallyResultsHandler(webapp.RequestHandler):
         # get results from plugin site
         results = ctx.cached_results()
         self.response.out.write(template.render(
-            settings.template_path('rally_results.html'), ctx.props({
+            settings.template_path('rally_results.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
                 'results': results,
                 'provisional': False,
@@ -169,7 +177,7 @@ class RallyLiveResultsHandler(webapp.RequestHandler):
             # get results from plugin site
             results = ctx.live_results()
             self.response.out.write(template.render(
-                settings.template_path('rally_results.html'), ctx.props({
+                settings.template_path('rally_results.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
                     'results': results,
                     'provisional': True,

@@ -47,7 +47,6 @@ class DriverStandings(object):
         return 0
 
 
-
 def clear_cache():
     memcache.flush_all()
 
@@ -74,6 +73,7 @@ def reimport_rally(rally):
 def parse_plugin_ids(ids):
     return map(lambda pid: pid.strip(',;/|-+_'), ids.split())
 
+
 class Context(object):
     def __init__(self, champ, rally, stage, cls, flt):
         self.champ = champ
@@ -85,9 +85,9 @@ class Context(object):
     def __str__(self):
         return 'stage %s, class %s, filter %s' % (self.stage, self.cls, self.flt)
     
-    def props(self, more_props):
-        p = models.base_props()
+    def props(self):
         # class and filter are globally available, even if not used
+        p = {}
         p['class'] = self.cls
         p['filter'] = self.flt
         if self.champ:
@@ -99,7 +99,6 @@ class Context(object):
                 p['nextstage'] = self.next_stage()
                 if self.stage:
                     p['stage_obj'] = self.get_stage_obj()
-        p.update(more_props)
         return p
 
     def prev_stage(self):

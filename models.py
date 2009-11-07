@@ -524,13 +524,18 @@ class RawResult(MyModel):
 def is_current_user_result_manager():
     return False #ResultManager.all().filter('user', users.get_current_user()).get() is not None
 
-def base_props():
+def base_props(request):
     return {
         'user': users.get_current_user(),
         'admin': users.is_current_user_admin(),
         'result_manager': is_current_user_result_manager(),
+        'login_url': users.create_login_url(request.uri),
+        'logout_url': users.create_logout_url(request.uri),
         'now': time_util.now_str(),
-        'filters': ALL_FILTERS,
-        'champs': Champ.visible_champs(),
     }
 
+def extended_props(request):
+    p = base_props(request)
+    p['filters'] = ALL_FILTERS
+    p['champs'] = Champ.visible_champs()
+    return p
