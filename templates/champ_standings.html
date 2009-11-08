@@ -3,7 +3,22 @@
 {% block champ_sub %}
 {{ block.super }}
 
-<h2>{% if class %}{{ class }}{% else %}Overall{% endif %} standings</h2>
+<h2>{% if champ.closed %}Final {% endif %}{% if class %}{{ class }}{% else %}Overall{% endif %} Standings</h2>
+{% if top3 %}
+  <table class="top3">
+    <tr>
+    {% for d in top3 %}
+      <td class="trophy">{% if forloop.counter|divisibleby:3 %}<img src="/images/third.png"/>{% else %}{% if forloop.counter|divisibleby:2 %}<img src="/images/second.png"/>{% else %}<img src="/images/first.png"/>{% endif %}{% endif %}</td>
+    {% endfor %}
+    </tr>
+    <tr>
+    {% for d in top3 %}
+      <td class="name"><img src="/images/flags/{{ d.country }}.gif" alt="{{ s.country }}"/> <font size="+2">{{ d.name|escape }}</font> with <b>{{ d.points }}</b> points</td>
+    {% endfor %}
+    </tr>
+  </table>
+{% endif %}
+
 {% if standings %}
 {% if champ.relevant_rally_count %}
   <p>Total points include the best {{ champ.relevant_rally_count }} rally results of each participant.</p>

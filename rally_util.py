@@ -140,8 +140,11 @@ class Context(object):
                 return ds
         return None
 
+    def top_three(self):
+        return map(lambda ds: {'name': ds.name, 'country': ds.country, 'points': ds.total}, self.cached_standings()[:3])
+        
     def xml_standings(self):
-        return map(lambda ds: (ds.pos_s, ds.name, ds.country, ds.total), self.cached_standings(ctx))
+        return map(lambda ds: (ds.pos_s, ds.name, ds.country, ds.total), self.cached_standings())
 
     def cached_standings(self):
         key = self.make_standings_key()

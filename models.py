@@ -110,6 +110,7 @@ class Champ(MyModel):
     external_link = db.LinkProperty()
     rules_link = db.LinkProperty()
     hidden = db.BooleanProperty(default = False)
+    closed = db.BooleanProperty(default = False)
     #points = db.ListProperty(int)
 
     plugin_id_driver = None
