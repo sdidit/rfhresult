@@ -14,8 +14,9 @@ table.standings th.past { background-color:#6e6; }
 table.standings th.future { background-color:#f64; font-style:italic; }
 table.standings td.points { text-align:right; }
 table.standings td.scrap_points { text-align:right; text-decoration:line-through; color:#a00; }
-table.top3 { background-color:#fff; width:100%; border:1px solid black; }
-table.top3 td.trophy { text-align:center; vertical-align:bottom; border:none; }
-table.top3 td.name { text-align:center; vertical-align:middle; border:none; padding:20px; }
+table.top3 { background-color:#fff; border:1px solid black; }
+table.top3 td { text-align:center; border:none; padding:20px; }
+table.top3 td.trophy { vertical-align:bottom; }
+table.top3 td.name { vertical-align:middle; }
 .current { background-color:#fdb; }
 .future { background-color:#dfb; }

@@ -13,7 +13,7 @@
     </tr>
     <tr>
     {% for d in top3 %}
-      <td class="name"><img src="/images/flags/{{ d.country }}.gif" alt="{{ s.country }}"/> <font size="+2">{{ d.name|escape }}</font> with <b>{{ d.points }}</b> points</td>
+      <td class="name"><img src="/images/flags/{{ d.country }}.gif" alt="{{ s.country }}"/> <font size="+1">{{ d.name|escape }}</font><br><b>{{ d.points }}</b> points</td>
     {% endfor %}
     </tr>
   </table>
