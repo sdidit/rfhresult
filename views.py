@@ -117,8 +117,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
                 })))
         except DeadlineExceededError:
             self.response.clear()
-            self.response.set_status(500)
-            self.message("This operation could not be completed in time...")
+	    self.response.set_status(500, "This operation could not be completed in time...")
             
 # redirects to new url
 class RawChampStandingsHandler(webapp.RequestHandler):
@@ -174,8 +173,7 @@ class RallyResultsHandler(webapp.RequestHandler):
                 })))
         except DeadlineExceededError:
             self.response.clear()
-            self.response.set_status(500)
-            self.message("This operation could not be completed in time...")
+	    self.response.set_status(500, "This operation could not be completed in time...")
 
 class RallyLiveResultsHandler(webapp.RequestHandler):
     def get(self, rally_id):
@@ -192,8 +190,7 @@ class RallyLiveResultsHandler(webapp.RequestHandler):
                     })))
             except DeadlineExceededError:
                 self.response.clear()
-                self.response.set_status(500)
-                self.message("This operation could not be completed in time...")
+		self.response.set_status(500, "This operation could not be completed in time...")
         else:
             self.error(404)
 
