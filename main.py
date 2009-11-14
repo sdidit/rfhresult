@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 
-import wsgiref.handlers
+from wsgiref.handlers import CGIHandler
 from google.appengine.ext import webapp
-import settings
+from settings import DEBUG
 import views
 
 def main():
@@ -24,11 +24,11 @@ def main():
         ('/champ/', views.ChampListHandler),
         ('/member/(.*)/', views.MemberHandler),
         ('/member/', views.MemberListHandler),
-        ('/login/', views.LoginHandler),
-        ('/logout/', views.LogoutHandler),
+        ('/login/', views.LoginHandler), #unused
+        ('/logout/', views.LogoutHandler), #unused
         ('/.*', views.PageNotFoundHandler),
-        ], debug = settings.DEBUG)
-    wsgiref.handlers.CGIHandler().run(application)
+        ], debug = DEBUG)
+    CGIHandler().run(application)
 
 if __name__ == '__main__':
     main()
