@@ -15,6 +15,7 @@ class Points(object):
         self.points = 0
         self.relevant = False
         self.nr = nr
+        self.present = False
 
     def __cmp__(self, p):
         c = self.points - p.points
@@ -177,7 +178,8 @@ class Context(object):
                         ds.country = result.country
                         standings[plugin_id] = ds
                     rally_points = ds.rally_points[r]
-                    rally_points.points = result.points  # points
+                    rally_points.points = result.points
+                    rally_points.present = True     # driver was there
         self.rally = None
 
         # calculate total points, including the best relevant rally results only

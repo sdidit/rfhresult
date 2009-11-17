@@ -5,6 +5,7 @@ from google.appengine.api import users
 from google.appengine.api import mail
 from google.appengine.api import xmpp
 from django.core.paginator import ObjectPaginator, InvalidPage
+from google.appengine.runtime import DeadlineExceededError
 import settings
 import models
 import forms
@@ -80,9 +81,9 @@ class MemberListHandler(webapp.RequestHandler):
     def get(self):
         ctx = context(self.request)
         self.response.out.write(template.render(settings.template_path('member_list.html'), create_props(self.request, ctx, {
-                'title': 'Members',
-                'objects': models.Member.all().order('name'),
-            })))
+            'title': 'Members',
+            'objects': models.Member.all().order('name'),
+        })))
 
 class MemberHandler(webapp.RequestHandler):
     def get(self, obj_id):
@@ -92,10 +93,10 @@ class MemberHandler(webapp.RequestHandler):
         for driver in drivers:
             driver.pos = ctx.driver_pos_s(driver)
         self.response.out.write(template.render(settings.template_path('member.html'), create_props(self.request, ctx, {
-                'title': unicode(member),
-                'object': member,
-                'drivers': drivers,
-            })))
+            'title': unicode(member),
+            'object': member,
+            'drivers': drivers,
+        })))
 
 class ChampListHandler(webapp.RequestHandler):
     def get(self):
@@ -117,8 +118,8 @@ class ChampStandingsHandler(webapp.RequestHandler):
                 })))
         except DeadlineExceededError:
             self.response.clear()
-	    self.response.set_status(500, "This operation could not be completed in time...")
-            
+            self.response.set_status(500, "This operation could not be completed in time...")
+
 # redirects to new url
 class RawChampStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
@@ -173,7 +174,7 @@ class RallyResultsHandler(webapp.RequestHandler):
                 })))
         except DeadlineExceededError:
             self.response.clear()
-	    self.response.set_status(500, "This operation could not be completed in time...")
+            self.response.set_status(500, "This operation could not be completed in time...")
 
 class RallyLiveResultsHandler(webapp.RequestHandler):
     def get(self, rally_id):
@@ -190,7 +191,7 @@ class RallyLiveResultsHandler(webapp.RequestHandler):
                     })))
             except DeadlineExceededError:
                 self.response.clear()
-		self.response.set_status(500, "This operation could not be completed in time...")
+                self.response.set_status(500, "This operation could not be completed in time...")
         else:
             self.error(404)
 
@@ -256,34 +257,34 @@ class XMLChampStandingsHandler(webapp.RequestHandler):
 #gadget = """
 #<?xml version="1.0" encoding="UTF-8" ?>
 #<Module>
-  #<ModulePrefs title="_IG_FetchXmlContent Example" scrolling="true"/>
-  #<UserPref name="mycalories" display_name="Calorie limit" default_value="800"/>
-  #<UserPref name="mychoice" display_name="Show Descriptions" datatype="bool" default_value="false"/>
-  #<Content type="html">
+    #<ModulePrefs title="_IG_FetchXmlContent Example" scrolling="true"/>
+    #<UserPref name="mycalories" display_name="Calorie limit" default_value="800"/>
+    #<UserPref name="mychoice" display_name="Show Descriptions" datatype="bool" default_value="false"/>
+    #<Content type="html">
 #<![CDATA[
 
-  #<div id="content_div"></div>
+    #<div id="content_div"></div>
 
-  #<script type="text/javascript">
-  #function displayMenu() {
-      #// XML breakfast menu data
-	  #var url = "http://rfhresult.appspot.com/champ/aglyZmhyZXN1bHRyDAsSBUNoYW1wGPMHDA/xml/standings.xml?class=&filter=1&num=10";
+    #<script type="text/javascript">
+    #function displayMenu() {
+    #// XML breakfast menu data
+            #var url = "http://rfhresult.appspot.com/champ/aglyZmhyZXN1bHRyDAsSBUNoYW1wGPMHDA/xml/standings.xml?class=&filter=1&num=10";
 
-	  #var prefs = new _IG_Prefs(__MODULE_ID__);
-	  #// calorie limit set by user
-	  #var calorieLimit = prefs.getString("mycalories");
-      #var description = prefs.getBool("mychoice");
+            #var prefs = new _IG_Prefs(__MODULE_ID__);
+            #// calorie limit set by user
+            #var calorieLimit = prefs.getString("mycalories");
+    #var description = prefs.getBool("mychoice");
 
-      #_IG_FetchXmlContent(url, function (response) {
-         #if (response == null || typeof(response) != "object" || response.firstChild == null) {
-           #_gel("content_div").innerHTML = "<i>Invalid data.</i>";
-           #return;
+    #_IG_FetchXmlContent(url, function (response) {
+            #if (response == null || typeof(response) != "object" || response.firstChild == null) {
+            #_gel("content_div").innerHTML = "<i>Invalid data.</i>";
+            #return;
         #}
 
-		#// Start building HTML string that will be displayed in <div>.
+                #// Start building HTML string that will be displayed in <div>.
         #// Set the style for the <div>.
-		#var html = "<div style='padding: 5px;background-color: #ccf;font-family:Arial, Helvetica;" +
-                   #"text-align:left;font-size:90%'>";
+                #var html = "<div style='padding: 5px;background-color: #ccf;font-family:Arial, Helvetica;" +
+                    #"text-align:left;font-size:90%'>";
 
         #// Set style for title.
         #html +="<div style='text-align:center; font-size: 120%; color: yellow; " +
@@ -304,8 +305,8 @@ class XMLChampStandingsHandler(webapp.RequestHandler):
         #//
         #// var title = response.getElementsByTagName("champ").item(0).attributes.item(0).nodeValue;
 
-		#// Append the title to the HTML string.
-		#//html += title + "</font></h3>";
+                #// Append the title to the HTML string.
+                #//html += title + "</font></h3>";
 
         #// Append the title to the HTML string.
         #html += title + "</div><br>";
@@ -314,60 +315,60 @@ class XMLChampStandingsHandler(webapp.RequestHandler):
         #var itemList = response.getElementsByTagName("entry");
         #// Loop through all <food> nodes
         #for (var i = 0; i < itemList.length ; i++) {
-		   #// For each <food> node, get child nodes.
-		   #var nodeList = itemList.item(i).childNodes;
-		   #// Loop through child nodes. Extract data from the text nodes that are
-		   #// the children of the associated name, price, and calories element nodes.
-           #for (var j = 0; j < nodeList.length ; j++) {
-             #var node = nodeList.item(j);
-             #if (node.nodeName == "pos") {
-                 #var pos  = node.firstChild.nodeValue;
-             #}
-	     #if (node.nodeName == "name") {
-                 #var name  = node.firstChild.nodeValue;
-             #}
-             #if (node.nodeName == "points") {
-                 #var points  = node.firstChild.nodeValue;
-             #}
-                 #// If the user chose to display descriptions and
-                 #// the nodeName is "#cdata-section", grab the
-                 #// contents of the description CDATA for display.
-                 #if (node.nodeName == "description" && description==true)
-                 #{
+                    #// For each <food> node, get child nodes.
+                    #var nodeList = itemList.item(i).childNodes;
+                    #// Loop through child nodes. Extract data from the text nodes that are
+                    #// the children of the associated name, price, and calories element nodes.
+            #for (var j = 0; j < nodeList.length ; j++) {
+                #var node = nodeList.item(j);
+                #if (node.nodeName == "pos") {
+                    #var pos  = node.firstChild.nodeValue;
+                #}
+                #if (node.nodeName == "name") {
+                    #var name  = node.firstChild.nodeValue;
+                #}
+                #if (node.nodeName == "points") {
+                    #var points  = node.firstChild.nodeValue;
+                #}
+                    #// If the user chose to display descriptions and
+                    #// the nodeName is "#cdata-section", grab the
+                    #// contents of the description CDATA for display.
+                    #if (node.nodeName == "description" && description==true)
+                    #{
                     #if (node.firstChild.nodeName == "#cdata-section")
                         #var data = node.firstChild.nodeValue;
-                 #}
-		      #}
+                    #}
+                        #}
 
-              #// Append extracted data to the HTML string.
-			  #html += "<b>";
-			  #html += pos;
-			  #html += "</b><br>";
-			  #html += "<i>";
-			  #html += name;
-			  #html += "</i><br>";
-              #html += "&emsp;";
-              #html += points;
-              #html += "<br>";
+                #// Append extracted data to the HTML string.
+                            #html += "<b>";
+                            #html += pos;
+                            #html += "</b><br>";
+                            #html += "<i>";
+                            #html += name;
+                            #html += "</i><br>";
+                #html += "&emsp;";
+                #html += points;
+                #html += "<br>";
 
-              #// If user has chosen to display descriptions
-              #if (description==true)
-              #{
-                 #html += "<i>" + data + "</i><br>";
-              #}
+                #// If user has chosen to display descriptions
+                #if (description==true)
+                #{
+                    #html += "<i>" + data + "</i><br>";
+                #}
 
         #}
         #html += "</div>";
 
-		#// Display HTML string in <div>
-		#_gel('content_div').innerHTML = html;
-	 #});
-  #}
+                #// Display HTML string in <div>
+                #_gel('content_div').innerHTML = html;
+            #});
+    #}
 
-  #_IG_RegisterOnloadHandler(displayMenu);
-  #</script>
+    #_IG_RegisterOnloadHandler(displayMenu);
+    #</script>
 
-  #]]>
-  #</Content>
-  #</Module>
+    #]]>
+    #</Content>
+    #</Module>
 #"""
