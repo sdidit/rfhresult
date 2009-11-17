@@ -48,10 +48,11 @@
       <td>{{ s.name|escape }}</td>
       {% for rp in s.rally_points %}
         {% if rp.relevant %}
-          <td class="points">{% if rp.present %}{{ rp.points }}{% else %}-{% endif %}</td>
+          <td class="points">
         {% else %}
-          <td class="scrap_points">{% if rp.present %}{{ rp.points }}{% else %}x{% endif %}</td>
+          <td class="scrap_points">
         {% endif %}
+        {% if rp.present %}{{ rp.points }}{% else %}-{% endif %}</td>
       {% endfor %}
       <td class="points"><b>{{ s.total }}</b></td>
     </tr>
