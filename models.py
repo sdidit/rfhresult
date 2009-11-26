@@ -240,14 +240,19 @@ class Rally(MyModel):
     imported_results = db.ListProperty(int)
 
     @staticmethod
-    def rallies_in_progress():
+    def rallies_in_progress(count = 0):
         today = time_util.today()
         # cannot use two inequality tests in one query, so end date filter manually
-        return filter(lambda r: today <= r.end_date, Rally.all().filter('start_date <= ', today).order('start_date'))
+        rallies = Rally.all().filter('start_date <= ', today).order('start_date')
+        rallies = filter(lambda r: today <= r.end_date, rallies)
+        rallies = filter(Rally.is_visible, rallies)
+        return rallies[0:count] if count > 0 else rallies
 
     @staticmethod
-    def rallies_in_future():
-        return Rally.all().filter('start_date > ', time_util.today()).order('start_date')
+    def rallies_in_future(count = 0):
+        rallies = Rally.all().filter('start_date > ', time_util.today()).order('start_date')
+        rallies = filter(Rally.is_visible, rallies)
+        return rallies[0:count] if count > 0 else rallies
 
     @staticmethod
     def rallies_in_past():
@@ -272,6 +277,9 @@ class Rally(MyModel):
             result.delete()
         super(Rally, self).delete()
 
+    def is_visible(self):
+        return not self.champ.hidden
+    
     def get_import_name(self, session = 0):
         name = self.import_name or self.name
         if session:

@@ -74,7 +74,7 @@ class MainHandler(webapp.RequestHandler):
         self.response.out.write(template.render(settings.template_path('main.html'), create_props(self.request, None, {
             'title': 'Rallying For Holland Results',
             'in_progress': models.Rally.rallies_in_progress(),
-            'future': models.Rally.rallies_in_future().fetch(3),
+            'future': models.Rally.rallies_in_future(3),
         })))
 
 class MemberListHandler(webapp.RequestHandler):
