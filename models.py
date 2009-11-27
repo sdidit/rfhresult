@@ -408,7 +408,42 @@ class Rally(MyModel):
             self.leg_count = legs
         self.put()
 
-
+    def import_stages_csv(self, f):
+        def _decode(s):
+            return s.decode('latin-1').strip()
+        lines = f.readlines()
+        lines = map(lambda line: line.split('\t'), lines)
+        leg = 0
+        tyres = False
+        ss = 0
+        ss_in_leg = 0
+        stages = []
+        for line in lines:
+            if len(line) > 0:
+                t = line[0]
+                if t == 'Day':
+                    leg += 1
+                    tyres = True
+                    ss_in_leg = 0
+                elif t == 'Assistance':
+                    tyres = True
+                elif t == 'ESS':
+                    ss += 1
+                    ss_in_leg += 1
+                    name = _decode(line[15])
+                    track = _decode(line[16]).partition('>')[0].rstrip()
+                    mod = _decode(line[21])
+                    if mod == 'MixMod':
+                        mod = 'Mix'
+                    weather = _decode(line[22])
+                    if weather == 'Medium fof':
+                        weather = 'Medium fog'
+                    night = line[26].strip()
+                    stages.append(RoadbookStage(name, track, mod, weather, tyres, 'Night' if night == 'yes' else 'Day', ss_in_leg))
+                    tyres = False
+        if stages:
+            self.import_roadbook(Roadbook(None, None, None, stages))
+        
     def import_image(self, data = None):
         try:
             if not data and self.image_link:

@@ -89,6 +89,18 @@
   <input type="submit" value="Update stages from roadbook" name="submit" />
 </form>
 </p>
+
+<td>
+<form action="import_file/" enctype="multipart/form-data" method="post">
+  <table>
+    <tr><th><label for="id_roadbook">Upload roadbook CSV:</label></th></tr>
+    <tr><td><input type="file" name="roadbook" id="id_roadbook"/></td></tr>
+  </table>
+  <p>
+  <input type="submit" value="Import">
+  </p>
+</form>
+</td>
 {% endif %}
 
 {% else %}

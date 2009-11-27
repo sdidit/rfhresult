@@ -323,6 +323,14 @@ class ReimportRallyHandler(webapp.RequestHandler):
         rally_util.import_rally(rally)
         self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
+class ImportFileRallyHandler(webapp.RequestHandler):
+    def post(self, champ_id, rally_id):
+        data = self.request.POST.get('roadbook')
+        if data is not None and data != '':
+            rally = models.Rally.get(rally_id)
+            rally.import_stages_csv(data.file)
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
+
 class ReimportStagesHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
