@@ -96,9 +96,15 @@ class Member(MyModel):
     country = db.StringProperty(choices = ALL_COUNTRIES, default = 'nl', required = True)
     rsrbr_id = db.StringProperty()
     rbrtm_id = db.StringProperty()
+    retired = db.BooleanProperty(default = False)
 
     def __unicode__(self):
         return self.name
+
+    def delete(self):
+        for driver in self.driver_set:
+            driver.delete()
+        super(Member, self).delete()
 
 class Champ(MyModel):
     name = db.StringProperty(required = True)
@@ -193,7 +199,7 @@ class Champ(MyModel):
         return results
 
     def generate_participants(self):
-        curmembers = set(map(lambda d: d.member, self.participants()))
+        curmembers = set(filter(lambda m: m.retired, map(lambda d: d.member, self.driver_set.filter('active', True))))
         pidname = self.plugin.lower() + '_id'
         members = filter(lambda m: m not in curmembers, Member.all().filter(pidname + ' != ', ''))
         car_class = self.car_classes[0]

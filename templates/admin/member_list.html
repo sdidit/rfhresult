@@ -2,7 +2,7 @@
 
 {% block sub %}
 <table class="object">
-  <tr><th>id</th><th colspan="2">Name</th><th>Default RSRBR id</th><th>Default RBRTM id</th></tr>
+  <tr><th>id</th><th colspan="2">Name</th><th>Default RSRBR id</th><th>Default RBRTM id</th><th>Retired</th></tr>
   {% for object in objects %}
     <tr>
       <td><a href="/admin/member/{{ object.key }}/">{{ object.key.id }}</a></td>
@@ -10,6 +10,7 @@
       <td>{{ object.name|escape }}</td>
       <td>{{ object.rsrbr_id|escape }}</td>
       <td>{{ object.rbrtm_id|escape }}</td>
+      <td>{{ object.retired }}</td>
     </tr>
   {% endfor %}
 </table>
