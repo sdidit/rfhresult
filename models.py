@@ -123,7 +123,7 @@ class Champ(MyModel):
 
     @staticmethod
     def visible_champs():
-        return Champ.all().filter('hidden', False).order('name')
+        return Champ.all().filter('hidden', False).order('closed').order('name')
 
     def rallies(self):
         return self.rally_set.order('start_date')
