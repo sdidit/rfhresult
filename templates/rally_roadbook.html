@@ -23,6 +23,7 @@
 <tr>
 {% if rally.image_data %}<td><img src="/rally/{{ rally.key }}/image/" alt="flyer"/></td>{% endif %}
 <td>
+{% if rally.is_roadbook_available %}
   <table class="stages">
   {% for stage in rally.stages %}
     {% if stage.is_first_in_leg %}
@@ -44,6 +45,9 @@
     </tr>
   {% endfor %}
   </table>
+{% else %}
+  Roadbook is not public yet.
+{% endif %}
 </td>
 </tr>
 </table>

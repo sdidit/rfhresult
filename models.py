@@ -22,6 +22,8 @@ RALLY_IMAGE_WIDTH = 350
 RALLY_IMAGE_TYPE = images.PNG
 RALLY_IMAGE_CONTENT_TYPE = "image/png"
 
+DEFAULT_ROADBOOK_PUBLICATION_DAYS = 10
+
 
 class Result(object):
     def __init__(self, plugin_id, name, country, car_class, car, t1, t2, t3):
@@ -113,6 +115,7 @@ class Champ(MyModel):
     car_classes = db.StringListProperty(default = ALL_CLASSES)
     fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
+    roadbook_publication_days = db.IntegerProperty(default = DEFAULT_ROADBOOK_PUBLICATION_DAYS)
     external_link = db.LinkProperty()
     rules_link = db.LinkProperty()
     hidden = db.BooleanProperty(default = False)
@@ -285,6 +288,10 @@ class Rally(MyModel):
 
     def is_visible(self):
         return not self.champ.hidden
+
+    def is_roadbook_available(self):
+        days = self.champ.roadbook_publication_days
+        return days <= 0 or self.start_date <= time_util.today() + datetime.timedelta(days = days) 
     
     def get_import_name(self, session = 0):
         name = self.import_name or self.name
