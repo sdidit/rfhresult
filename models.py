@@ -11,9 +11,11 @@ import time_util
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'br', 'ca', 'ch', 'cz', 'de', 'dk', 'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'ir', 'it', 'lv',
                  'mg', 'mq', 'mx', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
-ALL_PLUGINS = ('RSRBR', 'RBRTM')
-ALL_CTYPES = ('Official', 'Unofficial', 'Public')
 
+ALL_PLUGINS  = ('RSRBR', 'RBRTM')
+ALL_CTYPES   = ('Official', 'Unofficial', 'Public')
+RESULT_TYPES = ('Best', 'First', 'Last')
+ 
 FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
 ALL_FILTERS = (FILTER_ALL, FILTER_RFH)
@@ -26,7 +28,7 @@ DEFAULT_ROADBOOK_PUBLICATION_DAYS = 10
 
 
 class Result(object):
-    def __init__(self, plugin_id, name, country, car_class, car, t1, t2, t3):
+    def __init__(self, plugin_id, name, country, car_class, car, t1, t2, t3, session = 0):
         if not country in ALL_COUNTRIES:
             country = '-'
         self.country = country
@@ -40,6 +42,7 @@ class Result(object):
         self.split1 = time_util.format_time(self.t1)
         self.split2 = time_util.format_time(self.t2)
         self.time = time_util.format_time(self.t3)
+        self.session = session
 
     def set_extra(self, d1, d2, pos_s, points):
         self.pos_s = pos_s
@@ -242,6 +245,7 @@ class Rally(MyModel):
     end_date = db.DateProperty()
     leg_count = db.IntegerProperty(default = 1)
     session_count = db.IntegerProperty(default = 1)
+    result_type = db.StringProperty(required = True, choices = RESULT_TYPES, default = 'Best')
     stage_count = db.IntegerProperty(default = 6)
     stage_names = db.StringListProperty(default = ['SS' + str(n) for n in range(1, 7)])
     image_link = db.LinkProperty()
@@ -286,6 +290,13 @@ class Rally(MyModel):
             result.delete()
         super(Rally, self).delete()
 
+    def is_use_best_result(self):
+        return self.result_type == 'Best'
+    def is_use_first_result(self):
+        return self.result_type == 'First'
+    def is_use_last_result(self):
+        return self.result_type == 'Last'
+    
     def is_visible(self):
         return not self.champ.hidden
 
@@ -293,10 +304,18 @@ class Rally(MyModel):
         days = self.champ.roadbook_publication_days
         return days <= 0 or self.start_date <= time_util.today() + datetime.timedelta(days = days) 
     
+    def is_multisession(self):
+        return self.session_count > 1
+    
     def get_import_name(self, session = 0):
         name = self.import_name or self.name
         if session:
-            name += str(session)
+            import_names = name.split('/')
+            count = len(import_names)
+            if count > 1 and count >= session:
+                name = import_names[session - 1]
+            else:
+                name += str(session)
         return name
 
     def stages(self):

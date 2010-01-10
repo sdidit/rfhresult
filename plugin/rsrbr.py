@@ -7,11 +7,12 @@ import time_util
 from models import Result, Roadbook, RoadbookStage
 from google.appengine.api import memcache
 
-domain = 'rallyesim.com'
+#domain = 'rallyesim.com'
 #domain = '94.125.163.37'
 #domain = 'www.rallyesim.eu'
+domain = 'x.rallyesim.com'
 
-url_base = 'http://' + domain + '/rsrbrlive09/'
+url_base = 'http://' + domain + '/' #rsrbrlive09/'
 
 rally_express_url        = url_base + 'classement_general.asp'
 rally_official_url       = url_base + 'classement.asp'
@@ -206,18 +207,18 @@ def express_results(name, ss = 0):
 
 def single_public_rally_result(rally, session):
     pack = rally.champ.car_classes[0]
-    car = rally.champ.fixed_car
+    car = rally.champ.fixed_car or ''
 
     def convert(result):
         plugin_id, country, name, time = result
-        return Result(_decode(plugin_id), _decode(name), parse_country(country), pack, car, time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+        return Result(_decode(plugin_id), _decode(name), parse_country(country), pack, car, time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time), session)
 
     # plugin_id, country/name, time, diff_leader, diff_prev
     regex = re.compile( \
         '<tr class="filets" >\s*' + \
         '<td align="right" nowrap class="boutonclass"><b><font size="1">\d+&nbsp;&nbsp;</font></b></td>\s*' + \
-        '<td width="\d+" align="right" nowrap class="filets"><font size="1">(\d+)</font></td>\s*' + \
-        '<td align="left" nowrap class="filets"><font size="1"><img src=.*/(\w+)\.jpg .*> (.+)&nbsp;</font></td>\s*' + \
+        '<td width="\d+" align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' + \
+        '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)&nbsp;</b></font></td>\s*' + \
         '<td align="center" nowrap class="filets"><font size="1">([0-9:\.]+)</font></td>\s*')
     rally_name = rally.get_import_name(session)
     url = '%s?rallye=%s' % (public_rally_url, urllib.quote(rally_name))
@@ -227,7 +228,7 @@ def single_public_rally_result(rally, session):
 def single_public_stage_result(rally, session, ss):
     def convert(result):
         plugin_id, country, name, mod, pack, car, split1, split2, time = result
-        return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time))
+        return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time), session)
 
     # plugin_id, country/name, mod/pack, car, split1, split2, time
     regex = re.compile( \
@@ -251,11 +252,25 @@ def single_public_result(rally, session, ss):
     else:
         return single_public_stage_result(rally, session, ss)
 
-def merge_result(final_result, result):
+def merge_first_result(final_result, result):
     for r in result:
         pid = r.plugin_id
         # first session done by driver is the one that counts, no retries
         if final_result.get(pid) is None:
+            final_result[pid] = r
+
+def merge_last_result(final_result, result):
+    for r in result:
+        pid = r.plugin_id
+        # last session done by driver is the one that counts
+        final_result[pid] = r
+
+def merge_best_result(final_result, result):
+    for r in result:
+        pid = r.plugin_id
+        # best session done by driver is the one that counts
+        old_result = final_result.get(pid)
+        if old_result is None or old_result.t3 > r.t3:
             final_result[pid] = r
 
 def public_results(rally, ss = 0):
@@ -263,9 +278,15 @@ def public_results(rally, ss = 0):
         if rally.session_count <= 1:
             return single_public_result(rally, 0, ss)
         final_result = {}
+        if rally.is_use_first_result():
+            merge = merge_first_result
+        elif rally.is_use_last_result():
+            merge = merge_last_result
+        else:
+            merge = merge_best_result
         for session in range(1, rally.session_count + 1):
             result = single_public_result(rally, session, ss)
-            merge_result(final_result, result)
+            merge(final_result, result)
         return sorted(final_result.values())
     except Exception, e:
         #logging.exception('Could not get results', e)

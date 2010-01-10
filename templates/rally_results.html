@@ -75,6 +75,9 @@
       <th>Time</th>
       <th>Diff. first</th>
       <th>Diff. prev.</th>
+      {% if rally.is_multisession %}
+        <th>Session</th>
+      {% endif %}
       {% ifequal stage 0 %}
         <th>Points</th>
       {% endifequal %}
@@ -94,6 +97,9 @@
         <td><b>{{ result.time }}</b></td>
         <td>+{{ result.diff_first }}</td>
         <td>+{{ result.diff_prev }}</td>
+        {% if rally.is_multisession %}
+          <td>{{ result.session }}</td>
+        {% endif %}
         {% ifequal stage 0 %}
           <td>{{ result.points }}</td>
         {% endifequal %}
