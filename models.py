@@ -15,7 +15,7 @@ ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'br', 'ca', 'ch', 'cz', 'de', 'dk'
 ALL_PLUGINS   = ('RSRBR', 'RBRTM')
 ALL_CTYPES    = ('Official', 'Unofficial', 'Public')
 RESULT_TYPES  = ('Best', 'First', 'Last')
-RESULT_STATES = ('Finished', 'Retired')
+RESULT_STATES = ('Finished', 'Retired', 'Skipped', 'In progress')
  
 FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
