@@ -613,6 +613,14 @@ class RawResult(MyModel):
         self.status = result.status
         self.put()
 
+    def is_finished(self):
+        return self.status == 0
+    def is_retired(self):
+        return self.status == 1
+    def is_skipped(self):
+        return self.status == 2
+    def is_in_progress(self):
+        return self.status == 3
 
 def is_current_user_result_manager():
     return False #ResultManager.all().filter('user', users.get_current_user()).get() is not None
