@@ -206,8 +206,8 @@ def express_results(name, ss = 0):
         return ()
 
 def single_public_rally_result(rally, session):
-    pack = rally.champ.car_classes[0]
-    car = rally.champ.fixed_car or ''
+    car = rally.champ.fixed_car
+    pack = car and rally.champ.car_classes[0]
 
     def convert(result):
         plugin_id, country, name, time = result
@@ -222,8 +222,14 @@ def single_public_rally_result(rally, session):
         '<td align="center" nowrap class="filets"><font size="1">([0-9:\.]+)</font></td>\s*')
     rally_name = rally.get_import_name(session)
     url = '%s?rallye=%s' % (public_rally_url, urllib.quote(rally_name))
-    content = urllib2.urlopen(url).read()
-    return map(convert, regex.findall(content))
+
+    try:
+        content = urllib2.urlopen(url).read()
+        return map(convert, regex.findall(content))
+
+    except Exception, e:
+        #logging.exception('Could not get results', e)
+        return ()
 
 def single_public_stage_result(rally, session, ss):
     def convert(result):
@@ -243,8 +249,14 @@ def single_public_stage_result(rally, session, ss):
         '<td align="center" nowrap class="filets">\s*<font size="1"><b>\s*([\d:\.]+)\s*&nbsp;</b></font></td>')
     rally_name = rally.get_import_name(session)
     url = '%s?rallye=%s&ES=%s' % (public_stage_url, urllib.quote(rally_name), ss)
-    content = urllib2.urlopen(url).read()
-    return map(convert, regex.findall(content))
+
+    try:
+        content = urllib2.urlopen(url).read()
+        return map(convert, regex.findall(content))
+
+    except Exception, e:
+        #logging.exception('Could not get results', e)
+        return ()
 
 def single_public_result(rally, session, ss):
     if ss == 0:
@@ -256,7 +268,7 @@ def merge_first_result(final_result, result):
     for r in result:
         pid = r.plugin_id
         # first session done by driver is the one that counts, no retries
-        if final_result.get(pid) is None:
+        if pid not in final_result:
             final_result[pid] = r
 
 def merge_last_result(final_result, result):
@@ -274,23 +286,41 @@ def merge_best_result(final_result, result):
             final_result[pid] = r
 
 def public_results(rally, ss = 0):
-    try:
-        if rally.session_count <= 1:
-            return single_public_result(rally, 0, ss)
-        final_result = {}
-        if rally.is_use_first_result():
-            merge = merge_first_result
-        elif rally.is_use_last_result():
-            merge = merge_last_result
-        else:
-            merge = merge_best_result
-        for session in range(1, rally.session_count + 1):
-            result = single_public_result(rally, session, ss)
-            merge(final_result, result)
-        return sorted(final_result.values())
-    except Exception, e:
-        #logging.exception('Could not get results', e)
-        return ()
+    if rally.session_count <= 1:
+        return single_public_result(rally, 0, ss)
+    final_result = {}
+    if rally.is_use_first_result():
+        merge = merge_first_result
+    elif rally.is_use_last_result():
+        merge = merge_last_result
+    else:
+        merge = merge_best_result
+    for session in range(1, rally.session_count + 1):
+        result = single_public_result(rally, session, ss)
+        merge(final_result, result)
+
+    # public overall result lacks pack and car (unless there's a fixed car), get it from first stage result
+    if ss == 0 and not rally.champ.fixed_car:
+        session_ss1_results = {} # cache
+        for pid, r in final_result.iteritems():
+            if not r.car:
+                ss1_result = session_ss1_results.get(r.session)
+                if ss1_result is None:
+                    raw_ss1_result = single_public_stage_result(rally, r.session, 1)
+                    ss1_result = {}
+                    for ss1_r in raw_ss1_result:
+                        ss1_result[ss1_r.plugin_id] = ss1_r
+                    session_ss1_results[r.session] = ss1_result
+                ss1_driver_result = ss1_result.get(pid)
+                if ss1_driver_result:
+                    r.car = ss1_driver_result.car
+                    r.car_class = ss1_driver_result.car_class
+                if r.car is None:
+                    r.car = ''
+                if r.car_class is None:
+                    r.car_class = ''
+
+    return sorted(final_result.values())
 
 
 def results(rally, ss = 0):

@@ -245,6 +245,7 @@ class Rally(MyModel):
     end_date = db.DateProperty()
     leg_count = db.IntegerProperty(default = 1)
     session_count = db.IntegerProperty(default = 1)
+    session_import_names = db.StringListProperty()
     result_type = db.StringProperty(required = True, choices = RESULT_TYPES, default = 'Best')
     stage_count = db.IntegerProperty(default = 6)
     stage_names = db.StringListProperty(default = ['SS' + str(n) for n in range(1, 7)])
@@ -309,11 +310,10 @@ class Rally(MyModel):
     
     def get_import_name(self, session = 0):
         name = self.import_name or self.name
-        if session:
-            import_names = name.split('/')
-            count = len(import_names)
+        if session and self.session_import_names:
+            count = len(self.session_import_names)
             if count > 1 and count >= session:
-                name = import_names[session - 1]
+                name = self.session_import_names[session - 1]
             else:
                 name += str(session)
         return name
@@ -577,10 +577,12 @@ class RawResult(MyModel):
     split1 = db.IntegerProperty()
     split2 = db.IntegerProperty()
     time = db.IntegerProperty()
+    session = db.IntegerProperty()
 
     def get_result(self):
         return Result(self.plugin_id, self.name, self.country, self.car_class, self.car,
-                self.split1 or time_util.INVALID_TIME, self.split2 or time_util.INVALID_TIME, self.time or time_util.INVALID_TIME)
+                self.split1 or time_util.INVALID_TIME, self.split2 or time_util.INVALID_TIME, self.time or time_util.INVALID_TIME,
+                self.session)
 
     def import_result(self, result):
         self.plugin_id = result.plugin_id
@@ -594,6 +596,7 @@ class RawResult(MyModel):
             self.split2 = result.t2
         if result.t3 != time_util.INVALID_TIME:
             self.time = result.t3
+        self.session = result.session
         self.put()
 
 

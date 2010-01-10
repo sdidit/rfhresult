@@ -3,6 +3,13 @@ from datetime import tzinfo, timedelta, datetime
 
 INVALID_TIME = -99999999
 
+SECS_IN_MINUTE = 60
+MINS_IN_HOUR   = 60
+HOURS_IN_DAY   = 24
+SECS_IN_HOUR   = SECS_IN_MINUTE * MINS_IN_HOUR
+SECS_IN_DAY    = SECS_IN_HOUR * HOURS_IN_DAY
+
+
 def format_date(d):
     return d.strftime("%d-%b-%Y")
 

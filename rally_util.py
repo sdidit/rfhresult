@@ -102,6 +102,12 @@ class Context(object):
                     p['stage_obj'] = self.get_stage_obj()
         return p
 
+    def is_overall(self):
+        return self.stage == 0
+    
+    def is_filtered(self):
+        return self.flt != 0
+    
     def prev_stage(self):
         return self.stage - 1 if self.stage > 1 else 0
 
@@ -113,20 +119,18 @@ class Context(object):
 
     def make_results_key(self):
         prefix = 'results'
-        r = '_' if self.flt == 0 else ''
         if self.cls:
-            return '%s%s_%s_%s_%s' % (r, prefix, self.rally.name, self.cls, self.stage)
-        return '%s%s_%s_%s' % (r, prefix, self.rally.name, self.stage)
+            return '%s_%s_%s_%s_%s' % (self.flt, prefix, self.rally.name, self.cls, self.stage)
+        return '%s_%s_%s_%s' % (self.flt, prefix, self.rally.name, self.stage)
 
     def make_live_results_key(self):
         return 'liveresults_%s_%s' % (self.rally, self.stage)
 
     def make_standings_key(self):
         prefix = 'standings'
-        r = '_' if self.flt == 0 else ''
         if self.cls:
-            return '%s%s_%s_%s' % (r, prefix, self.champ.name, self.cls)
-        return '%s%s_%s' % (r, prefix, self.champ.name)
+            return '%s_%s_%s_%s' % (self.flt, prefix, self.champ.name, self.cls)
+        return '%s_%s_%s' % (self.flt, prefix, self.champ.name)
 
     def driver_pos_s(self, driver):
         self.champ = driver.champ
@@ -154,7 +158,7 @@ class Context(object):
             value = self.standings()
             # do not cache empty standings
             if value:
-                memcache.add(key, value, 3600)
+                memcache.add(key, value, time_util.SECS_IN_HOUR)
         return value
 
     def standings(self):
@@ -237,12 +241,13 @@ class Context(object):
             raw_results = self.rally.get_results(self.stage)
         else:
             raw_results = PLUGINS[self.champ.plugin].results(self.rally, self.stage)
-            # do not import before rally is finished
-            if raw_results and self.rally.is_finished():
-                self.rally.import_results(self.stage, raw_results)
-                if not self.stage:
-                    # todo: only flush cached standings
-                    clear_cache()
+            if raw_results:
+                # do not import before rally is finished
+                if self.rally.is_finished():
+                    self.rally.import_results(self.stage, raw_results)
+                    if not self.stage:
+                        # todo: only flush cached standings
+                        clear_cache()
         return self._process_results(raw_results)
 
     def live_results(self):
@@ -251,7 +256,7 @@ class Context(object):
             # cache last known live result
             key = self.make_live_results_key()
             if raw_results:
-                memcache.add(key, raw_results, 86400)
+                memcache.add(key, raw_results, time_util.SECS_IN_DAY)
             else:
                 raw_results = memcache.get(key)
                 if raw_results is None:
