@@ -12,9 +12,10 @@ ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'br', 'ca', 'ch', 'cz', 'de', 'dk', 'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'ir', 'it', 'lv',
                  'mg', 'mq', 'mx', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
 
-ALL_PLUGINS  = ('RSRBR', 'RBRTM')
-ALL_CTYPES   = ('Official', 'Unofficial', 'Public')
-RESULT_TYPES = ('Best', 'First', 'Last')
+ALL_PLUGINS   = ('RSRBR', 'RBRTM')
+ALL_CTYPES    = ('Official', 'Unofficial', 'Public')
+RESULT_TYPES  = ('Best', 'First', 'Last')
+RESULT_STATES = ('Finished', 'Retired')
  
 FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
@@ -28,7 +29,7 @@ DEFAULT_ROADBOOK_PUBLICATION_DAYS = 10
 
 
 class Result(object):
-    def __init__(self, plugin_id, name, country, car_class, car, t1, t2, t3, session = 0):
+    def __init__(self, plugin_id, name, country, car_class, car, t1, t2, t3, session = 0, status = 0):
         if not country in ALL_COUNTRIES:
             country = '-'
         self.country = country
@@ -43,6 +44,7 @@ class Result(object):
         self.split2 = time_util.format_time(self.t2)
         self.time = time_util.format_time(self.t3)
         self.session = session
+        self.status = status if status >= 0 and status < len(RESULT_STATES) else 0
 
     def set_extra(self, d1, d2, pos_s, points):
         self.pos_s = pos_s
@@ -52,6 +54,9 @@ class Result(object):
         self.diff_first = time_util.format_time(self.d1)
         self.diff_prev = time_util.format_time(self.d2)
 
+    def status_str(self):
+        return RESULT_STATES[self.status]
+    
     def __cmp__(self, r):
         c = self.t3 - r.t3
         if not c:
@@ -184,7 +189,8 @@ class Champ(MyModel):
                 driver.put()
 
     def filter_results(self, results, flt):
-        if flt != 0:
+        filtered = flt != 0
+        if filtered:
             # filter on our own registered drivers
             plugin_ids = self.participant_plugin_ids()
             results = filter(lambda result: result.plugin_id in plugin_ids, results)
@@ -198,7 +204,7 @@ class Champ(MyModel):
             driver = self.get_driver(result.plugin_id)
             if driver is not None:
                 # change name to member name
-                if flt != 0:
+                if filtered:
                     result.name = driver.member.name
                 elif result.name != driver.member.name:
                     result.name += ' (%s)' % driver.member.name
@@ -584,11 +590,12 @@ class RawResult(MyModel):
     split2 = db.IntegerProperty()
     time = db.IntegerProperty()
     session = db.IntegerProperty()
+    status = db.IntegerProperty()
 
     def get_result(self):
         return Result(self.plugin_id, self.name, self.country, self.car_class, self.car,
                 self.split1 or time_util.INVALID_TIME, self.split2 or time_util.INVALID_TIME, self.time or time_util.INVALID_TIME,
-                self.session)
+                self.session, self.status)
 
     def import_result(self, result):
         self.plugin_id = result.plugin_id
@@ -603,6 +610,7 @@ class RawResult(MyModel):
         if result.t3 != time_util.INVALID_TIME:
             self.time = result.t3
         self.session = result.session
+        self.status = result.status
         self.put()
 
 

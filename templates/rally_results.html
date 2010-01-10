@@ -80,6 +80,8 @@
       {% endif %}
       {% ifequal stage 0 %}
         <th>Points</th>
+      {% else %}
+        <th>Status</th>
       {% endifequal %}
     </tr>
     {% for result in results %}
@@ -102,6 +104,8 @@
         {% endif %}
         {% ifequal stage 0 %}
           <td>{{ result.points }}</td>
+        {% else %}
+          <td>{{ result.status_str }}</td>
         {% endifequal %}
       </tr>
     {% endfor %}

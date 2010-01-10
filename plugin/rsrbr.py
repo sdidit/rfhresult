@@ -96,6 +96,11 @@ def parse_time(s):
         return time_util.INVALID_TIME
     return (int(m.group(1)) * 60 + int(m.group(2))) * 100 + int(m.group(3))
 
+status_dict = { 'finished': 0, 'retired': 1, 'skipped': 2, 'in progress': 3 }
+
+def parse_status(status):
+    return status_dict.get(status.lower()) or 0
+
 def official_key(name):
     return 'official_' + name
 
@@ -110,7 +115,8 @@ def official_results(name, ss = 0):
         def convert_rally(result):
             plugin_id, country, name, car, group, cls, time = result
             pack = group + cls
-            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
+                          time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
 
         convert = convert_rally
         url = '%s?rallye=%s&where=&order=%s' % (rally_official_url, n, urllib.quote('temps ASC'))
@@ -130,7 +136,10 @@ def official_results(name, ss = 0):
         # plugin_id, country/name, mod/pack, car, split1, split2, time
         def convert_stage(result):
             plugin_id, country, name, mod, pack, car, split1, split2, time = result
-            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time))
+            status = 'finished' # todo
+            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
+                          parse_time(split1), parse_time(split2), parse_time(time),
+                          0, parse_status(status))
 
         convert = convert_stage
         stage = str(ss)
@@ -159,7 +168,8 @@ def express_results(name, ss = 0):
     if ss == 0:
         def convert_rally(result):
             plugin_id, country, name, mod, pack, car, time = result
-            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
+                          time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
 
         convert = convert_rally
         stage = 'All'
@@ -174,7 +184,10 @@ def express_results(name, ss = 0):
     else:
         def convert_stage(result):
             plugin_id, country, name, mod, pack, car, split1, split2, time = result
-            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time))
+            status = 'finished' # todo
+            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
+                          parse_time(split1), parse_time(split2), parse_time(time),
+                          0, parse_status(status))
 
         convert = convert_stage
         stage = str(ss)
@@ -211,7 +224,9 @@ def single_public_rally_result(rally, session):
 
     def convert(result):
         plugin_id, country, name, time = result
-        return Result(_decode(plugin_id), _decode(name), parse_country(country), pack, car, time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time), session)
+        return Result(_decode(plugin_id), _decode(name), parse_country(country), pack, car,
+                      time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time),
+                      session)
 
     # plugin_id, country/name, time, diff_leader, diff_prev
     regex = re.compile( \
@@ -233,10 +248,12 @@ def single_public_rally_result(rally, session):
 
 def single_public_stage_result(rally, session, ss):
     def convert(result):
-        plugin_id, country, name, mod, pack, car, split1, split2, time = result
-        return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time), session)
+        plugin_id, country, name, mod, pack, car, split1, split2, time, status = result
+        return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
+                      parse_time(split1), parse_time(split2), parse_time(time),
+                      session, parse_status(status))
 
-    # plugin_id, country/name, mod/pack, car, split1, split2, time
+    # plugin_id, country/name, mod/pack, car, split1, split2, time, diff leader, diff prev, status
     regex = re.compile( \
         '<tr >\s*' + \
         '<td width="\d+" align="right" nowrap bgcolor="#cf5500" class="filets"><font size="1"><b>\d+</b></font></td>\s*' + \
@@ -244,9 +261,12 @@ def single_public_stage_result(rally, session, ss):
         '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b>&nbsp;</font></td>\s*' + \
         '<td align="center" class="filets"><font size="1">(.+) - (.+)&nbsp;\s*</font></td>\s*' + \
         '<td align="center" class="filets"><font size="1">(.+)&nbsp;\s*</font></td>\s*' + \
-        '<td align="center" nowrap class="filets">\s*<font size="1">\s*([\d:\.]+)&nbsp;</font></td>\s*' + \
-        '<td align="center" nowrap class="filets">\s*<font size="1">\s*([\d:\.]+)&nbsp;</font></td>\s*' + \
-        '<td align="center" nowrap class="filets">\s*<font size="1"><b>\s*([\d:\.]+)\s*&nbsp;</b></font></td>')
+        '<td align="center" nowrap class="filets">\s*<font size="1">\s*([\d:\.]*)&nbsp;</font></td>\s*' + \
+        '<td align="center" nowrap class="filets">\s*<font size="1">\s*([\d:\.]*)&nbsp;</font></td>\s*' + \
+        '<td align="center" nowrap class="filets">\s*<font size="1"><b>\s*([\d:\.]+)\s*&nbsp;</b></font></td>\s*' + \
+        '<td align="center" nowrap class="filets">\s*<font size="1">\s*[\d:\.\+\-]+\s*</font></td>\s*' + \
+        '<td align="center" nowrap class="filets">\s*<font size="1">\s*[\d:\.\+\-]+\s*</font></td>\s*' + \
+        '<td align="center" nowrap class="filets">\s*<font size="1">\s*([\w ]+)\s*</font></td>')
     rally_name = rally.get_import_name(session)
     url = '%s?rallye=%s&ES=%s' % (public_stage_url, urllib.quote(rally_name), ss)
 
@@ -346,7 +366,8 @@ def live_results(rally, ss = 0):
         # plugin_id, country/name, car, group, class, time
         def convert_rally(result):
             plugin_id, country, name, mod, pack, car, time = result
-            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
+                          time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
 
         convert = convert_rally
         url = rally_live_url + params
@@ -365,7 +386,10 @@ def live_results(rally, ss = 0):
         # plugin_id, country/name, mod/pack, car, split1, split2, time
         def convert_stage(result):
             plugin_id, country, name, mod, pack, car, split1, split2, time = result
-            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car), parse_time(split1), parse_time(split2), parse_time(time))
+            status = 'finished' # todo
+            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
+                          parse_time(split1), parse_time(split2), parse_time(time),
+                          0, parse_status(status))
         convert = convert_stage
         params += '&ES=%s' % rally.get_stagenr_in_leg(ss)
         url = rally_live_stage_url + params
