@@ -194,14 +194,20 @@ class Champ(MyModel):
         if blacklist:
             results = filter(lambda result: result.plugin_id not in blacklist, results)
 
-        # change name to member name
         for result in results:
             driver = self.get_driver(result.plugin_id)
             if driver is not None:
+                # change name to member name
                 if flt != 0:
                     result.name = driver.member.name
                 elif result.name != driver.member.name:
                     result.name += ' (%s)' % driver.member.name
+                # if no car class in result, get a default from driver
+                if not result.car_class:
+                    result.car_class = driver.car_class
+                # if no car in result, use the fixed car
+                if not result.car:
+                    result.car = self.fixed_car or ''
         return results
 
     def generate_participants(self):

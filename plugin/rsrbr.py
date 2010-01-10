@@ -315,10 +315,6 @@ def public_results(rally, ss = 0):
                 if ss1_driver_result:
                     r.car = ss1_driver_result.car
                     r.car_class = ss1_driver_result.car_class
-                if r.car is None:
-                    r.car = ''
-                if r.car_class is None:
-                    r.car_class = ''
 
     return sorted(final_result.values())
 
