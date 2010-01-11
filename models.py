@@ -217,9 +217,9 @@ class Champ(MyModel):
         return results
 
     def generate_participants(self):
-        curmembers = set(filter(lambda m: m.retired, map(lambda d: d.member, self.driver_set.filter('active', True))))
+        curmembers = set(map(lambda d: d.member, self.driver_set.filter('active', True)))
         pidname = self.plugin.lower() + '_id'
-        members = filter(lambda m: m not in curmembers, Member.all().filter(pidname + ' != ', ''))
+        members = filter(lambda m: m not in curmembers, Member.all().filter('retired', False).filter(pidname + ' != ', ''))
         car_class = self.car_classes[0]
         drivers = map(lambda m: Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class), members)
         for d in drivers:

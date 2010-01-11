@@ -9,6 +9,16 @@ import itertools
 PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
 POINTS = range(100, 1, -2)
 
+## todo:
+##voor het starten v/d rally: +2 punten
+##met als doel zoveel mogelijk deelnemers te krijgen in iedere rally
+##
+##voor iedereen die finished ZONDER de 'retire' button te gebruiken: +2 punten
+##met als doel dat er minder gepushed zal worden op de proeven, en zo ook in de realiteit,
+##als je zodanig crashed dat het over is zou je normaal al niet terug kunnen komen in die rally
+##
+##voor degene met de meeste snelste tijden: +2 punten
+##de winnaar van de rally is niet altijd de snelste van de rally, een soort beloning voor de 'man of the match'
 
 class Points(object):
     def __init__(self, nr):
