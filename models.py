@@ -217,13 +217,13 @@ class Champ(MyModel):
         return results
 
     def generate_participants(self):
-        curmembers = set(map(lambda d: d.member, self.driver_set.filter('active', True)))
         pidname = self.plugin.lower() + '_id'
-        members = filter(lambda m: m not in curmembers, Member.all().filter('retired', False).filter(pidname + ' != ', ''))
+        curmembers = set([d.member for d in self.driver_set.filter('active', True)])
+        members = set(Member.all().filter('retired', False).filter(pidname + ' != ', ''))
+        members -= curmembers
         car_class = self.car_classes[0]
-        drivers = map(lambda m: Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class), members)
-        for d in drivers:
-            d.put()
+        drivers = [Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class) for m in members]
+        map(Driver.put, drivers)
 
     def __unicode__(self):
         return self.name
