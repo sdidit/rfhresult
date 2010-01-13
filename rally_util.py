@@ -7,7 +7,6 @@ import time_util
 import itertools
 
 PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
-POINTS = range(100, 1, -2)
 
 ## todo:
 ##voor het starten v/d rally: +2 punten
@@ -26,7 +25,7 @@ class Points(object):
         self.relevant = False
         self.nr = nr
         self.present = False
-
+      
     def __cmp__(self, p):
         c = self.points - p.points
         if c:
@@ -40,9 +39,12 @@ class DriverStandings(object):
         self.rally_points = [Points(p) for p in range(rally_count)]
         self.total = 0
         self.pos = 0
-        self.pos_s = ""
-        self.name = ""
-        self.country = ""
+        self.name = ''
+        self.country = ''
+        self.same_as_previous = False
+
+    def pos_str(self):
+        return '%d%s' % (self.pos, '=' if self.same_as_previous else '.')
 
     def __cmp__(self, ds):
         c = self.total - ds.total
@@ -82,7 +84,7 @@ def reimport_rally(rally):
     return True
 
 def parse_plugin_ids(ids):
-    return map(lambda pid: pid.strip(',;/|-+_'), ids.split())
+    return [pid.strip(',;/|-+_') for pid in ids.split()]
 
 
 class Context(object):
@@ -142,11 +144,11 @@ class Context(object):
             return '%s_%s_%s_%s' % (self.flt, prefix, self.champ.name, self.cls)
         return '%s_%s_%s' % (self.flt, prefix, self.champ.name)
 
-    def driver_pos_s(self, driver):
+    def driver_pos_str(self, driver):
         self.champ = driver.champ
         ds = self.driver_standing(driver)
         self.champ = None
-        return ds and ds.pos_s or '-'
+        return ds and ds.pos_str() or '-'
 
     def driver_standing(self, driver):
         standings = self.cached_standings()
@@ -156,10 +158,10 @@ class Context(object):
         return None
 
     def top_three(self):
-        return map(lambda ds: {'name': ds.name, 'country': ds.country, 'points': ds.total}, self.cached_standings()[:3])
+        return [{'name': ds.name, 'country': ds.country, 'points': ds.total} for ds in self.cached_standings()[:3]]
         
     def xml_standings(self):
-        return map(lambda ds: (ds.pos_s, ds.name, ds.country, ds.total), self.cached_standings())
+        return [(ds.pos_str(), ds.name, ds.country, ds.total) for ds in self.cached_standings()]
 
     def cached_standings(self):
         key = self.make_standings_key()
@@ -183,7 +185,7 @@ class Context(object):
             if rally.are_results_imported():
                 self.rally = rally
                 results = self.cached_results()
-                for i, result in enumerate(results):
+                for result in results:
                     plugin_id = result.plugin_id
                     ds = standings.get(plugin_id)
                     if ds is None:
@@ -192,7 +194,7 @@ class Context(object):
                         ds.country = result.country
                         standings[plugin_id] = ds
                     rally_points = ds.rally_points[r]
-                    rally_points.points = result.points
+                    rally_points.points = result.total_points()
                     rally_points.present = True     # driver was there
         self.rally = None
 
@@ -219,12 +221,11 @@ class Context(object):
         for i, ds in enumerate(standings):
             points = ds.total
             if points != prev_points:
+                ds.same_as_previous = False
                 pos = i + 1
-                pos_s = '%d.' % pos
             else:
-                pos_s = '%d=' % pos
+                ds.same_as_previous = True
             ds.pos = pos
-            ds.pos_s = pos_s
             prev_points = points
         return standings
 
@@ -278,28 +279,4 @@ class Context(object):
         # filter on car class
         if self.cls:
             results = filter(lambda result: self.cls == result.car_class, results)
-        # filter on participant filter
-        results = self.champ.filter_results(results, self.flt)
-        return results and self._calc_result_points(list(results))
-
-    def _calc_result_points(self, results):
-        # append diff to first, diff to prev, position and points to each result
-        # position will be equal as long as diff to prev is zero
-        first = results[0]
-        first_t = first.t3
-        prev_t = first_t
-        pos = 1
-        points = POINTS[0]
-        points_len = len(POINTS)
-        for i, result in enumerate(results):
-            t = result.t3
-            diff_prev_t = t - prev_t
-            if diff_prev_t or i == 0:
-                points = POINTS[i] if i < points_len else 0
-                pos = i + 1
-                pos_s = '%d.' % pos
-            else:
-                pos_s = '%d=' % pos
-            result.set_extra(t - first_t, diff_prev_t, pos_s, points)
-            prev_t = t
-        return results
+        return self.champ.process_results(results, self.flt)

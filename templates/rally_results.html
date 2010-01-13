@@ -86,7 +86,7 @@
     </tr>
     {% for result in results %}
       <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
-        <td>{{ result.pos_s }}</td>
+        <td>{{ result.pos_str }}</td>
         <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
         <td>{{ result.name|escape }}</td>
         <td>{{ result.plugin_id|escape }}</td>
@@ -97,13 +97,13 @@
           <td>{{ result.split2 }}</td>
         {% endifnotequal %}
         <td><b>{{ result.time }}</b></td>
-        <td>+{{ result.diff_first }}</td>
-        <td>+{{ result.diff_prev }}</td>
+        <td>+{{ result.diff_first_str }}</td>
+        <td>+{{ result.diff_prev_str }}</td>
         {% if rally.is_multisession %}
           <td>{{ result.session }}</td>
         {% endif %}
         {% ifequal stage 0 %}
-          <td>{{ result.points }}</td>
+          <td>{{ result.total_points }}</td>
         {% else %}
           <td>{{ result.status_str }}</td>
         {% endifequal %}

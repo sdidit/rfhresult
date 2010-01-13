@@ -21,6 +21,8 @@ FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
 ALL_FILTERS = (FILTER_ALL, FILTER_RFH)
 
+POINTS = range(100, 1, -2)
+
 RALLY_IMAGE_WIDTH = 350
 RALLY_IMAGE_TYPE = images.PNG
 RALLY_IMAGE_CONTENT_TYPE = "image/png"
@@ -45,17 +47,43 @@ class Result(object):
         self.time = time_util.format_time(self.t3)
         self.session = session
         self.status = status if status >= 0 and status < len(RESULT_STATES) else 0
+        self.presence_bonus = 0
+        self.finish_bonus = 0
+        self.most_wins_bonus = 0
+        
+    def calc_points(self, first, prev, all_points):
+        # calculate diff to first, diff to prev, position and points
+        # position will be equal to previous if diff to previous is zero
+        initial = self == first
+        self.index = 0 if initial else prev.index + 1
+        self.diff_first = self.t3 - first.t3
+        self.diff_prev = self.t3 - prev.t3   # if initial then self, first and prev will all be the same
+        if self.diff_prev or initial:
+            self.same_as_previous = False
+            self.points = all_points[self.index] if self.index < len(all_points) else 0
+            self.pos = self.index + 1
+        else:
+            self.same_as_previous = True
+            self.points = prev.points
+            self.pos = prev.pos
+        
+        # must return self to work with reduce, will be passed as prev in next call
+        return self
 
-    def set_extra(self, d1, d2, pos_s, points):
-        self.pos_s = pos_s
-        self.points = points
-        self.d1 = d1
-        self.d2 = d2
-        self.diff_first = time_util.format_time(self.d1)
-        self.diff_prev = time_util.format_time(self.d2)
+    def total_points(self):
+        return self.points + self.presence_bonus + self.finish_bonus + self.most_wins_bonus
 
     def status_str(self):
         return RESULT_STATES[self.status]
+
+    def pos_str(self):
+        return '%d%s' % (self.pos, '=' if self.same_as_previous else '.')
+
+    def diff_first_str(self):
+        return time_util.format_time(self.diff_first)
+    
+    def diff_prev_str(self):
+        return time_util.format_time(self.diff_prev)
     
     def __cmp__(self, r):
         c = self.t3 - r.t3
@@ -68,7 +96,7 @@ class Result(object):
         return c
 
     def csv_values(self):
-        return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time, self.diff_first, self.diff_prev)
+        return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time, self.diff_first_str(), self.diff_prev_str())
 
 class RoadbookStage(object):
     def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg):
@@ -129,6 +157,9 @@ class Champ(MyModel):
     hidden = db.BooleanProperty(default = False)
     closed = db.BooleanProperty(default = False)
     #points = db.ListProperty(int)
+    bonus_for_start = db.IntegerProperty()
+    bonus_for_finish = db.IntegerProperty()
+    bonus_for_most_wins = db.IntegerProperty()
 
     plugin_id_driver = None
 
@@ -160,23 +191,21 @@ class Champ(MyModel):
         if cls:
             drivers.filter('car_class', cls)
         return drivers
-        #dutch_members = list(Member.all().filter('country IN ', ('nl', 'be')))
-        #return set(map(lambda driver: driver.plugin_id, self.driver_set.filter('member IN ', dutch_members)))
 
     def plugin_id_driver_map(self):
         if self.plugin_id_driver is None:
             # lazy init
-            self.plugin_id_driver = dict(map(lambda driver: (driver.plugin_id, driver), self.participants()))
+            self.plugin_id_driver = dict([(driver.plugin_id, driver) for driver in self.participants()])
         return self.plugin_id_driver;
 
     def get_driver(self, plugin_id):
         return self.plugin_id_driver_map().get(plugin_id)
 
     def participant_plugin_ids(self):
-        return set(map(lambda driver: driver.plugin_id, self.participants()))
+        return set([driver.plugin_id for driver in self.participants()])
 
     def blacklisted_plugin_ids(self):
-        return set(map(lambda driver: driver.plugin_id, self.blacklisteddriver_set))
+        return set([driver.plugin_id for driver in self.blacklisteddriver_set])
 
     def get_blacklisted_driver(self, plugin_id):
         return self.blacklisteddriver_set.filter('plugin_id', plugin_id).get()
@@ -188,7 +217,16 @@ class Champ(MyModel):
                 driver = BlacklistedDriver(champ = self, plugin_id = plugin_id)
                 driver.put()
 
-    def filter_results(self, results, flt):
+    def generate_participants(self):
+        pidname = self.plugin.lower() + '_id'
+        curmembers = set([d.member for d in self.driver_set.filter('active', True)])
+        members = set(Member.all().filter('retired', False).filter(pidname + ' != ', ''))
+        members -= curmembers
+        car_class = self.car_classes[0]
+        drivers = [Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class) for m in members]
+        map(Driver.put, drivers)
+
+    def process_results(self, results, flt):
         filtered = flt != 0
         if filtered:
             # filter on our own registered drivers
@@ -214,16 +252,13 @@ class Champ(MyModel):
                 # if no car in result, use the fixed car
                 if not result.car:
                     result.car = self.fixed_car or ''
-        return results
 
-    def generate_participants(self):
-        pidname = self.plugin.lower() + '_id'
-        curmembers = set([d.member for d in self.driver_set.filter('active', True)])
-        members = set(Member.all().filter('retired', False).filter(pidname + ' != ', ''))
-        members -= curmembers
-        car_class = self.car_classes[0]
-        drivers = [Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class) for m in members]
-        map(Driver.put, drivers)
+        return results and self._calc_result_points(list(results))
+
+    def _calc_result_points(self, results):
+        first = results[0]
+        reduce(lambda prev, result: result.calc_points(first, prev, POINTS), results, first)
+        return results
 
     def __unicode__(self):
         return self.name
