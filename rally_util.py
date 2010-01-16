@@ -4,9 +4,12 @@ import plugin.rsrbr
 import plugin.rbrtm
 import models
 import time_util
+import functools
 import itertools
+import tools
 
 PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
+
 
 ## todo:
 ##voor het starten v/d rally: +2 punten
@@ -19,6 +22,7 @@ PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
 ##voor degene met de meeste snelste tijden: +2 punten
 ##de winnaar van de rally is niet altijd de snelste van de rally, een soort beloning voor de 'man of the match'
 
+
 class Points(object):
     def __init__(self, nr):
         self.points = 0
@@ -27,10 +31,7 @@ class Points(object):
         self.present = False
       
     def __cmp__(self, p):
-        c = self.points - p.points
-        if c:
-            return c
-        return self.nr - p.nr
+        return self.points - p.points or self.nr - p.nr
 
 # all championship points for one driver, including total and position in standings
 class DriverStandings(object):
@@ -46,6 +47,9 @@ class DriverStandings(object):
     def pos_str(self):
         return '%d%s' % (self.pos, '=' if self.same_as_previous else '.')
 
+    def is_driver(self, driver):
+        return self.plugin_id == driver.plugin_id
+    
     def __cmp__(self, ds):
         c = self.total - ds.total
         if c:
@@ -146,19 +150,20 @@ class Context(object):
 
     def driver_pos_str(self, driver):
         self.champ = driver.champ
-        ds = self.driver_standing(driver)
+        ds = self.driver_standings(driver)
         self.champ = None
         return ds and ds.pos_str() or '-'
 
-    def driver_standing(self, driver):
+    def driver_standings(self, driver):
         standings = self.cached_standings()
-        for ds in standings:
-            if ds.plugin_id == driver.plugin_id:
-                return ds
-        return None
+        is_driver = functools.partial(DriverStandings.is_driver, driver = driver)
+        return tools.first(is_driver, standings)
 
-    def top_three(self):
-        return [{'name': ds.name, 'country': ds.country, 'points': ds.total} for ds in self.cached_standings()[:3]]
+    def top_three_standings(self):
+        return self.top_n_standings(3)
+    
+    def top_n_standings(self, n):
+        return [{'name': ds.name, 'country': ds.country, 'points': ds.total} for ds in self.cached_standings()[:n]]
         
     def xml_standings(self):
         return [(ds.pos_str(), ds.name, ds.country, ds.total) for ds in self.cached_standings()]
@@ -256,10 +261,24 @@ class Context(object):
                 # do not import before rally is finished
                 if self.rally.is_finished():
                     self.rally.import_results(self.stage, raw_results)
-                    if not self.stage:
+                    if self.is_overall():
                         # todo: only flush cached standings
                         clear_cache()
-        return self._process_results(raw_results)
+        results = self._process_results(raw_results)
+
+        # todo: add bonus points
+##        if self.is_overall():
+##            for result in results:
+##                result.presence_bonus = 0
+##                result.finish_bonus = 0
+##                result.most_wins_bonus = 0
+##            for ss in range(1, self.rally.stage_count + 1):
+##                self.stage = ss
+##                stage_results = self.results()
+##                
+##            self.stage = 0
+
+        return results
 
     def live_results(self):
         if self.rally.are_live_results_available():

@@ -47,9 +47,6 @@ class Result(object):
         self.time = time_util.format_time(self.t3)
         self.session = session
         self.status = status if status >= 0 and status < len(RESULT_STATES) else 0
-        self.presence_bonus = 0
-        self.finish_bonus = 0
-        self.most_wins_bonus = 0
         
     def calc_points(self, first, prev, all_points):
         # calculate diff to first, diff to prev, position and points
