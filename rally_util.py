@@ -276,7 +276,4 @@ class Context(object):
         return ()
 
     def _process_results(self, results):
-        # filter on car class
-        if self.cls:
-            results = filter(lambda result: self.cls == result.car_class, results)
-        return self.champ.process_results(results, self.flt)
+        return self.champ.process_results(results, self.flt, self.cls)

@@ -98,6 +98,7 @@ class Result(object):
     def csv_values(self):
         return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time, self.diff_first_str(), self.diff_prev_str())
 
+    
 class RoadbookStage(object):
     def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg):
         self.stage_name = stage_name
@@ -226,7 +227,13 @@ class Champ(MyModel):
         drivers = [Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class) for m in members]
         map(Driver.put, drivers)
 
-    def process_results(self, results, flt):
+    def process_results(self, results, flt, cls = None):
+        # result filtering is always done, also on imported results stored in the database
+
+        if cls:
+            # filter on car class
+            results = filter(lambda result: cls == result.car_class, results)
+
         filtered = flt != 0
         if filtered:
             # filter on our own registered drivers
@@ -303,7 +310,7 @@ class Rally(MyModel):
     @staticmethod
     def rallies_in_progress(count = 0):
         today = time_util.today()
-        # cannot use two inequality tests in one query, so end date filter manually
+        # cannot use two inequality tests in one query, so filter end date manually
         rallies = Rally.all().filter('start_date <= ', today).order('start_date')
         rallies = filter(lambda r: today <= r.end_date, rallies)
         rallies = filter(Rally.is_visible, rallies)
