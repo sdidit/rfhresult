@@ -68,7 +68,7 @@ class Result(object):
         return self
 
     def total_points(self):
-        return self.points #+ self.presence_bonus + self.finish_bonus + self.most_wins_bonus
+        return self.points + self.presence_bonus #+ self.finish_bonus + self.most_wins_bonus
 
     def status_str(self):
         return RESULT_STATES[self.status]

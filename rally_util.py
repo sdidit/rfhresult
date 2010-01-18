@@ -267,15 +267,19 @@ class Context(object):
         results = self._process_results(raw_results)
 
         # todo: add bonus points
-##        if self.is_overall():
-##            for result in results:
-##                result.presence_bonus = 0
+        if self.is_overall():
+            presence_bonus = self.rally.champ.bonus_for_start
+            finish_bonus = self.rally.champ.bonus_for_finish
+            most_wins_bonus = self.rally.champ.bonus_for_most_wins
+            for result in results:
+                result.presence_bonus = presence_bonus
+
 ##                result.finish_bonus = 0
 ##                result.most_wins_bonus = 0
+                
 ##            for ss in range(1, self.rally.stage_count + 1):
 ##                self.stage = ss
 ##                stage_results = self.results()
-##                
 ##            self.stage = 0
 
         return results
