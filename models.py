@@ -12,10 +12,11 @@ ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'br', 'ca', 'ch', 'cz', 'de', 'dk', 'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'ir', 'it', 'lv',
                  'mg', 'mq', 'mx', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
 
-ALL_PLUGINS   = ('RSRBR', 'RBRTM')
-ALL_CTYPES    = ('Official', 'Unofficial', 'Public')
-RESULT_TYPES  = ('Best', 'First', 'Last')
-RESULT_STATES = ('Finished', 'Retired', 'Skipped', 'In progress')
+ALL_PLUGINS            = ('RSRBR', 'RBRTM')
+ALL_CHAMP_TYPES        = ('Official', 'Unofficial', 'Public')
+ALL_CHAMP_VISIBILITIES = ('Hidden', 'Archived', 'Visible')
+RESULT_TYPES           = ('Best', 'First', 'Last')
+RESULT_STATES          = ('Finished', 'Retired', 'Skipped', 'In progress')
  
 FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
@@ -129,7 +130,7 @@ class ResultManager(MyModel):
 
 class Member(MyModel):
     name = db.StringProperty(required = True)
-    country = db.StringProperty(choices = ALL_COUNTRIES, default = 'nl', required = True)
+    country = db.StringProperty(required = True, choices = ALL_COUNTRIES, default = 'nl')
     rsrbr_id = db.StringProperty()
     rbrtm_id = db.StringProperty()
     retired = db.BooleanProperty(default = False)
@@ -145,14 +146,14 @@ class Member(MyModel):
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
-    championship_type = db.StringProperty(required = True, choices = ALL_CTYPES, default = 'Official')
+    championship_type = db.StringProperty(required = True, choices = ALL_CHAMP_TYPES, default = 'Official')
     car_classes = db.StringListProperty(default = ALL_CLASSES)
     fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
     roadbook_publication_days = db.IntegerProperty(default = DEFAULT_ROADBOOK_PUBLICATION_DAYS)
     external_link = db.LinkProperty()
     rules_link = db.LinkProperty()
-    hidden = db.BooleanProperty(default = False)
+    visibility = db.StringProperty(required = True, choices = ALL_CHAMP_VISIBILITIES, default = 'Visible')
     closed = db.BooleanProperty(default = False)
     #points = db.ListProperty(int)
     bonus_for_start = db.IntegerProperty()
@@ -162,8 +163,12 @@ class Champ(MyModel):
     plugin_id_driver = None
 
     @staticmethod
+    def non_hidden_champs():
+        return filter(Champ.is_non_hidden, Champ.all().order('closed').order('name'))
+
+    @staticmethod
     def visible_champs():
-        return Champ.all().filter('hidden', False).order('closed').order('name')
+        return Champ.all().filter('visibility', 'Visible').order('closed').order('name')
 
     def rallies(self):
         return self.rally_set.order('start_date')
@@ -183,6 +188,9 @@ class Champ(MyModel):
 
     def is_public(self):
         return self.championship_type == 'Public'
+
+    def is_non_hidden(self):
+        return self.visibility != 'Hidden'
 
     def participants(self, cls = None):
         drivers = self.driver_set.filter('active', True)
@@ -271,8 +279,8 @@ class Driver(MyModel):
     member = db.ReferenceProperty(Member)
     champ = db.ReferenceProperty(Champ, required = True)
     active = db.BooleanProperty(default = True)
-    plugin_id = db.StringProperty()
-    car_class = db.StringProperty(choices = ALL_CLASSES, required = True, default = 'A8')
+    plugin_id = db.StringProperty(required = True)
+    car_class = db.StringProperty(required = True, choices = ALL_CLASSES, default = 'A8')
     car = db.StringProperty()
 
     def __unicode__(self):
@@ -350,7 +358,7 @@ class Rally(MyModel):
         return self.result_type == 'Last'
     
     def is_visible(self):
-        return not self.champ.hidden
+        return self.champ.is_non_hidden
 
     def is_roadbook_available(self):
         days = self.champ.roadbook_publication_days
