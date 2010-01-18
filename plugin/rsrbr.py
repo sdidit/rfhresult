@@ -49,7 +49,7 @@ time_regex = re.compile('(\d+):(\d\d)\.(\d\d)')
 
 # all packs not in this dict will have a class equal to first 2 characters of pack
 pack_to_class = {
-    'GT10_1'    : 'A8',
+    'GT10_1'    : 'GT10',
     'F2000_12_1': 'N1',
     'F2000_12_2': 'N1',
     'F2000_13_1': 'N2',
@@ -99,7 +99,7 @@ def parse_time(s):
 status_dict = { 'finished': 0, 'retired': 1, 'skipped': 2, 'in progress': 3 }
 
 def parse_status(status):
-    return status_dict.get(status.lower()) or 0
+    return status_dict.get(status.strip().lower()) or 0
 
 def official_key(name):
     return 'official_' + name
@@ -185,9 +185,8 @@ def express_results(name, ss = 0):
             '<td .*><b>\s*(.+)\s*&nbsp;\s*</b></td>')
     else:
         def convert_stage(result):
-            plugin_id, country, name, car, group, cls, split1, split2, time = result
+            plugin_id, country, name, car, group, cls, split1, split2, time, status = result
             pack = group + cls
-            status = 'finished' # todo
             return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
                           parse_time(split1), parse_time(split2), parse_time(time),
                           0, parse_status(status))
@@ -195,16 +194,19 @@ def express_results(name, ss = 0):
         convert = convert_stage
         stage = str(ss)
         suffix = ' SS' + stage
-        # plugin_id, country/name, mod/pack, car, split1, split2, time
+        # plugin_id, country/name, car, group, class, split1, split2, time, diff first, diff prev, status
         regex = re.compile( \
             '<td align="right" nowrap class="filets"><b>(\d+)</b></td>\s*' + \
             '<td .*<img src=.*/(\w+)\.jpg .*> (.+)</b></td>\s*' + \
             '<td .*>(.+)&nbsp;</td>\s*' + \
             '<td .*>(.+)&nbsp;</td>\s*' + \
             '<td .*>(.+)&nbsp;</td>\s*' + \
-            '<td .*>\s*(\S+)\s*&nbsp;\s*</td>\s*' + \
-            '<td .*>\s*(\S+)\s*&nbsp;\s*</td>\s*' + \
-            '<td .*><b>\s*(\S+)\s*&nbsp;\s*</b></td>')
+            '<td .*>\s*(\S*)\s*&nbsp;\s*</td>\s*' + \
+            '<td .*>\s*(\S*)\s*&nbsp;\s*</td>\s*' + \
+            '<td .*><b>\s*(\S+)\s*&nbsp;\s*</b></td>\s*' + \
+            '<td .*>\s*.*\s*</td>\s*' + \
+            '<td .*>\s*.*\s*</td>\s*' + \
+            '<td .*>\s*([\w ]+)\s*</td>')
     params = { 'cmbNumero': name, 'cmbNumber': stage, 'cmbAfter': 'All', 'Submit': 'Send' }
     try:
         if tmp_rally_url:
@@ -217,7 +219,8 @@ def express_results(name, ss = 0):
                 content = urllib2.urlopen(rally_express_url, data = urllib.urlencode(params)).read()
         else:
             content = urllib2.urlopen(rally_express_url, data = urllib.urlencode(params)).read()
-        return map(convert, regex.findall(content))
+        results = regex.findall(content)
+        return map(convert, results)
     except Exception, e:
         #logging.exception('Could not get results', e)
         return ()
