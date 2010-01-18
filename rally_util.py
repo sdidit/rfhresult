@@ -268,9 +268,9 @@ class Context(object):
 
         # todo: add bonus points
         if self.is_overall():
-            presence_bonus = self.rally.champ.bonus_for_start
-            finish_bonus = self.rally.champ.bonus_for_finish
-            most_wins_bonus = self.rally.champ.bonus_for_most_wins
+            presence_bonus = self.rally.champ.bonus_for_start or 0
+            finish_bonus = self.rally.champ.bonus_for_finish or 0
+            most_wins_bonus = self.rally.champ.bonus_for_most_wins or 0
             for result in results:
                 result.presence_bonus = presence_bonus
 

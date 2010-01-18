@@ -20,9 +20,11 @@
 {% endif %}
 
 {% if standings %}
+<p>
 {% if champ.relevant_rally_count %}
-  <p>Total points include the best {{ champ.relevant_rally_count }} rally results of each participant.</p>
+  Total points include the best {{ champ.relevant_rally_count }} rally results of each participant.
 {% endif %}
+</p>
 <table class="standings">
   <colgroup span="4" width="0*">
   </colgroup>
