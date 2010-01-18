@@ -39,29 +39,31 @@
 
 </tr></table>
 
-<p>
-<form action="import/" method="post">
-  <input type="submit" value="Reimport rally" name="submit" />
-</form>
-</p>
-
-{% if form.instance.imported_results %}
-<p>
-<form action="clear/" method="post">
-  <input type="submit" value="Clear imported results" name="submit" />
-  {% if champ.is_public %}
-    <b>BEWARE: the results have been imported from a public session and can only be reimported if the results are still available on the plugin site!</b>
+{% if not champ.closed %}
+  <p>
+  <form action="import/" method="post">
+    <input type="submit" value="Reimport rally" name="submit" />
+  </form>
+  </p>
+  
+  {% if form.instance.imported_results %}
+  <p>
+  <form action="clear/" method="post">
+    <input type="submit" value="Clear imported results" name="submit" />
+    {% if champ.is_public %}
+      <b>BEWARE: the results have been imported from a public session and can only be reimported if the results are still available on the plugin site!</b>
+    {% endif %}
+  </p>
+  </form>
+  
+  <p>
+  <form action="delete_driver/" method="post">
+    <label for="id_plugin_id">Plugin id(s):</label>
+    <input type="text" name="plugin_id" value="" id="id_plugin_id" />
+    <input type="submit" value="Delete driver results" name="submit" />
+  </form>
+  </p>
   {% endif %}
-</p>
-</form>
-
-<p>
-<form action="delete_driver/" method="post">
-  <label for="id_plugin_id">Plugin id(s):</label>
-  <input type="text" name="plugin_id" value="" id="id_plugin_id" />
-  <input type="submit" value="Delete driver results" name="submit" />
-</form>
-</p>
 {% endif %}
 
 <h2>Stages</h2>
@@ -83,24 +85,26 @@
 {% endfor %}
 </table>
 
-{% if not champ.is_public %}
-<p>
-<form action="reimport/" method="post">
-  <input type="submit" value="Update stages from roadbook" name="submit" />
-</form>
-</p>
-
-<td>
-<form action="import_file/" enctype="multipart/form-data" method="post">
-  <table>
-    <tr><th><label for="id_roadbook">Upload roadbook CSV:</label></th></tr>
-    <tr><td><input type="file" name="roadbook" id="id_roadbook"/></td></tr>
-  </table>
+{% if not champ.closed %}
+  {% if not champ.is_public %}
   <p>
-  <input type="submit" value="Import">
+  <form action="reimport/" method="post">
+    <input type="submit" value="Update stages from roadbook" name="submit" />
+  </form>
   </p>
-</form>
-</td>
+  
+  <td>
+  <form action="import_file/" enctype="multipart/form-data" method="post">
+    <table>
+      <tr><th><label for="id_roadbook">Upload roadbook CSV:</label></th></tr>
+      <tr><td><input type="file" name="roadbook" id="id_roadbook"/></td></tr>
+    </table>
+    <p>
+    <input type="submit" value="Import">
+    </p>
+  </form>
+  </td>
+  {% endif %}
 {% endif %}
 
 {% else %}
