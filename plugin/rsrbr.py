@@ -39,7 +39,7 @@ public_stage_url         = url_base + 'public_live.asp'
 # -----------------------------------------------------------------------------------------#
 
 # temporarily get express rally results from here, else we get a timeout
-tmp_rally_url = 'http://www.xs4all.nl/~rsdi/rfh/'
+tmp_rally_url = None #'http://www.xs4all.nl/~rsdi/rfh/'
 
 
 
@@ -167,23 +167,26 @@ def official_results(name, ss = 0):
 def express_results(name, ss = 0):
     if ss == 0:
         def convert_rally(result):
-            plugin_id, country, name, mod, pack, car, time = result
+            plugin_id, country, name, car, group, cls, time = result
+            pack = group + cls
             return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
                           time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
 
         convert = convert_rally
         stage = 'All'
         suffix = ''
-        # plugin_id, country/name, mod/pack, car, time
+        # plugin_id, country/name, car, group, class, time
         regex = re.compile( \
             '<td align="right" nowrap class="filets"><b>(\d+)</b></td>\s*' + \
             '<td .*<img src=.*/(\w+)\.jpg .*> (.+)</b></td>\s*' + \
-            '<td .*>(.+) - (.+)&nbsp;</td>\s*' + \
+            '<td .*>(.+)&nbsp;</td>\s*' + \
+            '<td .*>(.+)&nbsp;</td>\s*' + \
             '<td .*>(.+)&nbsp;</td>\s*' + \
             '<td .*><b>\s*(.+)\s*&nbsp;\s*</b></td>')
     else:
         def convert_stage(result):
-            plugin_id, country, name, mod, pack, car, split1, split2, time = result
+            plugin_id, country, name, car, group, cls, split1, split2, time = result
+            pack = group + cls
             status = 'finished' # todo
             return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
                           parse_time(split1), parse_time(split2), parse_time(time),
@@ -196,7 +199,8 @@ def express_results(name, ss = 0):
         regex = re.compile( \
             '<td align="right" nowrap class="filets"><b>(\d+)</b></td>\s*' + \
             '<td .*<img src=.*/(\w+)\.jpg .*> (.+)</b></td>\s*' + \
-            '<td .*>(.+) - (.+)&nbsp;</td>\s*' + \
+            '<td .*>(.+)&nbsp;</td>\s*' + \
+            '<td .*>(.+)&nbsp;</td>\s*' + \
             '<td .*>(.+)&nbsp;</td>\s*' + \
             '<td .*>\s*(\S+)\s*&nbsp;\s*</td>\s*' + \
             '<td .*>\s*(\S+)\s*&nbsp;\s*</td>\s*' + \
