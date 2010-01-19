@@ -15,6 +15,7 @@ ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'br', 'ca', 'ch', 'cz', 'de', 'dk'
 ALL_PLUGINS            = ('RSRBR', 'RBRTM')
 ALL_CHAMP_TYPES        = ('Official', 'Unofficial', 'Public')
 ALL_CHAMP_VISIBILITIES = ('Hidden', 'Archived', 'Visible')
+ALL_POINTS_SYSTEMS     = ('KNAF2009', 'KNAF2010')
 RESULT_TYPES           = ('Best', 'First', 'Last')
 RESULT_STATES          = ('Finished', 'Retired', 'Skipped', 'In progress')
  
@@ -22,7 +23,6 @@ FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
 ALL_FILTERS = (FILTER_ALL, FILTER_RFH)
 
-POINTS = range(100, 1, -2)
 
 RALLY_IMAGE_WIDTH = 350
 RALLY_IMAGE_TYPE = images.PNG
@@ -30,6 +30,30 @@ RALLY_IMAGE_CONTENT_TYPE = "image/png"
 
 DEFAULT_ROADBOOK_PUBLICATION_DAYS = 10
 
+
+class PointsSystem(object):
+    def points(self, pos):
+        pass
+    
+    def _points(self, pos, p, rest):
+        return p[pos - 1] if 1 <= pos <= len(p) else rest
+
+class KNAF2009PointsSystem(PointsSystem):
+    p = range(100, 1, -2)
+
+    def points(self, pos):
+        return self._points(pos, self.p, 0)
+    
+class KNAF2010PointsSystem(PointsSystem):
+    p = [100, 80, 65, 55, 45, 35, 30, 25, 20, 18, 16, 14, 12, 10, 8, 6, 5, 4, 3, 2]
+
+    def points(self, pos):
+        return self._points(pos, self.p, 1)
+
+PointsSystemMap = {
+    'KNAF2009': KNAF2009PointsSystem(),
+    'KNAF2010': KNAF2010PointsSystem(),
+}
 
 class Result(object):
     def __init__(self, plugin_id, name, country, car_class, car, t1, t2, t3, session = 0, status = 0):
@@ -52,7 +76,7 @@ class Result(object):
 ##        self.finish_bonus = 0
 ##        self.most_wins_bonus = 0
         
-    def calc_points(self, first, prev, all_points):
+    def calc_points(self, first, prev, points_system):
         # calculate diff to first, diff to prev, position and points
         # position will be equal to previous if diff to previous is zero
         initial = self == first
@@ -61,12 +85,12 @@ class Result(object):
         self.diff_prev = self.t3 - prev.t3   # if initial then self, first and prev will all be the same
         if self.diff_prev or initial:
             self.same_as_previous = False
-            self.points = all_points[self.index] if self.index < len(all_points) else 0
             self.pos = self.index + 1
+            self.points = points_system.points(self.pos) if points_system else 0
         else:
             self.same_as_previous = True
-            self.points = prev.points
             self.pos = prev.pos
+            self.points = prev.points
         
         # must return self to work with reduce, will be passed as prev in next call
         return self
@@ -151,6 +175,7 @@ class Champ(MyModel):
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
     championship_type = db.StringProperty(required = True, choices = ALL_CHAMP_TYPES, default = 'Official')
     car_classes = db.StringListProperty(default = ALL_CLASSES)
+    points_system = db.StringProperty(required = True, choices = ALL_POINTS_SYSTEMS, default = 'KNAF2010')
     fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
     roadbook_publication_days = db.IntegerProperty(default = DEFAULT_ROADBOOK_PUBLICATION_DAYS)
@@ -272,7 +297,8 @@ class Champ(MyModel):
 
     def _calc_result_points(self, results):
         first = results[0]
-        reduce(lambda prev, result: result.calc_points(first, prev, POINTS), results, first)
+        ps = PointsSystemMap.get(self.points_system)
+        reduce(lambda prev, result: result.calc_points(first, prev, ps), results, first)
         return results
 
     def __unicode__(self):
