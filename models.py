@@ -33,7 +33,7 @@ DEFAULT_ROADBOOK_PUBLICATION_DAYS = 10
 
 class PointsSystem(object):
     def points(self, pos):
-        pass
+        return 0
     
     def _points(self, pos, p, rest):
         return p[pos - 1] if 1 <= pos <= len(p) else rest
@@ -51,6 +51,7 @@ class KNAF2010PointsSystem(PointsSystem):
         return self._points(pos, self.p, 1)
 
 PointsSystemMap = {
+    'Empty'   : PointsSystem(),
     'KNAF2009': KNAF2009PointsSystem(),
     'KNAF2010': KNAF2010PointsSystem(),
 }
@@ -86,7 +87,7 @@ class Result(object):
         if self.diff_prev or initial:
             self.same_as_previous = False
             self.pos = self.index + 1
-            self.points = points_system.points(self.pos) if points_system else 0
+            self.points = points_system.points(self.pos)
         else:
             self.same_as_previous = True
             self.pos = prev.pos
@@ -297,7 +298,7 @@ class Champ(MyModel):
 
     def _calc_result_points(self, results):
         first = results[0]
-        ps = PointsSystemMap.get(self.points_system)
+        ps = PointsSystemMap[self.points_system or 'Empty']
         reduce(lambda prev, result: result.calc_points(first, prev, ps), results, first)
         return results
 
