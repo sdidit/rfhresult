@@ -49,7 +49,10 @@ time_regex = re.compile('(\d+):(\d\d)\.(\d\d)')
 
 # all packs not in this dict will have a class equal to first 2 characters of pack
 pack_to_class = {
+    'GT10'      : 'GT10',
     'GT10_1'    : 'GT10',
+    'VHC'       : 'VHC',
+    'VHC_1'     : 'VHC',
     'F2000_12_1': 'N1',
     'F2000_12_2': 'N1',
     'F2000_13_1': 'N2',
@@ -78,6 +81,7 @@ country_to_code = {
     'gra': 'uk',
     'sue': 'se',
     'let': 'lv',
+    'bul': 'bg',
     }
 
 def _decode(s):
