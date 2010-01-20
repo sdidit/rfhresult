@@ -300,23 +300,25 @@ class Context(object):
         wins = {}
         for ss in range(1, self.rally.stage_count + 1):
             self.stage = ss
-            results = self.cached_results()
-            if results:
-                # track number of wins
-                first_result = results[0]
-                pid = first_result.plugin_id
-                cur = wins.get(pid)
-                if cur is None:
-                    wins[pid] = [pid, 1]
-                else:
-                    cur[1] += 1
-                # track stage result of each driver
-                for result in results:
-                    pid = result.plugin_id
-                    dr = driver_map.get(pid)
-                    if dr is None:
-                        driver_map[pid] = dr = {}
-                    dr[ss] = result
+            # prevent importing all stages, because it will take too long and fail
+            if self.rally.are_results_imported(ss):
+                results = self.cached_results()
+                if results:
+                    # track number of wins
+                    first_result = results[0]
+                    pid = first_result.plugin_id
+                    cur = wins.get(pid)
+                    if cur is None:
+                        wins[pid] = [pid, 1]
+                    else:
+                        cur[1] += 1
+                    # track stage result of each driver
+                    for result in results:
+                        pid = result.plugin_id
+                        dr = driver_map.get(pid)
+                        if dr is None:
+                            driver_map[pid] = dr = {}
+                        dr[ss] = result
                     
         self.stage = 0
         most_wins = sorted(wins.values(), lambda a, b: b[1] - a[1])
