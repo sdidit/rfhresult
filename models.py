@@ -227,7 +227,7 @@ class Champ(MyModel):
         return self.visibility != 'Hidden'
 
     def has_any_bonus(self):
-        return self.bonus_for_start and self.bonus_for_finish and self.bonus_for_most_wins
+        return self.bonus_for_start or self.bonus_for_finish or self.bonus_for_most_wins
     
     def participants(self, cls = None):
         drivers = self.driver_set.filter('active', True)
