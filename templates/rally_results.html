@@ -79,6 +79,7 @@
         <th>Session</th>
       {% endif %}
       {% ifequal stage 0 %}
+        <th>Wins</th>
         <th>Points</th>
         {% if champ.has_any_bonus %}
           <th>Total</th>
@@ -106,6 +107,7 @@
           <td>{{ result.session }}</td>
         {% endif %}
         {% ifequal stage 0 %}
+          <td>{{ result.wins }}</td>
           {% if champ.has_any_bonus %}
             <td>
               {{ result.points }}

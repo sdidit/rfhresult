@@ -272,11 +272,11 @@ class Context(object):
             finish_bonus = self.rally.champ.bonus_for_finish or 0
             most_wins_bonus = self.rally.champ.bonus_for_most_wins or 0
             driver_map, most_wins = self._build_stage_result_map()
-            
+            most_win_count = -1
             if most_wins:
                 # only keep the drivers that score most wins bonus
-                count = most_wins[0][1]
-                most_wins = dict(filter(lambda w: w[1] == count, most_wins))
+                most_win_count = most_wins[0][1]
+            most_wins = dict(most_wins)
                     
             for result in results:
                 result.presence_bonus = presence_bonus
@@ -286,8 +286,10 @@ class Context(object):
                     finished_results = filter(lambda r: r.status == 0, dr.values())
                     if len(finished_results) == self.rally.stage_count:
                         result.finish_bonus = finish_bonus
-                if most_wins:
-                    if pid in most_wins:
+                driver_wins = most_wins.get(pid)
+                if driver_wins is not None:
+                    result.wins = driver_wins
+                    if driver_wins == most_win_count:
                         result.most_wins_bonus = most_wins_bonus
                 
 
