@@ -80,6 +80,7 @@ class Result(object):
         self.presence_bonus = 0
         self.finish_bonus = 0
         self.most_wins_bonus = 0
+        self.finishes = 0
         self.wins = 0
         
     def calc_points(self, first, prev, points_system):

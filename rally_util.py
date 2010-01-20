@@ -133,11 +133,13 @@ class Context(object):
     def get_stage_obj(self):
         return self.rally.get_stage(self.stage)
 
-    def make_results_key(self):
+    def make_results_key(self, stage = None):
         prefix = 'results'
+        if stage is None:
+            stage = self.stage
         if self.cls:
-            return '%s_%s_%s_%s_%s' % (self.flt, prefix, self.rally.name, self.cls, self.stage)
-        return '%s_%s_%s_%s' % (self.flt, prefix, self.rally.name, self.stage)
+            return '%s_%s_%s_%s_%s' % (self.flt, prefix, self.rally.name, self.cls, stage)
+        return '%s_%s_%s_%s' % (self.flt, prefix, self.rally.name, stage)
 
     def make_live_results_key(self):
         return 'liveresults_%s_%s' % (self.rally, self.stage)
@@ -264,19 +266,40 @@ class Context(object):
                     if self.is_overall():
                         # todo: only flush cached standings
                         clear_cache()
+                    else:
+                        # for stage import flush overall result
+                        key = self.make_results_key(0)
+                        memcache.delete(key)
+                        
         results = self._process_results(raw_results)
+        self._post_process_results(results)
+        return results
 
-        # todo: add bonus points
+    def live_results(self):
+        if self.rally.are_live_results_available():
+            raw_results = PLUGINS[self.champ.plugin].live_results(self.rally, self.stage)
+            # cache last known live result
+            key = self.make_live_results_key()
+            if raw_results:
+                memcache.add(key, raw_results, time_util.SECS_IN_DAY)
+            else:
+                raw_results = memcache.get(key)
+                if raw_results is None:
+                    raw_results = ()
+            return self._process_results(raw_results)
+        return ()
+
+
+    def _post_process_results(self, results):
+        # calculate number of wins and add bonus points
         if self.is_overall():
             presence_bonus = self.rally.champ.bonus_for_start or 0
             finish_bonus = self.rally.champ.bonus_for_finish or 0
             most_wins_bonus = self.rally.champ.bonus_for_most_wins or 0
+            
             driver_map, most_wins = self._build_stage_result_map()
-            most_win_count = -1
-            if most_wins:
-                # only keep the drivers that score most wins bonus
-                most_win_count = most_wins[0][1]
-            most_wins = dict(most_wins)
+            most_win_count = most_wins[0][1] if most_wins else -1
+            most_wins = dict(most_wins)  # pid -> win count
                     
             for result in results:
                 result.presence_bonus = presence_bonus
@@ -284,7 +307,8 @@ class Context(object):
                 dr = driver_map.get(pid)
                 if dr:
                     finished_results = filter(lambda r: r.status == 0, dr.values())
-                    if len(finished_results) == self.rally.stage_count:
+                    result.finishes = len(finished_results)
+                    if result.finishes == self.rally.stage_count:
                         result.finish_bonus = finish_bonus
                 driver_wins = most_wins.get(pid)
                 if driver_wins is not None:
@@ -292,8 +316,6 @@ class Context(object):
                     if driver_wins == most_win_count:
                         result.most_wins_bonus = most_wins_bonus
                 
-
-        return results
 
     def _build_stage_result_map(self):
         driver_map = {}
@@ -324,21 +346,7 @@ class Context(object):
         most_wins = sorted(wins.values(), lambda a, b: b[1] - a[1])
         return (driver_map, most_wins)
             
-            
 
-    def live_results(self):
-        if self.rally.are_live_results_available():
-            raw_results = PLUGINS[self.champ.plugin].live_results(self.rally, self.stage)
-            # cache last known live result
-            key = self.make_live_results_key()
-            if raw_results:
-                memcache.add(key, raw_results, time_util.SECS_IN_DAY)
-            else:
-                raw_results = memcache.get(key)
-                if raw_results is None:
-                    raw_results = ()
-            return self._process_results(raw_results)
-        return ()
+    def _process_results(self, raw_results):
+        return self.champ.process_results(raw_results, self.flt, self.cls)
 
-    def _process_results(self, results):
-        return self.champ.process_results(results, self.flt, self.cls)
