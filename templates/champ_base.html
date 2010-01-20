@@ -8,7 +8,6 @@
   <ul>
     <li>Plugin: {{ champ.plugin|escape }}</li>
     <li>Allowed classes: {% if champ.fixed_car %}{{ champ.car_classes|first|escape }} {{ champ.fixed_car|escape }}{% else %}{{ champ.car_classes|join:", "|escape }}{% endif %}</li>
-    {% if champ.external_link %}<li><a href="{{ champ.external_link }}">External link</a></li>{% endif %}
     <li>Points: {{ champ.points_system }}. 
       {% if champ.has_any_bonus %}
         Regular points
@@ -19,6 +18,7 @@
         Only regular points
       {% endif %}
     </li>
+    {% if champ.external_link %}<li><a href="{{ champ.external_link }}">External link</a></li>{% endif %}
   </ul>
 </td>
 <td>
