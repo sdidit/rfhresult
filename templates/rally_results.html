@@ -80,6 +80,9 @@
       {% endif %}
       {% ifequal stage 0 %}
         <th>Points</th>
+        {% if champ.has_any_bonus %}
+          <th>Total</th>
+        {% endif %}
       {% else %}
         <th>Status</th>
       {% endifequal %}
@@ -103,7 +106,15 @@
           <td>{{ result.session }}</td>
         {% endif %}
         {% ifequal stage 0 %}
-          <td>{{ result.total_points }}</td>
+          {% if champ.has_any_bonus %}
+            <td>
+              {{ result.points }}
+              {% if champ.bonus_for_start %} + {{ result.presence_bonus }} {% endif %}
+              {% if champ.bonus_for_finish %} + {{ result.finish_bonus }} {% endif %}
+              {% if champ.bonus_for_most_wins %} + {{ result.most_wins_bonus }} {% endif %}
+            </td>
+          {% endif %}
+          <td><b>{{ result.total_points }}</b></td>
         {% else %}
           <td>{{ result.status_str }}</td>
         {% endifequal %}

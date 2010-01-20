@@ -65,17 +65,21 @@ class Result(object):
         self.plugin_id = plugin_id
         self.car_class = car_class
         self.car = car
-        self.t1 = t1
-        self.t2 = t2
         self.t3 = t3
-        self.split1 = time_util.format_time(self.t1)
-        self.split2 = time_util.format_time(self.t2)
         self.time = time_util.format_time(self.t3)
         self.session = session
+        
+        # stage result only
+        self.t1 = t1
+        self.t2 = t2
+        self.split1 = time_util.format_time(self.t1)
+        self.split2 = time_util.format_time(self.t2)
         self.status = status if 0 <= status < len(RESULT_STATES) else 0
-##        self.presence_bonus = 0
-##        self.finish_bonus = 0
-##        self.most_wins_bonus = 0
+        
+        # overall result only
+        self.presence_bonus = 0
+        self.finish_bonus = 0
+        self.most_wins_bonus = 0
         
     def calc_points(self, first, prev, points_system):
         # calculate diff to first, diff to prev, position and points
@@ -97,7 +101,7 @@ class Result(object):
         return self
 
     def total_points(self):
-        return self.points + self.presence_bonus #+ self.finish_bonus + self.most_wins_bonus
+        return self.points + self.presence_bonus + self.finish_bonus + self.most_wins_bonus
 
     def status_str(self):
         return RESULT_STATES[self.status]
@@ -221,6 +225,9 @@ class Champ(MyModel):
     def is_non_hidden(self):
         return self.visibility != 'Hidden'
 
+    def has_any_bonus(self):
+        return self.bonus_for_start and self.bonus_for_finish and self.bonus_for_most_wins
+    
     def participants(self, cls = None):
         drivers = self.driver_set.filter('active', True)
         if cls:

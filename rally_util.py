@@ -271,18 +271,56 @@ class Context(object):
             presence_bonus = self.rally.champ.bonus_for_start or 0
             finish_bonus = self.rally.champ.bonus_for_finish or 0
             most_wins_bonus = self.rally.champ.bonus_for_most_wins or 0
+            driver_map, most_wins = self._build_stage_result_map()
+            
+            if most_wins:
+                # only keep the drivers that score most wins bonus
+                count = most_wins[0][1]
+                most_wins = dict(filter(lambda w: w[1] == count, most_wins))
+                    
             for result in results:
                 result.presence_bonus = presence_bonus
-
-##                result.finish_bonus = 0
-##                result.most_wins_bonus = 0
+                pid = result.plugin_id
+                dr = driver_map.get(pid)
+                if dr:
+                    finished_results = filter(lambda r: r.status == 0, dr.values())
+                    if len(finished_results) == self.rally.stage_count:
+                        result.finish_bonus = finish_bonus
+                if most_wins:
+                    if pid in most_wins:
+                        result.most_wins_bonus = most_wins_bonus
                 
-##            for ss in range(1, self.rally.stage_count + 1):
-##                self.stage = ss
-##                stage_results = self.results()
-##            self.stage = 0
 
         return results
+
+    def _build_stage_result_map(self):
+        driver_map = {}
+        wins = {}
+        for ss in range(1, self.rally.stage_count + 1):
+            self.stage = ss
+            results = self.cached_results()
+            if results:
+                # track number of wins
+                first_result = results[0]
+                pid = first_result.plugin_id
+                cur = wins.get(pid)
+                if cur is None:
+                    wins[pid] = [pid, 1]
+                else:
+                    cur[1] += 1
+                # track stage result of each driver
+                for result in results:
+                    pid = result.plugin_id
+                    dr = driver_map.get(pid)
+                    if dr is None:
+                        driver_map[pid] = dr = {}
+                    dr[ss] = result
+                    
+        self.stage = 0
+        most_wins = sorted(wins.values(), lambda a, b: b[1] - a[1])
+        return (driver_map, most_wins)
+            
+            
 
     def live_results(self):
         if self.rally.are_live_results_available():
