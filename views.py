@@ -89,7 +89,7 @@ class MemberHandler(webapp.RequestHandler):
     def get(self, obj_id):
         ctx = context(self.request)
         member = models.Member.get(obj_id)
-        drivers = filter(lambda d: d.champ.is_visible(), member.driver_set.filter('active', True).order('champ'))
+        drivers = filter(lambda d: d.champ.is_non_hidden(), member.driver_set.filter('active', True).order('champ'))
         for driver in drivers:
             driver.pos = ctx.driver_pos_str(driver)
         self.response.out.write(template.render(settings.template_path('member.html'), create_props(self.request, ctx, {
