@@ -87,6 +87,13 @@ def reimport_rally(rally):
         rally.import_stages(roadbook.stages)
     return True
 
+def reimport_overall_results(rally):
+    results = PLUGINS[rally.champ.plugin].official_results(rally.get_import_name())
+    if results:
+        rally.reimport_overall_results(results)
+        ctx = Context(rally.champ, rally, 0, '', 0)
+        ctx.clear_results_cache()
+
 def parse_plugin_ids(ids):
     return [pid.strip(',;/|-+_') for pid in ids.split()]
 
@@ -133,22 +140,32 @@ class Context(object):
     def get_stage_obj(self):
         return self.rally.get_stage(self.stage)
 
-    def make_results_key(self, stage = None):
+    def make_results_key(self, stage = None, cls = None):
         prefix = 'results'
         if stage is None:
             stage = self.stage
-        if self.cls:
-            return '%s_%s_%s_%s_%s' % (self.flt, prefix, self.rally.name, self.cls, stage)
+        if cls is None:
+            cls = self.cls
+        if cls:
+            return '%s_%s_%s_%s_%s' % (self.flt, prefix, self.rally.name, cls, stage)
         return '%s_%s_%s_%s' % (self.flt, prefix, self.rally.name, stage)
 
     def make_live_results_key(self):
         return 'liveresults_%s_%s' % (self.rally, self.stage)
 
-    def make_standings_key(self):
+    def make_standings_key(self, cls = None):
         prefix = 'standings'
-        if self.cls:
-            return '%s_%s_%s_%s' % (self.flt, prefix, self.champ.name, self.cls)
+        if cls is None:
+            cls = self.cls
+        if cls:
+            return '%s_%s_%s_%s' % (self.flt, prefix, self.champ.name, cls)
         return '%s_%s_%s' % (self.flt, prefix, self.champ.name)
+
+    def clear_results_cache(self):
+        classes = [cls for cls in self.rally.champ.car_classes]
+        classes.append('')
+        for cls in classes:
+            memcache.delete_multi((self.make_standings_key(cls = cls), self.make_results_key(cls = cls)))
 
     def driver_pos_str(self, driver):
         self.champ = driver.champ
@@ -241,7 +258,6 @@ class Context(object):
         self.stage = 0
         results = self.cached_results()
         return map(models.Result.csv_values, results)
-
 
     def cached_results(self):
         key = self.make_results_key()

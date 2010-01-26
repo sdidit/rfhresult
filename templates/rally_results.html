@@ -84,9 +84,8 @@
         {% if champ.has_any_bonus %}
           <th>Total</th>
         {% endif %}
-      {% else %}
-        <th>Status</th>
       {% endifequal %}
+      <th>Status</th>
     </tr>
     {% for result in results %}
       <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
@@ -101,8 +100,8 @@
           <td>{{ result.split2 }}</td>
         {% endifnotequal %}
         <td><b>{{ result.time }}</b></td>
-        <td>+{{ result.diff_first_str }}</td>
-        <td>+{{ result.diff_prev_str }}</td>
+        <td>{{ result.diff_first_str }}</td>
+        <td>{{ result.diff_prev_str }}</td>
         {% if rally.is_multisession %}
           <td>{{ result.session }}</td>
         {% endif %}
@@ -117,9 +116,8 @@
             </td>
           {% endif %}
           <td><b>{{ result.total_points }}</b></td>
-        {% else %}
-          <td>{{ result.status_str }}</td>
         {% endifequal %}
+        <td>{{ result.status_str }}</td>
       </tr>
     {% endfor %}
   </table>

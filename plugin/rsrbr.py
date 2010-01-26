@@ -15,8 +15,8 @@ domain = 'x.rallyesim.com'
 url_base = 'http://' + domain + '/' #rsrbrlive09/'
 
 rally_express_url        = url_base + 'classement_general.asp'
-rally_official_url       = url_base + 'classement.asp'
-rally_official_stage_url = url_base + 'classement_es.asp'
+rally_official_url       = url_base + 'classement.asp'    #http://x.rallyesim.com/classement.asp?rallye=Tank_S_Rally&where=&order=temps%20ASC
+rally_official_stage_url = url_base + 'classement_es.asp' #http://x.rallyesim.com/classement_es.asp?rallye=Tank_S_Rally&stage=1&order=
 rally_live_url           = url_base + 'classement_live.asp'
 rally_live_stage_url     = url_base + 'live.asp'
 rally_live_index_url     = url_base + 'index_live.asp'
@@ -105,37 +105,46 @@ status_dict = { 'finished': 0, 'retired': 1, 'skipped': 2, 'in progress': 3 }
 def parse_status(status):
     return status_dict.get(status.strip().lower()) or 0
 
+def parse_official_status(status):
+    return 0 if not status or status == '-' else 1
+
 def official_key(name):
     return 'official_' + name
 
 def official_results(name, ss = 0):
     key = official_key(name)
     official = memcache.get(key)
-    if official is not None:
-        if not official:
-            return
+    if official is not None and not official:
+        return
     n = name.replace(' ', '_')
     if ss == 0:
         def convert_rally(result):
-            plugin_id, country, name, car, group, cls, time = result
+            plugin_id, country, name, car, group, cls, time, status = result
             pack = group + cls
             return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
-                          time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+                          time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time),
+                          0, parse_official_status(status))
 
         convert = convert_rally
         url = '%s?rallye=%s&where=&order=%s' % (rally_official_url, n, urllib.quote('temps ASC'))
         # plugin_id, country/name, car, group, class, time
         regex = re.compile( \
             '<tr >\s*' + \
-            '<td align="right" nowrap bgcolor="#cf5500" class="filets"><font size="1"><b>\d+</b></font></td>\s*' + \
-            '<td align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' + \
-            '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
-            '<td align="left" class="filets">\s*<font size="1">\s*<a href="teams.*">.*</a>&nbsp;</font></td>\s*' + \
-            '<td align="left" class="filets">\s*<font size="1">\s*<a href="stables.*">.*</a>&nbsp;</font></td>\s*' + \
-            '<td align="center" class="filets"><font size="1">(.*)&nbsp;</font></td>\s*' + \
-            '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;</font></td>\s*' + \
-            '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;</font></td>\s*' + \
-            '<td align="center" nowrap class="filets"><font size="1"><b>\s*([0-9:\.]+)\s*</font></td>')
+            '<td .*</td>\s*' + \
+            '<td .*<b>(\d+)</b></font></td>\s*' + \
+            '<td .*<b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
+            '<td .*>\s*<font .*>\s*<a .*</td>\s*' + \
+            '<td .*>\s*<font .*>\s*<a .*</td>\s*' + \
+            '<td .* size="1">(.*)&nbsp;</font></td>\s*' + \
+            '<td .* size="1">(.+)&nbsp;</font></td>\s*' + \
+            '<td .* size="1">(.+)&nbsp;</font></td>\s*' + \
+            '<td .* size="1"><b>\s*([0-9:\.]+)(?:</b>)?\s*</font></td>\s*' + \
+            '<td .*>\s*<font .*>\s*.*\s*</font></td>\s*' + \
+            '<td .*>\s*.*\s*.*</td>\s*' + \
+            '<td .*</td>\s*' + \
+            '<td .*</td>\s*' + \
+            '<td .*</td>\s*' + \
+            '<td .* size="1">(.+)</font></td>')
     else:
         # plugin_id, country/name, mod/pack, car, split1, split2, time
         def convert_stage(result):

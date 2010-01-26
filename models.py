@@ -66,14 +66,11 @@ class Result(object):
         self.car_class = car_class
         self.car = car
         self.t3 = t3
-        self.time = time_util.format_time(self.t3)
         self.session = session
         
         # stage result only
         self.t1 = t1
         self.t2 = t2
-        self.split1 = time_util.format_time(self.t1)
-        self.split2 = time_util.format_time(self.t2)
         self.status = status if 0 <= status < len(RESULT_STATES) else 0
         
         # overall result only
@@ -102,6 +99,15 @@ class Result(object):
         # must return self to work with reduce, will be passed as prev in next call
         return self
 
+    def split1(self):
+        return time_util.format_time(self.t1)
+
+    def split2(self):
+        return time_util.format_time(self.t2)
+
+    def time(self):
+        return time_util.format_time(self.t3)
+    
     def total_points(self):
         return self.points + self.presence_bonus + self.finish_bonus + self.most_wins_bonus
 
@@ -112,10 +118,10 @@ class Result(object):
         return '%d%s' % (self.pos, '=' if self.same_as_previous else '.')
 
     def diff_first_str(self):
-        return time_util.format_time(self.diff_first)
+        return time_util.format_diff_time(self.diff_first)
     
     def diff_prev_str(self):
-        return time_util.format_time(self.diff_prev)
+        return time_util.format_diff_time(self.diff_prev)
     
     def __cmp__(self, r):
         c = self.t3 - r.t3
@@ -128,7 +134,7 @@ class Result(object):
         return c
 
     def csv_values(self):
-        return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time, self.diff_first_str(), self.diff_prev_str())
+        return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time(), self.diff_first_str(), self.diff_prev_str())
 
     
 class RoadbookStage(object):
@@ -604,7 +610,11 @@ class Rally(MyModel):
         return not self.are_results_imported() and self.are_live_results_available()
 
     def get_results(self, stage_nr):
-        return map(RawResult.get_result, list(self.rawresult_set.filter('stage', stage_nr).order('time')))
+##        if stage_nr:
+        results = self.rawresult_set.filter('stage', stage_nr).order('time')
+##        else:
+##            results = self.rawresult_set.filter('stage', stage_nr).order('status').order('time')
+        return map(RawResult.get_result, list(results))
 
     def import_results(self, stage_nr, results):
         result_map = {}
@@ -617,6 +627,22 @@ class Rally(MyModel):
             self.imported_results.append(stage_nr)
             self.put()
 
+    def reimport_overall_results(self, results):
+        self.clear_overall_results()
+        for result in results:
+            obj = RawResult(rally = self, stage = 0)
+            obj.import_result(result)
+        if 0 not in self.imported_results:
+            self.imported_results.append(0)
+            self.put()
+        
+    def clear_overall_results(self):
+        for result in self.rawresult_set.filter('stage', 0):
+            result.delete()
+##        if 0 in self.imported_results:
+##            self.imported_results.remove(0)
+##            self.put()
+            
     def clear_results(self):
         for result in self.rawresult_set:
             result.delete()

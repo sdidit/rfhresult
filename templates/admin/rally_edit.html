@@ -47,22 +47,33 @@
   </p>
   
   {% if form.instance.imported_results %}
-  <p>
-  <form action="clear/" method="post">
-    <input type="submit" value="Clear imported results" name="submit" />
-    {% if champ.is_public %}
-      <b>BEWARE: the results have been imported from a public session and can only be reimported if the results are still available on the plugin site!</b>
+    <p>
+    <form action="clear_results/" method="post">
+      <input type="submit" value="Clear imported results" name="submit" />
+      {% if champ.is_public %}
+        <b>BEWARE: the results have been imported from a public session and can only be reimported if the results are still available on the plugin site!</b>
+      {% endif %}
+    </form>
+    </p>
+    
+    {% if champ.is_unofficial %}
+      <p>
+      <form action="clear_overall_results/" method="post">
+        <input type="submit" value="Clear overall results" name="submit" />
+      </form>
+      <form action="import_overall_results/" method="post">
+        <input type="submit" value="Import official overall results" name="submit" />
+      </form>
+      </p>
     {% endif %}
-  </p>
-  </form>
-  
-  <p>
-  <form action="delete_driver/" method="post">
-    <label for="id_plugin_id">Plugin id(s):</label>
-    <input type="text" name="plugin_id" value="" id="id_plugin_id" />
-    <input type="submit" value="Delete driver results" name="submit" />
-  </form>
-  </p>
+    
+    <p>
+    <form action="delete_driver/" method="post">
+      <label for="id_plugin_id">Plugin id(s):</label>
+      <input type="text" name="plugin_id" value="" id="id_plugin_id" />
+      <input type="submit" value="Delete driver results" name="submit" />
+    </form>
+    </p>
   {% endif %}
 {% endif %}
 

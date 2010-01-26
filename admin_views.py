@@ -337,10 +337,22 @@ class ReimportStagesHandler(webapp.RequestHandler):
         rally_util.reimport_rally(rally)
         self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
+class ImportRallyOverallResultsHandler(webapp.RequestHandler):
+    def post(self, champ_id, rally_id):
+        rally = models.Rally.get(rally_id)
+        rally_util.reimport_overall_results(rally)
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
+
 class ClearRallyResultsHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
         rally.clear_results()
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
+
+class ClearRallyOverallResultsHandler(webapp.RequestHandler):
+    def post(self, champ_id, rally_id):
+        rally = models.Rally.get(rally_id)
+        rally.clear_overall_results()
         self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
 class DeleteRallyDriverResultsHandler(webapp.RequestHandler):

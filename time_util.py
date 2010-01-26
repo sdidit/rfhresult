@@ -18,6 +18,12 @@ def format_time(t):
         return '--:--.--'
     return '%02d:%02d.%02d' % (t / 6000, (t % 6000) / 100, t % 100)
 
+def format_diff_time(t):
+    s = format_time(t)
+    if t >= 0:
+        s = '+' + s
+    return s
+    
 class TimeZone(tzinfo):
     def __init__(self, offset, dst_offset, name):
         self.offset = offset
