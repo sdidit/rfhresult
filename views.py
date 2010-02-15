@@ -86,9 +86,9 @@ class MemberListHandler(webapp.RequestHandler):
         })))
 
 class MemberHandler(webapp.RequestHandler):
-    def get(self, obj_id):
+    def get(self, member_id):
         ctx = context(self.request)
-        member = models.Member.get(obj_id)
+        member = models.Member.get(member_id)
         drivers = filter(lambda d: d.champ.is_non_hidden(), member.driver_set.filter('active', True).order('champ'))
         for driver in drivers:
             driver.pos = ctx.driver_pos_str(driver)
@@ -99,9 +99,14 @@ class MemberHandler(webapp.RequestHandler):
         })))
 
 class StageRankHandler(webapp.RequestHandler):
-    def get(self, rbr_name):
+    def get(self, stage_id):
         try:
-            rbr_name = unquote(rbr_name)
+            rbr_name = ''
+            try:
+                stage = models.Stage.get(stage_id)
+                rbr_name = stage.rbr_name
+            except:
+                rbr_name = unquote(stage_id)
             rank = models.get_rank_by_stage(rbr_name)
             ctx = context(self.request)
             self.response.out.write(template.render(

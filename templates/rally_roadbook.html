@@ -30,14 +30,14 @@
       {% if not forloop.first %}<tr class="rowl"></tr>{% endif %}
       <tr><th>SS</th><th>Name</th><th>RBR stage</th><th>Mod</th><th>New tyres</th><th>Weather</th><th>Time</th></tr>
     {% else %}
-    {% if stage.tyre_change %}
-        <tr><td class="rowh" colspan="7">Service</td></tr>
-    {% endif %}
+      {% if stage.tyre_change %}
+          <tr><td class="rowh" colspan="7">Service</td></tr>
+      {% endif %}
     {% endif %}
     <tr class="row3">
       <td><a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}&amp;stage={{ forloop.counter }}">SS{{ forloop.counter }}</a></td>
       <td>{{ stage.name|escape }}</td>
-      <td><a href="/rank/stage/{{ stage.rbr_name|urlencode }}/">{{ stage.rbr_name|escape }}</a></td>
+      <td><a href="/rank/stage/{{ stage.key }}/">{{ stage.rbr_name|escape }}</a></td>
       <td>{{ stage.mod|escape }}</td>
       <td>{{ stage.tyre_change }}</td>
       <td>{{ stage.weather|escape }}</td>

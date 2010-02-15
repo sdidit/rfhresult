@@ -50,7 +50,7 @@
   {% if stage_obj %}
   <ul>
     {% if stage_obj.name %}<li>Stage name: {{ stage_obj.name|escape }}</li>{% endif %}
-    {% if stage_obj.rbr_name %}<li>RBR stage: <a href="/rank/stage/{{ stage_obj.rbr_name|urlencode }}/">{{ stage_obj.rbr_name|escape }}</a></li>{% endif %}
+    {% if stage_obj.rbr_name %}<li>RBR stage: <a href="/rank/stage/{{ stage_obj.key }}/">{{ stage_obj.rbr_name|escape }}</a></li>{% endif %}
     {% if stage_obj.mod %}<li>Mod: {{ stage_obj.mod|escape }}</li>{% endif %}
     {% if stage_obj.weather %}<li>Weather: {{ stage_obj.weather|escape }}</li>{% endif %}
     {% if stage_obj.time_of_day %}<li>Time of day: {{ stage_obj.time_of_day|escape }}</li>{% endif %}
