@@ -686,7 +686,7 @@ class Stage(MyModel):
         return self.nr == 1 or self.nr_in_leg == 1
 
     def results(self, limit = 1000):
-        return self.rally.rawresult_set.filter('stage', self.nr).fetch(limit)
+        return self.rally.rawresult_set.filter('stage', self.nr).order('rally').order('stage').order('time').fetch(limit)
     
     def __unicode__(self):
         if self.rbr_name:
