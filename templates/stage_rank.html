@@ -16,6 +16,8 @@
       <th>Diff. first</th>
       <th>Diff. prev.</th>
       <th>Date</th>
+      <th>Mod</th>
+      <th>Weather</th>
       <th>Rally</th>
       <th>Championship</th>
     </tr>
@@ -33,8 +35,10 @@
         <td>{{ result.diff_first_str }}</td>
         <td>{{ result.diff_prev_str }}</td>
         <td>{{ result.rally.sdate_str }}</td>
-        <td><a href="/rally/{{ result.rally.key }}/">{{ result.rally }}</a></td>
-        <td><a href="/champ/{{ result.rally.champ.key }}/results/">{{ result.rally.champ }}</a></td>
+        <td>{{ result.mod|escape }}</td>
+        <td>{{ result.weather|escape }}</td>
+        <td><a href="/rally/{{ result.rally.key }}/">{{ result.rally|escape }}</a></td>
+        <td><a href="/champ/{{ result.rally.champ.key }}/results/">{{ result.rally.champ|escape }}</a></td>
       </tr>
     {% endfor %}
   </table>

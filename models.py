@@ -686,7 +686,11 @@ class Stage(MyModel):
         return self.nr == 1 or self.nr_in_leg == 1
 
     def results(self, limit = 1000):
-        return self.rally.rawresult_set.filter('stage', self.nr).order('rally').order('stage').order('time').fetch(limit)
+        results = self.rally.rawresult_set.filter('stage', self.nr).order('time').fetch(limit)
+        for result in results:
+            result.mod = self.mod
+            result.weather = self.weather
+        return results
     
     def __unicode__(self):
         if self.rbr_name:
@@ -712,9 +716,11 @@ class RawResult(MyModel):
                 self.split1 or time_util.INVALID_TIME, self.split2 or time_util.INVALID_TIME, self.time or time_util.INVALID_TIME,
                 self.session, self.status)
 
-    def get_result_with_rally(self):
+    def get_result2(self):
         result = self.get_result()
         result.rally = self.rally
+        result.mod = self.mod
+        result.weather = self.weather
         return result
 
     def import_result(self, result):
@@ -749,7 +755,7 @@ def get_rank_by_stage(rbr_name, limit = 25):
     for stage in stages:
         results += stage.results(limit)
     if len(results):
-        results = map(RawResult.get_result_with_rally, results)
+        results = map(RawResult.get_result2, results)
         results.sort()
         results = results[:limit]
         first = results[0]
