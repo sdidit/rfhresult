@@ -685,6 +685,9 @@ class Stage(MyModel):
     def is_first_in_leg(self):
         return self.nr == 1 or self.nr_in_leg == 1
 
+    def results(self, limit = 1000):
+        return self.rally.rawresult_set.filter('stage', self.nr).fetch(limit)
+    
     def __unicode__(self):
         if self.rbr_name:
             return u'%s (%s)' % (self.name, self.rbr_name) if self.name else self.rbr_name
@@ -708,6 +711,11 @@ class RawResult(MyModel):
         return Result(self.plugin_id, self.name, self.country, self.car_class, self.car,
                 self.split1 or time_util.INVALID_TIME, self.split2 or time_util.INVALID_TIME, self.time or time_util.INVALID_TIME,
                 self.session, self.status)
+
+    def get_result_with_rally(self):
+        result = self.get_result()
+        result.rally = self.rally
+        return result
 
     def import_result(self, result):
         self.plugin_id = result.plugin_id
@@ -734,6 +742,23 @@ class RawResult(MyModel):
     def is_in_progress(self):
         return self.status == 3
 
+
+def get_rank_by_stage(rbr_name, limit = 25):
+    stages = Stage.all().filter('rbr_name', rbr_name)
+    results = []
+    for stage in stages:
+        results += stage.results(limit)
+    if len(results):
+        results = map(RawResult.get_result_with_rally, results)
+        results.sort()
+        results = results[:limit]
+        first = results[0]
+        ps = PointsSystemMap['Empty']
+        reduce(lambda prev, result: result.calc_points(first, prev, ps), results, first)
+    return results
+
+    
+    
 def is_current_user_result_manager():
     return False #ResultManager.all().filter('user', users.get_current_user()).get() is not None
 

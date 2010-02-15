@@ -37,7 +37,7 @@
     <tr class="row3">
       <td><a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}&amp;stage={{ forloop.counter }}">SS{{ forloop.counter }}</a></td>
       <td>{{ stage.name|escape }}</td>
-      <td>{{ stage.rbr_name|escape }}</td>
+      <td><a href="/rank/stage/{{ stage.rbr_name|urlencode }}/">{{ stage.rbr_name|escape }}</a></td>
       <td>{{ stage.mod|escape }}</td>
       <td>{{ stage.tyre_change }}</td>
       <td>{{ stage.weather|escape }}</td>

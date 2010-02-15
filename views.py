@@ -12,7 +12,7 @@ import forms
 import rally_util
 import time_util
 import logging
-
+from urllib import unquote
 
 def create_props(request, ctx = None, more_props = None):
     p = models.extended_props(request)
@@ -97,6 +97,22 @@ class MemberHandler(webapp.RequestHandler):
             'object': member,
             'drivers': drivers,
         })))
+
+class StageRankHandler(webapp.RequestHandler):
+    def get(self, rbr_name):
+        try:
+            rbr_name = unquote(rbr_name)
+            rank = models.get_rank_by_stage(rbr_name)
+            ctx = context(self.request)
+            self.response.out.write(template.render(
+                settings.template_path('stage_rank.html'), create_props(self.request, ctx, {
+                    'title': 'Fastest stage times for ' + rbr_name,
+                    'results': rank,
+                })))
+        except DeadlineExceededError:
+            self.response.clear()
+            self.response.set_status(500, "This operation could not be completed in time...")
+
 
 class ChampListHandler(webapp.RequestHandler):
     def get(self):

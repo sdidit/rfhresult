@@ -3,7 +3,7 @@
 <head>
   {% block head %}
     <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
-    {% block title %}<title>{{ title }}</title>{% endblock %}
+    {% block title %}<title>{{ title|escape }}</title>{% endblock %}
   {% endblock %}
   {% block css %}
     <link rel="stylesheet" href="/css/base.css" type="text/css"/>
@@ -14,7 +14,7 @@
     <div id="logo"><a href="/"><img src="/images/rfh.jpg" alt="Rallying For Holland"/></a></div>
     <div id="acc">
     {% block header %}
-      {% if user %}Welcome, <strong>{{ user }}</strong>
+      {% if user %}Welcome, <strong>{{ user|escape }}</strong>
         {% if admin %} | <a href="/admin/">Admin console</a>{% endif %}
         {% if result_manager %} | <a href="/manager/">Enter Results</a>{% endif %}
         | <a href="{{ logout_url }}">Sign out</a>

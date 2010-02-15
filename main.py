@@ -24,6 +24,7 @@ def main():
         ('/champ/', views.ChampListHandler),
         ('/member/(.*)/', views.MemberHandler),
         ('/member/', views.MemberListHandler),
+        ('/rank/stage/(.*)/', views.StageRankHandler),
         ('/login/', views.LoginHandler), #unused
         ('/logout/', views.LogoutHandler), #unused
         ('/.*', views.PageNotFoundHandler),
