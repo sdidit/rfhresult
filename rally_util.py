@@ -147,19 +147,19 @@ class Context(object):
         if cls is None:
             cls = self.cls
         if cls:
-            return '%s_%s_%s_%s_%s' % (self.flt, prefix, self.rally.name, cls, stage)
-        return '%s_%s_%s_%s' % (self.flt, prefix, self.rally.name, stage)
+            return '%s_%s_%s_%s_%s' % (self.flt, prefix, self.rally.key(), cls, stage)
+        return '%s_%s_%s_%s' % (self.flt, prefix, self.rally.key(), stage)
 
     def make_live_results_key(self):
-        return 'liveresults_%s_%s' % (self.rally, self.stage)
+        return 'liveresults_%s_%s' % (self.rally.key(), self.stage)
 
     def make_standings_key(self, cls = None):
         prefix = 'standings'
         if cls is None:
             cls = self.cls
         if cls:
-            return '%s_%s_%s_%s' % (self.flt, prefix, self.champ.name, cls)
-        return '%s_%s_%s' % (self.flt, prefix, self.champ.name)
+            return '%s_%s_%s_%s' % (self.flt, prefix, self.champ.key(), cls)
+        return '%s_%s_%s' % (self.flt, prefix, self.champ.key())
 
     def clear_results_cache(self):
         classes = [cls for cls in self.rally.champ.car_classes]
