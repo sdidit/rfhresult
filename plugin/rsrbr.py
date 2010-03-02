@@ -134,7 +134,6 @@ def official_results(name, ss = 0):
             '<td .*<b>(\d+)</b></font></td>\s*' + \
             '<td .*<b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
             '<td .*>\s*<font .*>\s*<a .*</td>\s*' + \
-            '<td .*>\s*<font .*>\s*<a .*</td>\s*' + \
             '<td .* size="1">(.*)&nbsp;</font></td>\s*' + \
             '<td .* size="1">(.+)&nbsp;</font></td>\s*' + \
             '<td .* size="1">(.+)&nbsp;</font></td>\s*' + \
