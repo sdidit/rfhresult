@@ -324,7 +324,7 @@ class Driver(MyModel):
     member = db.ReferenceProperty(Member)
     champ = db.ReferenceProperty(Champ, required = True)
     active = db.BooleanProperty(default = True)
-    plugin_id = db.StringProperty(required = True)
+    plugin_id = db.StringProperty()
     car_class = db.StringProperty(required = True, choices = ALL_CLASSES, default = 'A8')
     car = db.StringProperty()
 
