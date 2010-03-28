@@ -121,7 +121,7 @@
       </tr>
     {% endfor %}
   </table>
-  <p>{{ results|length }} driver(s) accounted for.</p>
+  <p>{{ results|length }} driver{{ results|length|pluralize }} accounted for.</p>
 {% else %}
   <p>No results available.</p>
 {% endif %}

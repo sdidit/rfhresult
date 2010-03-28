@@ -60,7 +60,7 @@
       </tr>
     {% endfor %}
   </table>
-  <p>{{ standings|length }} driver(s) accounted for.</p>
+  <p>{{ standings|length }} driver{{ standings|length|pluralize }} accounted for.</p>
 {% else %}
   <p>Not available.</p>
 {% endif %}
