@@ -1,4 +1,4 @@
-{% extends "head.html" %}
+{% extends "base.html" %}
 
 {% block css %}
 <link rel="stylesheet" href="/css/mr.css" type="text/css"/>
@@ -34,14 +34,11 @@
 {% if results %}
   <table class="results_mr">
     {% for result in results %}
-      <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+      <tr>
         <td>{{ result.pos_str }}</td>
         <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
         <td>{{ result.name|escape }}</td>
         <td>{{ result.time }}</td>
-        {% ifequal stage 0 %}
-          <td><b>{{ result.total_points }}</b></td>
-        {% endifequal %}
       </tr>
     {% endfor %}
   </table>

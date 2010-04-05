@@ -275,7 +275,7 @@ class Context(object):
                         key = self.make_results_key(0)
                         memcache.delete(key)
                         
-        results = self._process_results(raw_results)
+        results = self._process_results(raw_results or ())
         self._post_process_results(results)
         return results
 

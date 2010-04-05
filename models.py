@@ -364,17 +364,19 @@ class Rally(MyModel):
         rallies = Rally.all().filter('start_date <= ', today).order('start_date')
         rallies = filter(lambda r: today <= r.end_date, rallies)
         rallies = filter(Rally.is_visible, rallies)
-        return rallies[0:count] if count > 0 else rallies
+        return rallies[:count] if count > 0 else rallies
 
     @staticmethod
     def rallies_in_future(count = 0):
         rallies = Rally.all().filter('start_date > ', time_util.today()).order('start_date')
         rallies = filter(Rally.is_visible, rallies)
-        return rallies[0:count] if count > 0 else rallies
+        return rallies[:count] if count > 0 else rallies
 
     @staticmethod
-    def rallies_in_past():
-        return Rally.all().filter('end_date < ', time_util.today()).order('end_date')
+    def rallies_in_past(count = 0):
+        rallies = Rally.all().filter('end_date < ', time_util.today()).order('-end_date')
+        rallies = filter(Rally.is_visible, rallies)
+        return rallies[:count] if count > 0 else rallies
 
     def sdate_str(self):
         return time_util.format_date(self.start_date)

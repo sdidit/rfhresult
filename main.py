@@ -13,6 +13,7 @@ def main():
         ('/rally/(.*)/results/', views.RallyResultsHandler),
         ('/rally/(.*)/prov_results/', views.RallyLiveResultsHandler),
         ('/rally/(.*)/image/', views.RallyImageHandler),
+        ('/rally/results/top/', views.RallyTopResultsHandler),
         ('/rally/(.*)/', views.RallyHandler),
         ('/champ/(.*)/raw/rally/(.*)/results/', views.RawRallyResultsHandler), #redirects
         ('/champ/(.*)/rally/(.*)/results/raw/', views.RawRallyResultsHandler), #redirects

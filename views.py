@@ -200,9 +200,17 @@ class RallyResultsHandler(webapp.RequestHandler):
             self.response.set_status(500, "This operation could not be completed in time...")
 
 class RallyTopResultsHandler(webapp.RequestHandler):
-    def get(self, rally_id):
+    def get(self, rally_id = None):
         try:
-            rally = models.Rally.get(rally_id)
+            if rally_id is not None:
+                rally = models.Rally.get(rally_id)
+            else:
+                rallies = models.Rally.rallies_in_past(1)
+                if rallies:
+                    rally = rallies[0]
+                else:
+                    self.response.clear()
+                    self.response.set_status(404, "Rally not found")
             champ = rally.champ
             ctx = context(self.request, champ, rally)
             ctx.flt = 1
