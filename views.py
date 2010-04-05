@@ -199,6 +199,32 @@ class RallyResultsHandler(webapp.RequestHandler):
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
 
+class RallyTopResultsHandler(webapp.RequestHandler):
+    def get(self, rally_id):
+        try:
+            rally = models.Rally.get(rally_id)
+            champ = rally.champ
+            ctx = context(self.request, champ, rally)
+            ctx.flt = 1
+            ctx.cls = None
+            num = self.request.get('num')
+            try:
+                num = int(num) if num else 0
+            except ValueError:
+                num = 0
+            results = ctx.cached_results()
+            if num and num < len(results):
+                results = results[:num]
+            self.response.out.write(template.render(
+                settings.template_path('rally_top_results.html'), create_props(self.request, ctx, {
+                    'title': unicode(champ),
+                    'results': results,
+                })))
+        except DeadlineExceededError:
+            self.response.clear()
+            self.response.set_status(500, "This operation could not be completed in time...")
+
+
 class RallyLiveResultsHandler(webapp.RequestHandler):
     def get(self, rally_id):
         rally = models.Rally.get(rally_id)

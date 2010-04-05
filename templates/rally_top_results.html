@@ -1,0 +1,53 @@
+{% extends "head.html" %}
+
+{% block css %}
+<link rel="stylesheet" href="/css/mr.css" type="text/css"/>
+{% endblock %}
+
+{% block body %}
+<body>
+
+<h3>
+  {{ rally.name|escape }} {% if stage %}SS{{ stage }}{% endif %} {% if class %}{{ class }}{% endif %}
+</h3>
+
+{% if not rally.is_finished %}
+<p>
+  {% if rally.is_in_progress %}
+    Rally is still in progress, open from {{ rally.period_str }}.
+  {% else %}
+    Rally will be open from {{ rally.period_str }}.
+  {% endif %}
+</p>
+{% endif %}
+
+{% if rally.is_roadbook_available %}
+  {% if stage_obj %}
+    {% if stage_obj.rbr_name %}{{ stage_obj.rbr_name|escape }}{% endif %}
+    {% if stage_obj.name %}, {{ stage_obj.name|escape }}{% endif %}
+    {% if stage_obj.mod %}, {{ stage_obj.mod|escape }}{% endif %}
+    {% if stage_obj.weather %}, {{ stage_obj.weather|escape }}{% endif %}
+    {% if stage_obj.time_of_day %}, {{ stage_obj.time_of_day|escape }}{% endif %}
+  {% endif %}
+{% endif %}
+
+{% if results %}
+  <table class="results_mr">
+    {% for result in results %}
+      <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+        <td>{{ result.pos_str }}</td>
+        <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
+        <td>{{ result.name|escape }}</td>
+        <td>{{ result.time }}</td>
+        {% ifequal stage 0 %}
+          <td><b>{{ result.total_points }}</b></td>
+        {% endifequal %}
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p>No results available.</p>
+{% endif %}
+
+</body>
+{% endblock %}

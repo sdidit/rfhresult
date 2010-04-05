@@ -9,6 +9,7 @@ def main():
     application = webapp.WSGIApplication([
         ('/', views.MainHandler),
         ('/rally/(.*)/results/csv/(.*)', views.CSVRallyResultsHandler),
+        ('/rally/(.*)/results/top/', views.RallyTopResultsHandler),
         ('/rally/(.*)/results/', views.RallyResultsHandler),
         ('/rally/(.*)/prov_results/', views.RallyLiveResultsHandler),
         ('/rally/(.*)/image/', views.RallyImageHandler),
