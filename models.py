@@ -108,6 +108,9 @@ class Result(object):
     def time(self):
         return time_util.format_time(self.t3)
     
+    def time_short(self):
+        return time_util.format_time_short(self.t3)
+    
     def total_points(self):
         return self.points + self.presence_bonus + self.finish_bonus + self.most_wins_bonus
 
