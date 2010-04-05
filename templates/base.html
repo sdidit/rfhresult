@@ -10,8 +10,8 @@
   {% endblock %}
 </head>
 
-{% block body %}
 <body>
+{% block body %}
   <div id="header">
     <div id="logo"><a href="/"><img src="/images/rfh.jpg" alt="Rallying For Holland"/></a></div>
     <div id="acc">
@@ -43,7 +43,8 @@
     <img src="http://code.google.com/appengine/images/appengine-silver-120x30.gif" alt="Powered by Google App Engine" />
     {% if now %}<p>Page generated on {{ now|escape }}</p>{% endif %}
   </div>
-</body>
+
 {% endblock %}
+</body>
 
 </html>

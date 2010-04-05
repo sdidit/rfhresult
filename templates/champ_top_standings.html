@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block css %}
+<link rel="stylesheet" href="/css/mr.css" type="text/css"/>
+{% endblock %}
+
+{% block body %}
+
+{% comment %} <h3>{% if top %}Top {{ top }} {% endif %}{{ champ.name|escape }}</h3> {% endcomment %}
+{% if standings %}
+  <table class="standings">
+  {% for d in standings %}
+    <tr>
+      <td>{{ d.pos_str }}</td>
+      <td><img src="/images/flags/{{ d.country }}.gif" alt="{{ s.country }}"/></td>
+      <td>{{ d.name|escape }}</td>
+      <td>{{ d.points }}</td>
+    </tr>
+  {% endfor %}
+  </table>
+{% else %}
+  <p>Not available.</p>
+{% endif %}
+
+{% endblock %}

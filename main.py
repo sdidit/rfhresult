@@ -22,6 +22,7 @@ def main():
         ('/champ/(.*)/results/', views.ChampResultsHandler),
         ('/champ/(.*)/raw/', views.RawChampStandingsHandler), #redirects
         ('/champ/(.*)/xml/(.*)', views.XMLChampStandingsHandler),
+        ('/champ/(.*)/top/', views.ChampTopStandingsHandler),
         ('/champ/(.*)/', views.ChampStandingsHandler),
         ('/champ/', views.ChampListHandler),
         ('/member/(.*)/', views.MemberHandler),

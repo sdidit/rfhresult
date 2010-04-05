@@ -143,6 +143,31 @@ class ChampStandingsHandler(webapp.RequestHandler):
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
 
+class ChampTopStandingsHandler(webapp.RequestHandler):
+    def get(self, obj_id):
+        try:
+            champ = models.Champ.get(obj_id)
+            ctx = context(self.request, champ)
+            ctx.flt = 1
+            ctx.cls = None
+            num = self.request.get('num')
+            try:
+                num = int(num) if num else 0
+            except ValueError:
+                num = 0
+            standings = ctx.top_n_standings(num)
+            if num:
+                standings = standings[:num]
+            self.response.out.write(template.render(
+                settings.template_path('champ_top_standings.html'), create_props(self.request, ctx, {
+                    'title': unicode(champ),
+                    'standings': standings,
+                    'top': num,
+                })))
+        except DeadlineExceededError:
+            self.response.clear()
+            self.response.set_status(500, "This operation could not be completed in time...")
+
 # redirects to new url
 class RawChampStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):

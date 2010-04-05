@@ -170,7 +170,10 @@ class Context(object):
         return self.top_n_standings(3)
     
     def top_n_standings(self, n):
-        return [{'name': ds.name, 'country': ds.country, 'points': ds.total} for ds in self.cached_standings()[:n]]
+        standings = self.cached_standings()
+        if n:
+            standings = standings[:n]
+        return [{'pos_str': ds.pos_str(), 'name': ds.name, 'country': ds.country, 'points': ds.total} for ds in standings]
         
     def xml_standings(self):
         return [(ds.pos_str(), ds.name, ds.country, ds.total) for ds in self.cached_standings()]
