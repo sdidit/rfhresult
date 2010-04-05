@@ -375,7 +375,7 @@ class Rally(MyModel):
     @staticmethod
     def rallies_in_past(count = 0):
         rallies = Rally.all().filter('end_date < ', time_util.today()).order('-end_date')
-        rallies = filter(Rally.is_visible, rallies)
+        rallies = filter(Rally.is_visible_for_results, rallies)
         return rallies[:count] if count > 0 else rallies
 
     def sdate_str(self):
@@ -607,6 +607,9 @@ class Rally(MyModel):
     def are_live_results_available(self):
         today = time_util.today()
         return self.start_date <= today and (self.champ.is_public() or users.is_current_user_admin()) or self.end_date < today
+
+    def is_visible_for_results(self):
+        return self.is_visible() and 0 in self.imported_results
 
     def show_provisional_results(self):
         return not self.are_results_imported() and self.are_live_results_available()
