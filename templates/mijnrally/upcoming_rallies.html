@@ -1,0 +1,19 @@
+{% extends "mr_base.html" %}
+
+{% block body %}
+{% if rallies|length %}
+  {% for rally in rallies %}
+    <p>
+    <a target="_blank" href="/rally/{{ rally.key }}/">
+    {% if rally.image_data %}
+        <img src="/rally/{{ rally.key }}/image/" alt="{{ rally.name|escape }}" {% if width %}width="{{ width }}"{% endif %}/>
+    {% else %}
+        {{ rally.period_str }} {{ rally.name|escape }}
+    {% endif %}
+    </a>
+    </p>
+  {% endfor %}
+{% else %}
+<p>No upcoming rallies.</p>
+{% endif %}
+{% endblock %}

@@ -77,6 +77,25 @@ class MainHandler(webapp.RequestHandler):
             'future': models.Rally.rallies_in_future(3),
         })))
 
+class UpcomingRalliesHandler(webapp.RequestHandler):
+    def get(self):
+        num = self.request.get('num')
+        try:
+            num = int(num) if num else 0
+        except ValueError:
+            num = 0
+        width = self.request.get('width')
+        try:
+            width = int(width) if width else 0
+        except ValueError:
+            width = 0
+        rallies = models.Rally.rallies_in_future(num or 1)
+        self.response.out.write(template.render(settings.template_path('mijnrally/upcoming_rallies.html'), create_props(self.request, None, {
+            'title': 'Upcoming',
+            'rallies': rallies,
+            'width': width,
+        })))
+
 class MemberListHandler(webapp.RequestHandler):
     def get(self):
         ctx = context(self.request)
@@ -159,7 +178,7 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
             if num:
                 standings = standings[:num]
             self.response.out.write(template.render(
-                settings.template_path('champ_top_standings.html'), create_props(self.request, ctx, {
+                settings.template_path('mijnrally/champ_top_standings.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
                     'standings': standings,
                     'top': num,
@@ -249,7 +268,7 @@ class RallyTopResultsHandler(webapp.RequestHandler):
             if num and num < len(results):
                 results = results[:num]
             self.response.out.write(template.render(
-                settings.template_path('rally_top_results.html'), create_props(self.request, ctx, {
+                settings.template_path('mijnrally/rally_top_results.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
                     'results': results,
                 })))

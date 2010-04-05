@@ -1,11 +1,6 @@
-{% extends "base.html" %}
-
-{% block css %}
-<link rel="stylesheet" href="/css/mr.css" type="text/css"/>
-{% endblock %}
+{% extends "mr_base.html" %}
 
 {% block body %}
-
 <h4>{{ rally.name|escape }}</h4>
 
 {% if not rally.is_finished %}
@@ -16,16 +11,6 @@
     Rally will be open from {{ rally.period_str }}.
   {% endif %}
 </p>
-{% endif %}
-
-{% if rally.is_roadbook_available %}
-  {% if stage_obj %}
-    {% if stage_obj.rbr_name %}{{ stage_obj.rbr_name|escape }}{% endif %}
-    {% if stage_obj.name %}, {{ stage_obj.name|escape }}{% endif %}
-    {% if stage_obj.mod %}, {{ stage_obj.mod|escape }}{% endif %}
-    {% if stage_obj.weather %}, {{ stage_obj.weather|escape }}{% endif %}
-    {% if stage_obj.time_of_day %}, {{ stage_obj.time_of_day|escape }}{% endif %}
-  {% endif %}
 {% endif %}
 
 {% if results %}

@@ -1,12 +1,8 @@
-{% extends "base.html" %}
-
-{% block css %}
-<link rel="stylesheet" href="/css/mr.css" type="text/css"/>
-{% endblock %}
+{% extends "mr_base.html" %}
 
 {% block body %}
+{% comment %}<h4>{% if top %}Top {{ top }} {% endif %}{{ champ.name|escape }}</h4>{% endcomment %}
 
-{% comment %} <h3>{% if top %}Top {{ top }} {% endif %}{{ champ.name|escape }}</h3> {% endcomment %}
 {% if standings %}
   <table class="standings">
   {% for d in standings %}

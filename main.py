@@ -9,11 +9,9 @@ def main():
     application = webapp.WSGIApplication([
         ('/', views.MainHandler),
         ('/rally/(.*)/results/csv/(.*)', views.CSVRallyResultsHandler),
-        ('/rally/(.*)/results/top/', views.RallyTopResultsHandler),
         ('/rally/(.*)/results/', views.RallyResultsHandler),
         ('/rally/(.*)/prov_results/', views.RallyLiveResultsHandler),
         ('/rally/(.*)/image/', views.RallyImageHandler),
-        ('/rally/results/top/', views.RallyTopResultsHandler),
         ('/rally/(.*)/', views.RallyHandler),
         ('/champ/(.*)/raw/rally/(.*)/results/', views.RawRallyResultsHandler), #redirects
         ('/champ/(.*)/rally/(.*)/results/raw/', views.RawRallyResultsHandler), #redirects
@@ -22,12 +20,15 @@ def main():
         ('/champ/(.*)/results/', views.ChampResultsHandler),
         ('/champ/(.*)/raw/', views.RawChampStandingsHandler), #redirects
         ('/champ/(.*)/xml/(.*)', views.XMLChampStandingsHandler),
-        ('/champ/(.*)/top/', views.ChampTopStandingsHandler),
         ('/champ/(.*)/', views.ChampStandingsHandler),
         ('/champ/', views.ChampListHandler),
         ('/member/(.*)/', views.MemberHandler),
         ('/member/', views.MemberListHandler),
         ('/rank/stage/(.*)/', views.StageRankHandler),
+        ('/mijnrally/upcoming/', views.UpcomingRalliesHandler),
+        ('/mijnrally/rally/results/top/', views.RallyTopResultsHandler),
+        ('/mijnrally/rally/(.*)/results/top/', views.RallyTopResultsHandler),
+        ('/mijnrally/champ/(.*)/top/', views.ChampTopStandingsHandler),
         ('/login/', views.LoginHandler), #unused
         ('/logout/', views.LogoutHandler), #unused
         ('/.*', views.PageNotFoundHandler),
