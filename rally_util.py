@@ -185,7 +185,7 @@ class Context(object):
             value = self.standings()
             # do not cache empty standings
             if value:
-                memcache.add(key, value, time_util.SECS_IN_HOUR)
+                memcache.add(key, value)
         return value
 
     def standings(self):

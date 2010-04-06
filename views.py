@@ -255,6 +255,7 @@ class RallyTopResultsHandler(webapp.RequestHandler):
                 else:
                     self.response.clear()
                     self.response.set_status(404, "Rally not found")
+                    return
             champ = rally.champ
             ctx = context(self.request, champ, rally)
             ctx.flt = 1
