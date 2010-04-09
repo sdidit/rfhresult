@@ -89,9 +89,9 @@ class UpcomingRalliesHandler(webapp.RequestHandler):
             width = int(width) if width else 0
         except ValueError:
             width = 0
-        rallies = models.Rally.rallies_in_future(num or 1)
+        rallies = models.Rally.rallies_in_progress_or_future(num or 1)
         self.response.out.write(template.render(settings.template_path('mijnrally/upcoming_rallies.html'), create_props(self.request, None, {
-            'title': 'Upcoming',
+            'title': 'Upcoming or in progress',
             'rallies': rallies,
             'width': width,
         })))

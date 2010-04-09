@@ -376,6 +376,12 @@ class Rally(MyModel):
         return rallies[:count] if count > 0 else rallies
 
     @staticmethod
+    def rallies_in_progress_or_future(count = 0):
+        rallies = Rally.all().filter('end_date >= ', time_util.today()).order('end_date')
+        rallies = filter(Rally.is_visible, rallies)
+        return rallies[:count] if count > 0 else rallies
+
+    @staticmethod
     def rallies_in_past(count = 0):
         rallies = Rally.all().filter('end_date < ', time_util.today()).order('-end_date')
         rallies = filter(Rally.is_visible_for_results, rallies)
@@ -384,11 +390,20 @@ class Rally(MyModel):
     def sdate_str(self):
         return time_util.format_date(self.start_date)
 
+    def sdate_short_str(self):
+        return time_util.format_date_short(self.start_date)
+
     def edate_str(self):
         return time_util.format_date(self.end_date)
 
+    def edate_short_str(self):
+        return time_util.format_date_short(self.end_date)
+
     def period_str(self):
         return '%s to %s' % (self.sdate_str(), self.edate_str())
+
+    def period_short_str(self):
+        return '%s - %s' % (self.sdate_short_str(), self.edate_short_str())
 
     def stage_nrs(self):
         return range(1, self.stage_count + 1)

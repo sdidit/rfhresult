@@ -13,6 +13,9 @@ SECS_IN_DAY    = SECS_IN_HOUR * HOURS_IN_DAY
 def format_date(d):
     return d.strftime("%d-%b-%Y")
 
+def format_date_short(d):
+    return d.strftime("%d/%m")
+
 def format_time(t):
     # 123:45.67
     if t == INVALID_TIME:
