@@ -488,18 +488,21 @@ class Rally(MyModel):
                     stage_names.append(stage.name)
                 stage.tyre_change = nr == 1
                 stage.auto_fields()
-                stage_map[nr] = stage
                 stage.put()
-            elif nr <= name_count:
-                stage_name = stage_names[nr - 1]
-                if stage_name != default_name:
-                    if stage.name != stage_name:
-                        stage.name = stage_name
-                        stage.put()
-                else:
-                    stage_names[nr - 1] = stage.name
+            else:
+                if nr <= name_count:
+                    stage_name = stage_names[nr - 1]
+                    if stage_name != default_name:
+                        if stage.name != stage_name:
+                            stage.name = stage_name
+                            stage.put()
+                    else:
+                        stage_names[nr - 1] = stage.name
+                del stage_map[nr]
         self.stage_names = stage_names
         self.put()
+        for s in stage_map.values():
+            s.delete()
 
     def import_roadbook(self, roadbook):
         if roadbook.sdate:

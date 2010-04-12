@@ -49,10 +49,10 @@ class TimeZone(tzinfo):
     def __str__(self):
         return self.tzname(None)
 
-CET = TimeZone(1, 0, 'CET')
-#CEST = TimeZone(1, 1, 'CEST')
+#CET = TimeZone(1, 0, 'CET')
+CEST = TimeZone(1, 1, 'CEST')
 
-ACTIVE_TIMEZONE = CET
+ACTIVE_TIMEZONE = CEST
 
 def now():
     return datetime.now(ACTIVE_TIMEZONE)
