@@ -74,6 +74,8 @@ country_to_code = {
     'sue': 'se',
     'let': 'lv',
     'bul': 'bg',
+    'can': 'cd',
+    'cat': 'ca', # used to be canadian flag, but should have been catalonia. ca.gif is now the spanish flag, and cd.gif the canadian flag
     }
 
 def _decode(s):
