@@ -68,11 +68,13 @@
         </form>
       {% endif %}
       </p>
-      <p>
-      <form action="import_official_overall_results/" method="post">
-        <input type="submit" value="Import official overall results" name="submit" />
-      </form>
-      </p>
+      {% if champ.is_unofficial %}
+        <p>
+        <form action="import_official_overall_results/" method="post">
+          <input type="submit" value="Import official overall results" name="submit" />
+        </form>
+        </p>
+      {% endif %}
     {% endif %}
     
     <p>

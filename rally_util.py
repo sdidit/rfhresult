@@ -52,10 +52,20 @@ class DriverStandings(object):
         return 0
 
 
-def clear_cache():
-    memcache.flush_all()
+def flush_standings(champ):
+    ctx = Context(champ)
+    ctx.flush_cache()
 
+def flush_champ_results(champ):
+    for rally in models.Champ.rally_set():
+        ctx = Context(champ, rally)
+        ctx.flush_cache(True)
 
+def flush_rally_results(rally):
+    ctx = Context(rally.champ, rally)
+    ctx.flush_cache(True)
+
+    
 def import_rally(rally):
     name = rally.get_import_name()
     if rally.champ.is_public():
@@ -79,15 +89,15 @@ def reimport_overall_results(rally):
     results = PLUGINS[rally.champ.plugin].official_results(rally.get_import_name())
     if results:
         rally.reimport_overall_results(results)
-        ctx = Context(rally.champ, rally, 0, '', 0)
-        ctx.clear_results_cache()
+        ctx = Context(rally.champ, rally)
+        ctx.flush_cache()
 
 def parse_plugin_ids(ids):
     return [pid.strip(',;/|-+_') for pid in ids.split()]
 
 
 class Context(object):
-    def __init__(self, champ, rally, stage, cls, flt):
+    def __init__(self, champ, rally = None, stage = 0, cls = '', flt = 0):
         self.champ = champ
         self.rally = rally
         self.stage = stage
@@ -129,6 +139,7 @@ class Context(object):
         return self.rally.get_stage(self.stage)
 
     def make_results_key(self, stage = None, cls = None):
+        # note: filter (flt) is always applied later, so never part of a results key
         prefix = 'results'
         if stage is None:
             stage = self.stage
@@ -149,12 +160,24 @@ class Context(object):
             return '%s_%s_%s_%s' % (self.flt, prefix, self.champ.key(), cls)
         return '%s_%s_%s' % (self.flt, prefix, self.champ.key())
 
-    def clear_results_cache(self):
-        classes = [cls for cls in self.rally.champ.car_classes]
+    def flush_cache(self, all_stages = False):
+        keys = []
+        classes = [cls for cls in self.champ.car_classes]
         classes.append('')
         for cls in classes:
-            memcache.delete_multi((self.make_standings_key(cls = cls), self.make_results_key(cls = cls)))
+            keys.append(self.make_standings_key(cls = cls))
+            if self.rally:
+                if all_stages:
+                    for stage in range(0, self.rally.stage_count + 1):
+                        keys.append(self.make_results_key(stage = stage, cls = cls))
+                else:
+                    keys.append(self.make_results_key(cls = cls))
+                    if not self.is_overall():
+                        # for stage also clear overall result
+                        keys.append(self.make_results_key(stage = 0, cls = cls))
+        memcache.delete_multi(keys)
 
+    
     def driver_pos_str(self, driver):
         self.champ = driver.champ
         ds = self.driver_standings(driver)
@@ -267,13 +290,7 @@ class Context(object):
             # do not import before rally is finished
             if self.rally.is_finished():
                 self.rally.import_results(self.stage, raw_results)
-                if self.is_overall():
-                    # todo: only flush cached standings
-                    clear_cache()
-                else:
-                    # for stage import flush overall result
-                    key = self.make_results_key(0)
-                    memcache.delete(key)
+                self.flush_cache()
 
     def results(self):
         if self.rally.are_results_imported(self.stage):
