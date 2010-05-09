@@ -49,19 +49,27 @@
   {% if form.instance.imported_results %}
     <p>
     <form action="clear_results/" method="post">
-      <input type="submit" value="Clear imported results" name="submit" />
+      <input type="submit" value="Clear all imported results" name="submit" />
       {% if champ.is_public %}
         <b>BEWARE: the results have been imported from a public session and can only be reimported if the results are still available on the plugin site!</b>
       {% endif %}
     </form>
     </p>
     
-    {% if champ.is_unofficial %}
+    {% if not champ.is_public %}
       <p>
-      <form action="clear_overall_results/" method="post">
-        <input type="submit" value="Clear overall results" name="submit" />
-      </form>
-      <form action="import_overall_results/" method="post">
+      {% if form.instance.are_results_imported %}
+        <form action="clear_overall_results/" method="post">
+          <input type="submit" value="Clear overall results" name="submit" />
+        </form>
+      {% else %}
+        <form action="import_overall_results/" method="post">
+          <input type="submit" value="Import overall results" name="submit" />
+        </form>
+      {% endif %}
+      </p>
+      <p>
+      <form action="import_official_overall_results/" method="post">
         <input type="submit" value="Import official overall results" name="submit" />
       </form>
       </p>
@@ -77,10 +85,10 @@
   {% endif %}
 {% endif %}
 
-<h2>Stages</h2>
+<h2 id="stages">Stages</h2>
 {% if stages.count %}
 <table>
-<tr><th>ID</th><th>Nr.</th><th>Nr. in leg</th><th>Name</th><th>RBR name</th><th>Mod</th><th>Weather</th><th>Tyre change</th><th>Time of day</th></tr>
+<tr><th>ID</th><th>Nr.</th><th>Nr. in leg</th><th>Name</th><th>RBR name</th><th>Mod</th><th>Weather</th><th>Tyre change</th><th>Time of day</th><th>Results</th></tr>
 {% for stage in stages %}
   <tr>
     <td><a href="stage/{{ stage.key }}/">{{ stage.key.id }}</a></td>
@@ -92,6 +100,21 @@
     <td>{{ stage.weather }}</td>
     <td>{{ stage.tyre_change }}</td>
     <td>{{ stage.time_of_day }}</td>
+    <td>
+      {% if stage.are_results_imported %}
+        {% if not champ.is_public %}
+          <form action="stage/{{ stage.key }}/clear_results/" method="post">
+            <input type="submit" value="Clear" name="submit" />
+          </form>
+        {% else %}
+          Imported
+        {% endif %}
+      {% else %}
+        <form action="stage/{{ stage.key }}/import_results/" method="post">
+          <input type="submit" value="Import" name="submit" />
+        </form>
+      {% endif %}
+    </td>
   </tr>
 {% endfor %}
 </table>

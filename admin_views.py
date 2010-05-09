@@ -340,6 +340,13 @@ class ReimportStagesHandler(webapp.RequestHandler):
 class ImportRallyOverallResultsHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
+        ctx = rally_util.Context(rally.champ, rally, 0, '', 0)
+        ctx.import_results()
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
+
+class ImportOfficialRallyOverallResultsHandler(webapp.RequestHandler):
+    def post(self, champ_id, rally_id):
+        rally = models.Rally.get(rally_id)
         rally_util.reimport_overall_results(rally)
         self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
@@ -398,6 +405,19 @@ class EditStageHandler(webapp.RequestHandler):
             self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
         else:
             self.render_form(form)
+
+class ClearStageResultsHandler(webapp.RequestHandler):
+    def post(self, champ_id, rally_id, stage_id):
+        stage = models.Stage.get(stage_id)
+        stage.clear_results()
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/#stages')
+
+class ImportStageResultsHandler(webapp.RequestHandler):
+    def post(self, champ_id, rally_id, stage_id):
+        stage = models.Stage.get(stage_id)
+        ctx = rally_util.Context(stage.rally.champ, stage.rally, stage.nr, '', 0)
+        ctx.import_results()
+        self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/#stages')
 
 
 class AddBlacklistedDriverHandler(webapp.RequestHandler):

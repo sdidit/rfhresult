@@ -644,17 +644,20 @@ class Rally(MyModel):
 
     def import_results(self, stage_nr, results):
         result_map = {}
-        for result in self.rawresult_set.filter('stage', stage_nr):
-            result_map[result.plugin_id] = result
+        for obj in self.rawresult_set.filter('stage', stage_nr):
+            result_map[obj.plugin_id] = obj
         for result in results:
-            obj = result_map.get(result.plugin_id) or RawResult(rally = self, stage = stage_nr)
-            obj.import_result(result)
+            obj = result_map.get(result.plugin_id)
+            if obj is None:
+                obj = RawResult(rally = self, stage = stage_nr)
+                obj.import_result(result)
         if not stage_nr in self.imported_results:
             self.imported_results.append(stage_nr)
             self.put()
 
     def reimport_overall_results(self, results):
-        self.clear_overall_results()
+        for obj in self.rawresult_set.filter('stage', 0):
+            obj.delete()
         for result in results:
             obj = RawResult(rally = self, stage = 0)
             obj.import_result(result)
@@ -663,11 +666,14 @@ class Rally(MyModel):
             self.put()
         
     def clear_overall_results(self):
-        for result in self.rawresult_set.filter('stage', 0):
+        self.clear_stage_results(0)
+            
+    def clear_stage_results(self, stage_nr):
+        for result in self.rawresult_set.filter('stage', stage_nr):
             result.delete()
-##        if 0 in self.imported_results:
-##            self.imported_results.remove(0)
-##            self.put()
+        if stage_nr in self.imported_results:
+            self.imported_results.remove(stage_nr)
+            self.put()
             
     def clear_results(self):
         for result in self.rawresult_set:
@@ -711,6 +717,12 @@ class Stage(MyModel):
     def is_first_in_leg(self):
         return self.nr == 1 or self.nr_in_leg == 1
 
+    def are_results_imported(self):
+        return self.rally.are_results_imported(self.nr)
+    
+    def clear_results(self):
+        self.rally.clear_stage_results(self.nr)
+            
     def results(self, limit = 1000):
         results = self.rally.rawresult_set.filter('stage', self.nr).order('time').fetch(limit)
         for result in results:

@@ -261,23 +261,25 @@ class Context(object):
         return value
 
 
+    def import_results(self):
+        raw_results = PLUGINS[self.champ.plugin].results(self.rally, self.stage)
+        if raw_results:
+            # do not import before rally is finished
+            if self.rally.is_finished():
+                self.rally.import_results(self.stage, raw_results)
+                if self.is_overall():
+                    # todo: only flush cached standings
+                    clear_cache()
+                else:
+                    # for stage import flush overall result
+                    key = self.make_results_key(0)
+                    memcache.delete(key)
+
     def results(self):
         if self.rally.are_results_imported(self.stage):
             raw_results = self.rally.get_results(self.stage)
         else:
-            raw_results = PLUGINS[self.champ.plugin].results(self.rally, self.stage)
-            if raw_results:
-                # do not import before rally is finished
-                if self.rally.is_finished():
-                    self.rally.import_results(self.stage, raw_results)
-                    if self.is_overall():
-                        # todo: only flush cached standings
-                        clear_cache()
-                    else:
-                        # for stage import flush overall result
-                        key = self.make_results_key(0)
-                        memcache.delete(key)
-                        
+            raw_results = []
         results = self._process_results(raw_results or ())
         self._post_process_results(results)
         return results
