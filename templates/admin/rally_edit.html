@@ -55,34 +55,34 @@
       {% endif %}
     </form>
     </p>
-    
-    {% if not champ.is_public %}
+    {% if champ.is_unofficial %}
       <p>
-      {% if form.instance.are_results_imported %}
-        <form action="clear_overall_results/" method="post">
-          <input type="submit" value="Clear overall results" name="submit" />
-        </form>
-      {% else %}
-        <form action="import_overall_results/" method="post">
-          <input type="submit" value="Import overall results" name="submit" />
-        </form>
-      {% endif %}
+      <form action="import_official_overall_results/" method="post">
+        <input type="submit" value="Import official overall results" name="submit" />
+      </form>
       </p>
-      {% if champ.is_unofficial %}
-        <p>
-        <form action="import_official_overall_results/" method="post">
-          <input type="submit" value="Import official overall results" name="submit" />
-        </form>
-        </p>
-      {% endif %}
     {% endif %}
+  {% endif %}
     
+  {% if form.instance.is_finished %}
     <p>
     <form action="delete_driver/" method="post">
       <label for="id_plugin_id">Plugin id(s):</label>
       <input type="text" name="plugin_id" value="" id="id_plugin_id" />
       <input type="submit" value="Delete driver results" name="submit" />
     </form>
+    </p>
+    
+    <p>
+    {% if form.instance.are_results_imported %}
+      <form action="clear_overall_results/" method="post">
+        <input type="submit" value="Clear overall results" name="submit" />
+      </form>
+    {% else %}
+      <form action="import_overall_results/" method="post">
+        <input type="submit" value="Import overall results" name="submit" />
+      </form>
+    {% endif %}
     </p>
   {% endif %}
 {% endif %}
