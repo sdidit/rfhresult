@@ -76,7 +76,6 @@ class AdminHandler(webapp.RequestHandler):
 class FlushCacheHandler(webapp.RequestHandler):
     def get(self):
         memcache.flush_all()
-        message = 'Cache has been flushed'
         self.redirect('/admin/')
 
 

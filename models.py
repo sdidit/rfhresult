@@ -6,6 +6,7 @@ import datetime
 import urllib
 import urllib2
 import logging
+import pickle
 import time_util
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
@@ -218,6 +219,7 @@ class Champ(MyModel):
         return self.rally_set.order('start_date')
 
     def delete(self):
+        self.delete_standings()
         for driver in self.driver_set:
             driver.delete()
         for rally in self.rally_set:
@@ -314,6 +316,23 @@ class Champ(MyModel):
 
         return results and self._calc_result_points(list(results))
 
+    def _get_standings_cache(self, cls, flt):
+        return self.standingscache_set.filter('cls', cls or '').filter('flt', flt).get()
+        
+    def get_standings(self, cls, flt):
+        s = self._get_standings_cache(cls, flt)
+        return s and s.get_standings() or None
+        
+    def set_standings(self, standings, cls, flt):
+        if standings:
+            s = self._get_standings_cache(cls, flt) or StandingsCache(champ = self, cls = cls or '', flt = flt)
+            s.set_standings(standings)
+            s.put()
+        
+    def delete_standings(self):
+        for s in self.standingscache_set:
+            s.delete()
+        
     def _calc_result_points(self, results):
         first = results[0]
         ps = PointsSystemMap[self.points_system or 'Empty']
@@ -342,6 +361,25 @@ class BlacklistedDriver(MyModel):
 
     def __unicode__(self):
         return self.plugin_id
+
+class StandingsCache(MyModel):
+    champ = db.ReferenceProperty(Champ, required = True)
+    flt = db.IntegerProperty(required = True, default = 0)
+    cls = db.StringProperty(default = '')
+    standings = db.BlobProperty()   #pickled list of DriverStandings
+
+    def set_standings(self, standings):
+        self.standings = db.Blob(pickle.dumps(standings))
+        
+    def get_standings(self):
+        try:
+            return pickle.loads(self.standings)
+        except Exception, e:
+            self.delete()
+            return None
+    
+    def __unicode__(self):
+        return u'%s,%s,%s' % (self.champ.name, self.flt, self.cls)
 
 class Rally(MyModel):
     name = db.StringProperty()
@@ -786,7 +824,7 @@ class RawResult(MyModel):
     def is_in_progress(self):
         return self.status == 3
 
-
+    
 def get_rank_by_stage(rbr_name, limit = 25):
     stages = Stage.all().filter('rbr_name', rbr_name)
     results = []

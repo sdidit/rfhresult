@@ -181,6 +181,7 @@ class Context(object):
                             # for stage also clear overall result
                             keys.append(self.make_results_key(stage = 0, cls = cls, flt = flt))
         memcache.delete_multi(keys)
+        self.champ.delete_standings()
 
     
     def driver_pos_str(self, driver):
@@ -210,7 +211,11 @@ class Context(object):
         key = self.make_standings_key()
         value = memcache.get(key)
         if value is None:
-            value = self.standings()
+            value = self.champ.get_standings(self.cls, self.flt)
+            if value is None:
+                value = self.standings()
+                if value:
+                    self.champ.set_standings(value, self.cls, self.flt)
             # do not cache empty standings
             if value:
                 memcache.add(key, value)
