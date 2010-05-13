@@ -449,6 +449,7 @@ class AddDriverHandler(ChampSubFormHandler):
         form = admin_forms.DriverForm(self.request.POST, instance = models.Driver(champ = champ))
         if form.is_valid():
             form.save()
+            rally_util.flush_champ_results(champ)
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form, champ)
@@ -478,4 +479,5 @@ class DeleteDriverHandler(AdminFormHandler):
         driver = models.Driver.get(driver_id)
         if driver:
             driver.delete()
+            rally_util.flush_champ_results(driver.champ)
         self.redirect('/admin/champ/' + champ_id + '/')

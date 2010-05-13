@@ -57,7 +57,7 @@ def flush_standings(champ):
     ctx.flush_cache()
 
 def flush_champ_results(champ):
-    for rally in models.Champ.rally_set():
+    for rally in champ.rally_set:
         ctx = Context(champ, rally)
         ctx.flush_cache(True)
 
@@ -138,43 +138,48 @@ class Context(object):
     def get_stage_obj(self):
         return self.rally.get_stage(self.stage)
 
-    def make_results_key(self, stage = None, cls = None):
-        # note: filter (flt) is always applied later, so never part of a results key
+    def make_results_key(self, stage = None, cls = None, flt = None):
         prefix = 'results'
         if stage is None:
             stage = self.stage
         if cls is None:
             cls = self.cls
+        if flt is None:
+            flt = self.flt
         if cls:
-            return '%s_%s_%s_%s_%s' % (self.flt, prefix, self.rally.key(), cls, stage)
-        return '%s_%s_%s_%s' % (self.flt, prefix, self.rally.key(), stage)
+            return '%s_%s_%s_%s_%s' % (flt, prefix, self.rally.key(), cls, stage)
+        return '%s_%s_%s_%s' % (flt, prefix, self.rally.key(), stage)
 
     def make_live_results_key(self):
         return 'liveresults_%s_%s' % (self.rally.key(), self.stage)
 
-    def make_standings_key(self, cls = None):
+    def make_standings_key(self, cls = None, flt = None):
         prefix = 'standings'
         if cls is None:
             cls = self.cls
+        if flt is None:
+            flt = self.flt
         if cls:
-            return '%s_%s_%s_%s' % (self.flt, prefix, self.champ.key(), cls)
-        return '%s_%s_%s' % (self.flt, prefix, self.champ.key())
+            return '%s_%s_%s_%s' % (flt, prefix, self.champ.key(), cls)
+        return '%s_%s_%s' % (flt, prefix, self.champ.key())
 
     def flush_cache(self, all_stages = False):
         keys = []
         classes = [cls for cls in self.champ.car_classes]
         classes.append('')
         for cls in classes:
-            keys.append(self.make_standings_key(cls = cls))
-            if self.rally:
-                if all_stages:
-                    for stage in range(0, self.rally.stage_count + 1):
-                        keys.append(self.make_results_key(stage = stage, cls = cls))
-                else:
-                    keys.append(self.make_results_key(cls = cls))
-                    if not self.is_overall():
-                        # for stage also clear overall result
-                        keys.append(self.make_results_key(stage = 0, cls = cls))
+            for f in models.ALL_FILTERS:
+                flt = f['value']
+                keys.append(self.make_standings_key(cls = cls, flt = flt))
+                if self.rally:
+                    if all_stages:
+                        for stage in range(0, self.rally.stage_count + 1):
+                            keys.append(self.make_results_key(stage = stage, cls = cls, flt = flt))
+                    else:
+                        keys.append(self.make_results_key(cls = cls, flt = flt))
+                        if not self.is_overall():
+                            # for stage also clear overall result
+                            keys.append(self.make_results_key(stage = 0, cls = cls, flt = flt))
         memcache.delete_multi(keys)
 
     
