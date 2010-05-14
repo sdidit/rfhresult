@@ -25,12 +25,15 @@ def create_props(request, ctx = None, more_props = None):
 
 def send_xmpp_message(msg):
     user_address = settings.ADMIN_EMAIL
-    if xmpp.get_presence(user_address):
-        status_code = xmpp.send_message(user_address, msg)
-        if status_code != xmpp.NO_ERROR:
-            logging.error('XMPP failed with status ' + str(status_code))
-    #else:
-        #xmpp.send_invite(user_address)
+    try:
+        if xmpp.get_presence(user_address):
+            status_code = xmpp.send_message(user_address, msg)
+            if status_code != xmpp.NO_ERROR:
+                logging.error('XMPP failed with status ' + str(status_code))
+        #else:
+            #xmpp.send_invite(user_address)
+    except:
+        pass
 
 def context(request, champ = None, rally = None):
     cls = request.get('class')

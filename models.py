@@ -7,6 +7,7 @@ import urllib
 import urllib2
 import logging
 import pickle
+import zlib
 import time_util
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
@@ -366,14 +367,14 @@ class StandingsCache(MyModel):
     champ = db.ReferenceProperty(Champ, required = True)
     flt = db.IntegerProperty(required = True, default = 0)
     cls = db.StringProperty(default = '')
-    standings = db.BlobProperty()   #pickled list of DriverStandings
+    standings = db.BlobProperty()   #compressed pickled list of DriverStandings
 
     def set_standings(self, standings):
-        self.standings = db.Blob(pickle.dumps(standings))
+        self.standings = db.Blob(zlib.compress(pickle.dumps(standings)))
         
     def get_standings(self):
         try:
-            return pickle.loads(self.standings)
+            return pickle.loads(zlib.decompress(self.standings))
         except Exception, e:
             self.delete()
             return None
