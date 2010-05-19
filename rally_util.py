@@ -98,6 +98,8 @@ def parse_plugin_ids(ids):
 
 class Context(object):
     def __init__(self, champ, rally = None, stage = 0, cls = '', flt = 0):
+        assert isinstance(champ, models.Champ)
+        assert isinstance(rally, models.Rally)
         self.champ = champ
         self.rally = rally
         self.stage = stage

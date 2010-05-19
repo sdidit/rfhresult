@@ -6,7 +6,7 @@ import datetime
 import urllib
 import urllib2
 import logging
-import pickle
+import cPickle
 import zlib
 import time_util
 
@@ -370,15 +370,15 @@ class StandingsCache(MyModel):
     standings = db.BlobProperty()   #compressed pickled list of DriverStandings
 
     def set_standings(self, standings):
-        self.standings = db.Blob(zlib.compress(pickle.dumps(standings)))
-        
+        self.standings = db.Blob(zlib.compress(cPickle.dumps(standings)))
+
     def get_standings(self):
         try:
-            return pickle.loads(zlib.decompress(self.standings))
+            return cPickle.loads(zlib.decompress(self.standings))
         except Exception, e:
             self.delete()
             return None
-    
+
     def __unicode__(self):
         return u'%s,%s,%s' % (self.champ.name, self.flt, self.cls)
 
