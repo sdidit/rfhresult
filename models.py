@@ -448,6 +448,7 @@ class Rally(MyModel):
         return range(1, self.stage_count + 1)
 
     def delete(self):
+        self.delete_results_cache()
         for stage in self.stage_set:
             stage.delete()
         for result in self.rawresult_set:
@@ -725,6 +726,23 @@ class Rally(MyModel):
         for result in results:
             result.delete()
 
+    def _get_results_cache(self, cls, flt):
+        return self.resultscache_set.filter('cls', cls or '').filter('flt', flt).get()
+        
+    def get_overall_results(self, cls, flt):
+        s = self._get_results_cache(cls, flt)
+        return s and s.get_results() or None
+        
+    def set_overall_results(self, results, cls, flt):
+        if results:
+            r = self._get_results_cache(cls, flt) or ResultsCache(rally = self, cls = cls or '', flt = flt)
+            r.set_results(results)
+            r.put()
+        
+    def delete_results_cache(self):
+        for r in self.resultscache_set:
+            r.delete()
+
     def __unicode__(self):
         return self.name
 
@@ -825,7 +843,27 @@ class RawResult(MyModel):
     def is_in_progress(self):
         return self.status == 3
 
-    
+
+class ResultsCache(MyModel):
+    rally = db.ReferenceProperty(Rally, required = True)
+    flt = db.IntegerProperty(required = True, default = 0)
+    cls = db.StringProperty(default = '')
+    results = db.BlobProperty()   #compressed pickled list of processed results
+
+    def set_results(self, results):
+        self.results = db.Blob(zlib.compress(cPickle.dumps(results)))
+
+    def get_results(self):
+        try:
+            return cPickle.loads(zlib.decompress(self.results))
+        except Exception, e:
+            self.delete()
+            return None
+
+    def __unicode__(self):
+        return u'%s,%s,%s' % (self.rally.name, self.flt, self.cls)
+
+
 def get_rank_by_stage(rbr_name, limit = 25):
     stages = Stage.all().filter('rbr_name', rbr_name)
     results = []

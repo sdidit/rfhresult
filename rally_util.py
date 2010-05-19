@@ -99,7 +99,7 @@ def parse_plugin_ids(ids):
 class Context(object):
     def __init__(self, champ, rally = None, stage = 0, cls = '', flt = 0):
         assert isinstance(champ, models.Champ)
-        assert isinstance(rally, models.Rally)
+        assert rally is None or isinstance(rally, models.Rally)
         self.champ = champ
         self.rally = rally
         self.stage = stage
@@ -184,6 +184,8 @@ class Context(object):
                             keys.append(self.make_results_key(stage = 0, cls = cls, flt = flt))
         memcache.delete_multi(keys)
         self.champ.delete_standings()
+        if self.rally:
+            self.rally.delete_results_cache()
 
     
     def driver_pos_str(self, driver):
@@ -289,7 +291,14 @@ class Context(object):
         key = self.make_results_key()
         value = memcache.get(key)
         if value is None:
-            value = self.results()
+            if self.is_overall():
+                value = self.rally.get_overall_results(self.cls, self.flt)
+                if value is None:
+                    value = self.results()
+                    if value:
+                        self.rally.set_overall_results(value, self.cls, self.flt)
+            else:
+                value = self.results()
             # do not cache empty results
             if value:
                 memcache.add(key, value)
