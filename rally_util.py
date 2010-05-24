@@ -98,7 +98,7 @@ def parse_plugin_ids(ids):
 
 class Context(object):
     def __init__(self, champ, rally = None, stage = 0, cls = '', flt = 0):
-        assert isinstance(champ, models.Champ)
+        assert champ is None or isinstance(champ, models.Champ)
         assert rally is None or isinstance(rally, models.Rally)
         self.champ = champ
         self.rally = rally
@@ -114,9 +114,9 @@ class Context(object):
         p = {}
         p['class'] = self.cls
         p['filter'] = self.flt
-        if self.champ:
+        if self.champ is not None:
             p['champ'] = self.champ
-            if self.rally:
+            if self.rally is not None:
                 p['rally'] = self.rally
                 p['stage'] = self.stage
                 p['prevstage'] = self.prev_stage()

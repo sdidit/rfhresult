@@ -848,7 +848,7 @@ class ResultsCache(MyModel):
     rally = db.ReferenceProperty(Rally, required = True)
     flt = db.IntegerProperty(required = True, default = 0)
     cls = db.StringProperty(default = '')
-    results = db.BlobProperty()   #compressed pickled list of processed results
+    results = db.BlobProperty()   #compressed pickled list of processed Results
 
     def set_results(self, results):
         self.results = db.Blob(zlib.compress(cPickle.dumps(results)))
