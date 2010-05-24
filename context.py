@@ -272,11 +272,9 @@ class Context(object):
         pos = 1
         for i, ds in enumerate(standings):
             points = ds.total
-            if points != prev_points:
-                ds.same_as_previous = False
+            ds.same_as_previous = points == prev_points
+            if not ds.same_as_previous:
                 pos = i + 1
-            else:
-                ds.same_as_previous = True
             ds.pos = pos
             prev_points = points
         return standings
@@ -319,7 +317,8 @@ class Context(object):
         else:
             raw_results = []
         results = self._process_results(raw_results or ())
-        self._post_process_results(results)
+        if self.is_overall():
+            self._calc_bonus_points(results)
         return results
 
     def live_results(self):
@@ -337,31 +336,31 @@ class Context(object):
         return ()
 
 
-    def _post_process_results(self, results):
+    def _calc_bonus_points(self, results):
         # calculate number of wins and add bonus points
-        if self.is_overall():
-            presence_bonus = self.rally.champ.bonus_for_start or 0
-            finish_bonus = self.rally.champ.bonus_for_finish or 0
-            most_wins_bonus = self.rally.champ.bonus_for_most_wins or 0
-            
-            driver_map, most_wins = self._build_stage_result_map()
-            most_win_count = most_wins[0][1] if most_wins else -1
-            most_wins = dict(most_wins)  # pid -> win count
-                    
-            for result in results:
-                result.presence_bonus = presence_bonus
-                pid = result.plugin_id
-                dr = driver_map.get(pid)
-                if dr:
-                    finished_results = filter(lambda r: r.status == 0, dr.values())
-                    result.finishes = len(finished_results)
-                    if result.finishes == self.rally.stage_count:
-                        result.finish_bonus = finish_bonus
-                driver_wins = most_wins.get(pid)
-                if driver_wins is not None:
-                    result.wins = driver_wins
-                    if driver_wins == most_win_count:
-                        result.most_wins_bonus = most_wins_bonus
+        assert is_overall()
+        presence_bonus = self.rally.champ.bonus_for_start or 0
+        finish_bonus = self.rally.champ.bonus_for_finish or 0
+        most_wins_bonus = self.rally.champ.bonus_for_most_wins or 0
+        
+        driver_map, most_wins = self._build_stage_result_map()
+        most_win_count = most_wins[0][1] if most_wins else -1
+        most_wins = dict(most_wins)  # pid -> win count
+                
+        for result in results:
+            result.presence_bonus = presence_bonus
+            pid = result.plugin_id
+            dr = driver_map.get(pid)
+            if dr:
+                finished_results = filter(lambda r: r.status == 0, dr.values())
+                result.finishes = len(finished_results)
+                if result.finishes == self.rally.stage_count:
+                    result.finish_bonus = finish_bonus
+            driver_wins = most_wins.get(pid)
+            if driver_wins is not None:
+                result.wins = driver_wins
+                if driver_wins == most_win_count:
+                    result.most_wins_bonus = most_wins_bonus
                 
 
     def _build_stage_result_map(self):
