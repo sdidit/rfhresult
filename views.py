@@ -9,7 +9,7 @@ from google.appengine.runtime import DeadlineExceededError
 import settings
 import models
 import forms
-import rally_util
+import context
 import time_util
 import logging
 from urllib import unquote
@@ -35,7 +35,7 @@ def send_xmpp_message(msg):
     except:
         pass
 
-def context(request, champ = None, rally = None):
+def make_context(request, champ = None, rally = None):
     cls = request.get('class')
     if cls and champ and not cls in champ.car_classes:
         cls = None
@@ -54,7 +54,7 @@ def context(request, champ = None, rally = None):
             ss = 0
     else:
         ss = 0
-    return rally_util.Context(champ, rally, ss, cls, flt)
+    return context.Context(champ, rally, ss, cls, flt)
 
 
 class PageNotFoundHandler(webapp.RequestHandler):
@@ -101,7 +101,7 @@ class UpcomingRalliesHandler(webapp.RequestHandler):
 
 class MemberListHandler(webapp.RequestHandler):
     def get(self):
-        ctx = context(self.request)
+        ctx = make_context(self.request)
         self.response.out.write(template.render(settings.template_path('member_list.html'), create_props(self.request, ctx, {
             'title': 'Members',
             'objects': models.Member.all().order('name'),
@@ -109,7 +109,7 @@ class MemberListHandler(webapp.RequestHandler):
 
 class MemberHandler(webapp.RequestHandler):
     def get(self, member_id):
-        ctx = context(self.request)
+        ctx = make_context(self.request)
         member = models.Member.get(member_id)
         drivers = filter(lambda d: d.champ.is_non_hidden(), member.driver_set.filter('active', True).order('champ'))
         for driver in drivers:
@@ -130,7 +130,7 @@ class StageRankHandler(webapp.RequestHandler):
             except:
                 rbr_name = unquote(stage_id)
             rank = models.get_rank_by_stage(rbr_name)
-            ctx = context(self.request)
+            ctx = make_context(self.request)
             self.response.out.write(template.render(
                 settings.template_path('stage_rank.html'), create_props(self.request, ctx, {
                     'title': 'Fastest stage times for ' + rbr_name,
@@ -152,7 +152,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         try:
             champ = models.Champ.get(obj_id)
-            ctx = context(self.request, champ)
+            ctx = make_context(self.request, champ)
             send_xmpp_message("Someone is looking at the %s (%s) standings: %s" % (champ, ctx, str(self.request.remote_addr)))
             self.response.out.write(template.render(
                 settings.template_path('champ_standings.html'), create_props(self.request, ctx, {
@@ -169,7 +169,7 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         try:
             champ = models.Champ.get(obj_id)
-            ctx = context(self.request, champ)
+            ctx = make_context(self.request, champ)
             ctx.flt = 1
             ctx.cls = None
             num = self.request.get('num')
@@ -199,7 +199,7 @@ class RawChampStandingsHandler(webapp.RequestHandler):
 class ChampDriversHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
-        ctx = context(self.request, champ)
+        ctx = make_context(self.request, champ)
         self.response.out.write(template.render(
             settings.template_path('champ_drivers.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
@@ -211,7 +211,7 @@ class ChampDriversHandler(webapp.RequestHandler):
 class ChampResultsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
-        ctx = context(self.request, champ)
+        ctx = make_context(self.request, champ)
         self.response.out.write(template.render(
             settings.template_path('champ_results.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
@@ -223,7 +223,7 @@ class RallyHandler(webapp.RequestHandler):
     def get(self, rally_id):
         rally = models.Rally.get(rally_id)
         champ = rally.champ
-        ctx = context(self.request, champ, rally)
+        ctx = make_context(self.request, champ, rally)
         self.response.out.write(template.render(
             settings.template_path('rally_roadbook.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
@@ -235,7 +235,7 @@ class RallyResultsHandler(webapp.RequestHandler):
         try:
             rally = models.Rally.get(rally_id)
             champ = rally.champ
-            ctx = context(self.request, champ, rally)
+            ctx = make_context(self.request, champ, rally)
             self.response.out.write(template.render(
                 settings.template_path('rally_results.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
@@ -260,7 +260,7 @@ class RallyTopResultsHandler(webapp.RequestHandler):
                     self.response.set_status(404, "Rally not found")
                     return
             champ = rally.champ
-            ctx = context(self.request, champ, rally)
+            ctx = make_context(self.request, champ, rally)
             ctx.flt = 1
             ctx.cls = None
             num = self.request.get('num')
@@ -287,7 +287,7 @@ class RallyLiveResultsHandler(webapp.RequestHandler):
         if rally.are_live_results_available():
             try:
                 champ = rally.champ
-                ctx = context(self.request, champ, rally)
+                ctx = make_context(self.request, champ, rally)
                 self.response.out.write(template.render(
                     settings.template_path('rally_results.html'), create_props(self.request, ctx, {
                         'title': unicode(champ),
@@ -325,7 +325,7 @@ class CSVRallyResultsHandler(webapp.RequestHandler):
     def get(self, rally_id, name):
         rally = models.Rally.get(rally_id)
         champ = rally.champ
-        ctx = context(self.request, champ, rally)
+        ctx = make_context(self.request, champ, rally)
         self.response.headers['Content-Type'] = 'text/csv'
         results = ctx.csv_results()
         for result in results:
@@ -334,7 +334,7 @@ class CSVRallyResultsHandler(webapp.RequestHandler):
 class XMLChampStandingsHandler(webapp.RequestHandler):
     def get(self, champ_id, name):
         champ = models.Champ.get(champ_id)
-        ctx = context(self.request, champ)
+        ctx = make_context(self.request, champ)
         num = self.request.get('num')
         try:
             num = int(num) if num else 0

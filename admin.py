@@ -9,9 +9,9 @@ def main():
     application = webapp.WSGIApplication([
         ('/admin/', admin_views.AdminHandler),
         ('/admin/_flushcache/', admin_views.FlushCacheHandler),
-        ('/admin/manager/', admin_views.ResultManagerListHandler),
-        ('/admin/manager/add/', admin_views.AddResultManagerHandler),
-        ('/admin/manager/(.*)/delete/', admin_views.DeleteResultManagerHandler),
+##        ('/admin/manager/', admin_views.ResultManagerListHandler),
+##        ('/admin/manager/add/', admin_views.AddResultManagerHandler),
+##        ('/admin/manager/(.*)/delete/', admin_views.DeleteResultManagerHandler),
         ('/admin/member/', admin_views.MemberListHandler),
         ('/admin/member/add/', admin_views.AddMemberHandler),
         ('/admin/member/(.*)/delete/', admin_views.DeleteMemberHandler),

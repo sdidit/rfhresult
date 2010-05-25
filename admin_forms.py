@@ -8,15 +8,15 @@ def already_exists(found_obj, edit_obj):
     return found_obj is not None and (edit_obj is None or found_obj.key() != edit_obj.key())
 
 
-class ResultManagerForm(djangoforms.ModelForm):
-    class Meta:
-        model = models.ResultManager
-
-    def clean(self):
-        obj = models.ResultManager.all().filter('user = ', self.clean_data['user']).get()
-        if already_exists(obj, self.instance):
-            raise ValidationError('A result manager with this account already exists')
-        return self.clean_data
+##class ResultManagerForm(djangoforms.ModelForm):
+##    class Meta:
+##        model = models.ResultManager
+##
+##    def clean(self):
+##        obj = models.ResultManager.all().filter('user = ', self.clean_data['user']).get()
+##        if already_exists(obj, self.instance):
+##            raise ValidationError('A result manager with this account already exists')
+##        return self.clean_data
 
 class MemberForm(djangoforms.ModelForm):
     class Meta:

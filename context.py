@@ -338,7 +338,7 @@ class Context(object):
 
     def _calc_bonus_points(self, results):
         # calculate number of wins and add bonus points
-        assert is_overall()
+        assert self.is_overall()
         presence_bonus = self.rally.champ.bonus_for_start or 0
         finish_bonus = self.rally.champ.bonus_for_finish or 0
         most_wins_bonus = self.rally.champ.bonus_for_most_wins or 0

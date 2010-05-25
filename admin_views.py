@@ -7,24 +7,24 @@ from google.appengine.ext.db import djangoforms
 import settings
 import models
 import admin_forms
-import rally_util
+import context
 import time_util
 
-def notify_result_manager_added(user):
-    from google.appengine.api import mail
-    mail.send_mail(sender='sdidit@gmail.com',
-              to="RFHResult Admin <sdidit@gmail.com>",
-              subject="[RFHResult] A result manager has been added",
-              body="%s with email address %s has been added as a result manager.\n"
-              % (user, user.email()))
-
-def notify_result_manager_deleted(user):
-    from google.appengine.api import mail
-    mail.send_mail(sender='sdidit@gmail.com',
-              to="RFHResult Admin <sdidit@gmail.com>",
-              subject="[RFHResult] A result manager has been deleted",
-              body="%s with email address %s has been deleted as a result manager.\n"
-              % (user, user.email()))
+##def notify_result_manager_added(user):
+##    from google.appengine.api import mail
+##    mail.send_mail(sender='sdidit@gmail.com',
+##              to="RFHResult Admin <sdidit@gmail.com>",
+##              subject="[RFHResult] A result manager has been added",
+##              body="%s with email address %s has been added as a result manager.\n"
+##              % (user, user.email()))
+##
+##def notify_result_manager_deleted(user):
+##    from google.appengine.api import mail
+##    mail.send_mail(sender='sdidit@gmail.com',
+##              to="RFHResult Admin <sdidit@gmail.com>",
+##              subject="[RFHResult] A result manager has been deleted",
+##              body="%s with email address %s has been deleted as a result manager.\n"
+##              % (user, user.email()))
 
 def create_props(request, more_props):
     p = models.base_props(request)
@@ -79,35 +79,35 @@ class FlushCacheHandler(webapp.RequestHandler):
         self.redirect('/admin/')
 
 
-class ResultManagerListHandler(webapp.RequestHandler):
-    def get(self):
-        self.response.out.write(template.render(
-            settings.admin_template_path('manager_list.html'), create_props(self.request, {
-                'title': 'Admin Console - Result Manager List',
-                'objects': models.ResultManager.all().order('user'),
-            })))
-
-class AddResultManagerHandler(AdminFormHandler):
-    def render_form(self, form):
-        super(AddResultManagerHandler, self).render_form(form, 'manager_add.html', 'Add Result Manager')
-    def get(self):
-        self.render_form(admin_forms.ResultManagerForm())
-    def post(self):
-        form = admin_forms.ResultManagerForm(self.request.POST)
-        if form.is_valid():
-            obj = form.save()
-            notify_result_manager_added(obj.user)
-            self.redirect('/admin/manager/')
-        else:
-            self.render_form(form)
-
-class DeleteResultManagerHandler(webapp.RequestHandler):
-    def post(self, obj_id):
-        obj = models.ResultManager.get(obj_id)
-        if obj:
-            obj.delete()
-            notify_result_manager_deleted(obj.user)
-        self.redirect('/admin/manager/')
+##class ResultManagerListHandler(webapp.RequestHandler):
+##    def get(self):
+##        self.response.out.write(template.render(
+##            settings.admin_template_path('manager_list.html'), create_props(self.request, {
+##                'title': 'Admin Console - Result Manager List',
+##                'objects': models.ResultManager.all().order('user'),
+##            })))
+##
+##class AddResultManagerHandler(AdminFormHandler):
+##    def render_form(self, form):
+##        super(AddResultManagerHandler, self).render_form(form, 'manager_add.html', 'Add Result Manager')
+##    def get(self):
+##        self.render_form(admin_forms.ResultManagerForm())
+##    def post(self):
+##        form = admin_forms.ResultManagerForm(self.request.POST)
+##        if form.is_valid():
+##            obj = form.save()
+##            notify_result_manager_added(obj.user)
+##            self.redirect('/admin/manager/')
+##        else:
+##            self.render_form(form)
+##
+##class DeleteResultManagerHandler(webapp.RequestHandler):
+##    def post(self, obj_id):
+##        obj = models.ResultManager.get(obj_id)
+##        if obj:
+##            obj.delete()
+##            notify_result_manager_deleted(obj.user)
+##        self.redirect('/admin/manager/')
 
 
 class MemberListHandler(webapp.RequestHandler):
@@ -239,7 +239,7 @@ class AddRallyHandler(ChampSubFormHandler):
             rally.import_image()
             rally.put()
             rally.generate_stages()
-            rally_util.flush_standings(champ)
+            context.flush_standings(champ)
             self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
         else:
             self.render_form(form, champ)
@@ -263,7 +263,7 @@ class EditRallyHandler(webapp.RequestHandler):
             rally.import_image()
             rally.put()
             rally.generate_stages()
-            rally_util.flush_rally_results(rally)
+            context.flush_rally_results(rally)
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form)
@@ -307,7 +307,7 @@ class ImportRallyHandler(webapp.RequestHandler):
             rally = champ.rally_set.filter('name = ', name).get()
             if not rally:
                 rally = models.Rally(champ = champ, name = name)
-            if rally_util.import_rally(rally):
+            if context.import_rally(rally):
                 self.redirect('/admin/champ/' + champ_id + '/rally/' + str(rally.key()) + '/')
             else:
                 self.render_form(champ, name = name, error = 'Roadbook not found')
@@ -317,7 +317,7 @@ class ImportRallyHandler(webapp.RequestHandler):
 class ReimportRallyHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
-        rally_util.import_rally(rally)
+        context.import_rally(rally)
         self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
 class ImportFileRallyHandler(webapp.RequestHandler):
@@ -331,20 +331,20 @@ class ImportFileRallyHandler(webapp.RequestHandler):
 class ReimportStagesHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
-        rally_util.reimport_rally(rally)
+        context.reimport_rally(rally)
         self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
 class ImportRallyOverallResultsHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
-        ctx = rally_util.Context(rally.champ, rally)
+        ctx = context.Context(rally.champ, rally)
         ctx.import_results()
         self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
 class ImportOfficialRallyOverallResultsHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
-        rally_util.reimport_overall_results(rally)
+        context.reimport_overall_results(rally)
         self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
 class ClearRallyResultsHandler(webapp.RequestHandler):
@@ -364,9 +364,9 @@ class DeleteRallyDriverResultsHandler(webapp.RequestHandler):
         rally = models.Rally.get(rally_id)
         plugin_id = self.request.POST.get('plugin_id')
         if plugin_id:
-            plugin_ids = rally_util.parse_plugin_ids(plugin_id)
+            plugin_ids = context.parse_plugin_ids(plugin_id)
             rally.delete_driver_results(plugin_ids)
-            rally_util.flush_rally_results(rally)
+            context.flush_rally_results(rally)
         self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/')
 
 class DeleteRallyHandler(AdminFormHandler):
@@ -412,7 +412,7 @@ class ClearStageResultsHandler(webapp.RequestHandler):
 class ImportStageResultsHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id, stage_id):
         stage = models.Stage.get(stage_id)
-        ctx = rally_util.Context(stage.rally.champ, stage.rally, stage.nr)
+        ctx = context.Context(stage.rally.champ, stage.rally, stage.nr)
         ctx.import_results()
         self.redirect('/admin/champ/' + champ_id + '/rally/' + rally_id + '/#stages')
 
@@ -421,10 +421,10 @@ class AddBlacklistedDriverHandler(webapp.RequestHandler):
     def post(self, champ_id):
         plugin_id = self.request.POST.get('plugin_id')
         if plugin_id:
-            plugin_ids = rally_util.parse_plugin_ids(plugin_id)
+            plugin_ids = context.parse_plugin_ids(plugin_id)
             champ = models.Champ.get(champ_id)
             champ.blacklist(plugin_ids)
-            rally_util.flush_champ_results(champ)
+            context.flush_champ_results(champ)
         self.redirect('/admin/champ/' + champ_id + '/')
 
 class DeleteBlacklistedDriverHandler(webapp.RequestHandler):
@@ -433,7 +433,7 @@ class DeleteBlacklistedDriverHandler(webapp.RequestHandler):
         if obj:
             obj.delete()
             champ = models.Champ.get(champ_id)
-            rally_util.flush_champ_results(champ)
+            context.flush_champ_results(champ)
         self.redirect('/admin/champ/' + champ_id + '/')
 
 
@@ -448,7 +448,7 @@ class AddDriverHandler(ChampSubFormHandler):
         form = admin_forms.DriverForm(self.request.POST, instance = models.Driver(champ = champ))
         if form.is_valid():
             form.save()
-            rally_util.flush_champ_results(champ)
+            context.flush_champ_results(champ)
             self.redirect('/admin/champ/' + champ_id + '/')
         else:
             self.render_form(form, champ)
@@ -478,5 +478,5 @@ class DeleteDriverHandler(AdminFormHandler):
         driver = models.Driver.get(driver_id)
         if driver:
             driver.delete()
-            rally_util.flush_champ_results(driver.champ)
+            context.flush_champ_results(driver.champ)
         self.redirect('/admin/champ/' + champ_id + '/')
