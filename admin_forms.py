@@ -5,7 +5,7 @@ import models
 
 def already_exists(found_obj, edit_obj):
     # if found then already exists if not same obj
-    return found_obj is not None and (edit_obj is None or found_obj.key() != edit_obj.key())
+    return found_obj is not None and (edit_obj is None or edit_obj.is_saved() and found_obj.key() != edit_obj.key())
 
 
 ##class ResultManagerForm(djangoforms.ModelForm):
@@ -53,9 +53,9 @@ class DriverForm(djangoforms.ModelForm):
         if not member:
             raise ValidationError('Member field is required')
         champ = self.instance.champ
-        obj = champ.driver_set.filter('member = ', member).get()
-        if already_exists(obj, self.instance):
-            raise ValidationError('A driver for this member already exists')
+##        obj = champ.driver_set.filter('member = ', member).get()
+##        if already_exists(obj, self.instance):
+##            raise ValidationError('A driver for this member already exists')
         obj = champ.driver_set.filter('plugin_id = ', self.clean_data['plugin_id']).get()
         if already_exists(obj, self.instance):
             raise ValidationError('A driver with this plugin id already exists')
