@@ -220,8 +220,7 @@ class Context(object):
                 value = self.standings()
                 if value:
                     self.champ.set_standings(value, self.cls, self.flt)
-            # do not cache empty standings
-            if value:
+            if value is not None:
                 memcache.add(key, value)
         return value
 
@@ -282,7 +281,7 @@ class Context(object):
 
     def csv_results(self):
         self.stage = 0
-        results = self.cached_results()
+        results = self.cached_results() or ()
         return map(models.Result.csv_values, results)
 
     def cached_results(self):
@@ -293,12 +292,11 @@ class Context(object):
                 value = self.rally.get_overall_results(self.cls, self.flt)
                 if value is None:
                     value = self.results()
-                    if value:
+                    if value is not None:
                         self.rally.set_overall_results(value, self.cls, self.flt)
             else:
                 value = self.results()
-            # do not cache empty results
-            if value:
+            if value is not None:
                 memcache.add(key, value)
         return value
 
@@ -312,11 +310,10 @@ class Context(object):
                 self.flush_cache()
 
     def results(self):
-        if self.rally.are_results_imported(self.stage):
-            raw_results = self.rally.get_results(self.stage)
-        else:
-            raw_results = []
-        results = self._process_results(raw_results or ())
+        if not self.rally.are_results_imported(self.stage):
+            return None
+        raw_results = self.rally.get_results(self.stage)
+        results = self._process_results(raw_results)
         if self.is_overall():
             self._calc_bonus_points(results)
         return results
