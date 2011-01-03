@@ -104,7 +104,7 @@ class MemberListHandler(webapp.RequestHandler):
         ctx = make_context(self.request)
         self.response.out.write(template.render(settings.template_path('member_list.html'), create_props(self.request, ctx, {
             'title': 'Members',
-            'objects': models.Member.all().order('name'),
+            'objects': models.Member.all().filter('retired', False).order('name'),
         })))
 
 class MemberHandler(webapp.RequestHandler):
