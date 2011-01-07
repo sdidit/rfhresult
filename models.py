@@ -604,7 +604,8 @@ class Rally(MyModel):
     def import_stages_csv(self, f):
         def _decode(s):
             return s.decode('latin-1').strip()
-        lines = f.readlines()
+        text = f.read().decode('utf-16')
+        lines = text.split('\r\n')
         lines = map(lambda line: line.split('\t'), lines)
         leg = 0
         tyres = False
@@ -623,16 +624,17 @@ class Rally(MyModel):
                 elif t == 'ESS':
                     ss += 1
                     ss_in_leg += 1
-                    name = _decode(line[15])
-                    track = _decode(line[16]).partition('>')[0].rstrip()
-                    mod = _decode(line[21])
+                    track = line[5].strip()
+                    name = line[6]
+                    mod = line[12]
+                    weather = line[16]
+                    daytime = line[18]
                     if mod == 'MixMod':
                         mod = 'Mix'
-                    weather = _decode(line[22])
+                    weather = line[22].strip()
                     if weather == 'Medium fof':
                         weather = 'Medium fog'
-                    night = line[26].strip()
-                    stages.append(RoadbookStage(name, track, mod, weather, tyres, 'Night' if night == 'yes' else 'Day', ss_in_leg))
+                    stages.append(RoadbookStage(name, track, mod, weather, tyres, daytime, ss_in_leg))
                     tyres = False
         if stages:
             self.import_roadbook(Roadbook(None, None, None, stages))
