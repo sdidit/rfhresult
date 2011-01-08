@@ -16,7 +16,7 @@ ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'bg', 'br', 'ca', 'ch', 'co', 'ct'
 ALL_PLUGINS            = ('RSRBR', 'RBRTM')
 ALL_CHAMP_TYPES        = ('Official', 'Unofficial', 'Public')
 ALL_CHAMP_VISIBILITIES = ('Hidden', 'Archived', 'Visible')
-ALL_POINTS_SYSTEMS     = ('KNAF2009', 'KNAF2010')
+ALL_POINTS_SYSTEMS     = ('KNAF2009', 'KNAF2010', 'KNAF2011')
 RESULT_TYPES           = ('Best', 'First', 'Last')
 RESULT_STATES          = ('Finished', 'Retired', 'Skipped', 'In progress')
  
@@ -52,10 +52,17 @@ class KNAF2010PointsSystem(PointsSystem):
     def points(self, pos):
         return self._points(pos, self.p, 1)
 
+class KNAF2011PointsSystem(PointsSystem):
+    p = [50, 42, 35] + range(32, 1, -2)
+
+    def points(self, pos):
+        return self._points(pos, self.p, 0)
+
 PointsSystemMap = {
     'Empty'   : PointsSystem(),
     'KNAF2009': KNAF2009PointsSystem(),
     'KNAF2010': KNAF2010PointsSystem(),
+    'KNAF2011': KNAF2011PointsSystem(),
 }
 
 class Result(object):
