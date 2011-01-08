@@ -33,6 +33,16 @@
 <p>
 <input type="button" value="Add rally" onclick="self.location='rally/add/'" />
 <input type="button" value="Import rally" onclick="self.location='rally/import/'" />
+<form action="rally/import_file/" enctype="multipart/form-data" method="post">
+  <table>
+    <tr><th><label for="id_roadbook">Or upload roadbook CSV:</label></th></tr>
+    <tr><td><input type="file" name="roadbook" id="id_roadbook"/></td></tr>
+  </table>
+  <p>
+  <input type="submit" value="Import">
+  </p>
+</form>
+
 </p>
 
 <h2>Blacklisted Drivers</h2>

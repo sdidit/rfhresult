@@ -281,26 +281,17 @@ class EditRallyHandler(webapp.RequestHandler):
         else:
             self.render_form(form)
 
-class RallyImageHandler(webapp.RequestHandler):
-    def get(self, champ_id, rally_id):
-        rally = models.Rally.get(rally_id)
-        if rally.image_data:
-            self.response.headers['Content-Type'] = models.RALLY_IMAGE_CONTENT_TYPE
-            self.response.out.write(rally.image_data)
-
-class RallyImageImportHandler(webapp.RequestHandler):
-    def post(self, champ_id, rally_id):
-        rally = models.Rally.get(rally_id)
-        data = self.request.POST.get('image')
-        if data is not None:
-            if rally.import_image(data.file.read()):
-                rally.image_link = None
-                rally.put()
+class ImportFileRallyHandler(webapp.RequestHandler):
+    def post(self, champ_id):
+        champ = models.Champ.get(champ_id)
+        data = self.request.POST.get('roadbook')
+        rally = None
+        if data is not None and data != '':
+            rally = champ.import_roadbook_csv(data.file)
+        if rally:
+            self.redirect(rally_url(champ_id, str(rally.key())))
         else:
-            # clear image
-            rally.image_data = None
-            rally.put()
-        self.redirect(rally_url(champ_id, rally_id))
+            self.redirect(champ_url(champ_id))
 
 class ImportRallyHandler(webapp.RequestHandler):
     def render_form(self, champ, name = '', error = None):
@@ -328,18 +319,32 @@ class ImportRallyHandler(webapp.RequestHandler):
         else:
             self.render_form(champ, error = 'Please enter a rally name')
 
+
+class RallyImageHandler(webapp.RequestHandler):
+    def get(self, champ_id, rally_id):
+        rally = models.Rally.get(rally_id)
+        if rally.image_data:
+            self.response.headers['Content-Type'] = models.RALLY_IMAGE_CONTENT_TYPE
+            self.response.out.write(rally.image_data)
+
+class RallyImageImportHandler(webapp.RequestHandler):
+    def post(self, champ_id, rally_id):
+        rally = models.Rally.get(rally_id)
+        data = self.request.POST.get('image')
+        if data is not None:
+            if rally.import_image(data.file.read()):
+                rally.image_link = None
+                rally.put()
+        else:
+            # clear image
+            rally.image_data = None
+            rally.put()
+        self.redirect(rally_url(champ_id, rally_id))
+
 class ReimportRallyHandler(webapp.RequestHandler):
     def post(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
         context.import_rally(rally)
-        self.redirect(rally_url(champ_id, rally_id))
-
-class ImportFileRallyHandler(webapp.RequestHandler):
-    def post(self, champ_id, rally_id):
-        data = self.request.POST.get('roadbook')
-        if data is not None and data != '':
-            rally = models.Rally.get(rally_id)
-            rally.import_stages_csv(data.file)
         self.redirect(rally_url(champ_id, rally_id))
 
 class ReimportStagesHandler(webapp.RequestHandler):

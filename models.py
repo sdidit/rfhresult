@@ -153,13 +153,13 @@ class RoadbookStage(object):
         self.nr_in_leg = nr_in_leg
 
 class Roadbook(object):
-    def __init__(self, sdate, edate, img_link, stages):
+    def __init__(self, name, sdate, edate, img_link, stages):
+        self.name = name
         self.sdate = sdate
         self.edate = edate
         self.img_link = img_link
         self.stages = stages
-
-
+        
 ################################################################################################
 
 class MyModel(db.Model):
@@ -341,6 +341,59 @@ class Champ(MyModel):
         reduce(lambda prev, result: result.calc_points(first, prev, ps), results, first)
         return results
 
+    def import_roadbook_csv(self, f):
+        text = f.read().decode('utf-16')
+        lines = text.split('\r\n')
+        lines = map(lambda line: line.split('\t'), lines)
+        rally_name = None
+        sdate = None
+        edate = None
+        leg = 0
+        tyres = False
+        ss = 0
+        ss_in_leg = 0
+        stages = []
+        for line in lines:
+            if len(line) > 0:
+                t = line[0]
+                if t == 'Whrite rally name >':
+                    rally_name = line[4].strip()
+                elif t == 'Week of the race >':
+                    week = int(line[3][:2].strip())
+                    sdate, edate = time_util.week_boundaries(2011, week)
+                elif t == 'Day':
+                    leg += 1
+                    tyres = True
+                    ss_in_leg = 0
+                elif t == 'Assistance':
+                    tyres = True
+                elif t == 'ESS':
+                    ss += 1
+                    ss_in_leg += 1
+                    track = line[5].strip()
+                    name = line[6]
+                    mod = line[12]
+                    weather = line[16]
+                    daytime = line[18]
+                    if mod == 'MixMod':
+                        mod = 'Mix'
+                    weather = line[22].strip()
+                    if weather == 'Medium fof':
+                        weather = 'Medium fog'
+                    stages.append(RoadbookStage(name, track, mod, weather, tyres, daytime, ss_in_leg))
+                    tyres = False
+                    
+        if rally_name:
+            roadbook = Roadbook(rally_name, sdate, edate, None, stages)
+            rallies = [rally for rally in self.rally_set.filter('name', rally_name).fetch(1)]
+            if rallies:
+                rally = rallies[0]
+            else:
+                rally = Rally(champ = self)
+                rally.import_roadbook(roadbook)
+            return rally
+        return None
+        
     def __unicode__(self):
         return self.name
 
@@ -550,6 +603,11 @@ class Rally(MyModel):
             s.delete()
 
     def import_roadbook(self, roadbook):
+        if roadbook.name:
+            if not self.name:
+                self.name = roadbook.name
+            if not self.import_name:
+                self.import_name = roadbook.name
         if roadbook.sdate:
             self.start_date = roadbook.sdate
         elif not self.start_date:
@@ -565,7 +623,8 @@ class Rally(MyModel):
             self.leg_count = 1
         self.stage_count = len(roadbook.stages)
         self.put()
-        self.import_stages(roadbook.stages)
+        if (roadbook.stages):
+            self.import_stages(roadbook.stages)
 
     def import_stages(self, stages):
         stage_map = {}
@@ -606,44 +665,6 @@ class Rally(MyModel):
             self.leg_count = legs
         self.put()
 
-    def import_stages_csv(self, f):
-        def _decode(s):
-            return s.decode('latin-1').strip()
-        text = f.read().decode('utf-16')
-        lines = text.split('\r\n')
-        lines = map(lambda line: line.split('\t'), lines)
-        leg = 0
-        tyres = False
-        ss = 0
-        ss_in_leg = 0
-        stages = []
-        for line in lines:
-            if len(line) > 0:
-                t = line[0]
-                if t == 'Day':
-                    leg += 1
-                    tyres = True
-                    ss_in_leg = 0
-                elif t == 'Assistance':
-                    tyres = True
-                elif t == 'ESS':
-                    ss += 1
-                    ss_in_leg += 1
-                    track = line[5].strip()
-                    name = line[6]
-                    mod = line[12]
-                    weather = line[16]
-                    daytime = line[18]
-                    if mod == 'MixMod':
-                        mod = 'Mix'
-                    weather = line[22].strip()
-                    if weather == 'Medium fof':
-                        weather = 'Medium fog'
-                    stages.append(RoadbookStage(name, track, mod, weather, tyres, daytime, ss_in_leg))
-                    tyres = False
-        if stages:
-            self.import_roadbook(Roadbook(None, None, None, stages))
-        
     def import_image(self, data = None):
         try:
             if not data and self.image_link:

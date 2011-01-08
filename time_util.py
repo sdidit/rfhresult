@@ -1,4 +1,4 @@
-from datetime import tzinfo, timedelta, datetime
+from datetime import tzinfo, timedelta, datetime, date
 
 INVALID_TIME = -99999999
 
@@ -64,3 +64,19 @@ def now_str():
 
 def occurred(date, offset_days):
     return date <= today() + timedelta(days = offset_days) 
+
+def iso_year_start(iso_year):
+    "The gregorian calendar date of the first day of the given ISO year"
+    fourth_jan = date(iso_year, 1, 4)
+    delta = timedelta(fourth_jan.isoweekday() - 1)
+    return fourth_jan - delta 
+
+def iso_to_gregorian(iso_year, iso_week, iso_day):
+    "Gregorian calendar date for the given ISO year, week and day"
+    year_start = iso_year_start(iso_year)
+    return year_start + timedelta(iso_day - 1, 0, 0, 0, 0, 0, iso_week - 1)
+   
+def week_boundaries(iso_year, iso_week):
+    mon = iso_to_gregorian(iso_year, iso_week, 1)
+    sun = mon + timedelta(days = 6)
+    return (mon, sun)

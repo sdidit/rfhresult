@@ -460,7 +460,7 @@ def roadbook(name):
                         sdate = None
                         edate = None
                     stages = re.findall('<br>\s*ES\s*:\s*\d+\s*<span style=" font-style: italic;">\s*([^\t<]+)\s*</span> /\s*([^\t]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
-                    roadbook = Roadbook(sdate, edate, img_link, map(convert_stage, stages))
+                    roadbook = Roadbook(None, sdate, edate, img_link, map(convert_stage, stages))
                     break;
         except Exception, e:
             #logging.exception('Could not get roadbook', e)
@@ -497,7 +497,7 @@ def roadbook2(name, legs):
                 stages = re.findall(regex, content)
                 if stages:
                     all_stages += stages
-            roadbook = Roadbook(None, None, None, map(convert_stage, all_stages))
+            roadbook = Roadbook(None, None, None, None, map(convert_stage, all_stages))
         except Exception, e:
             #logging.exception('Could not get roadbook', e)
             pass
@@ -533,7 +533,7 @@ def roadbook_public(name, session_count):
                     sdate = datetime.date(int(first_stage[-1]), int(first_stage[-2]), int(first_stage[-3]))
                     last_stage = stages[-1]
                     edate = datetime.date(int(last_stage[-1]), int(last_stage[-2]), int(last_stage[-3]))
-                    roadbook = Roadbook(sdate, edate, None, map(convert_stage, stages))
+                    roadbook = Roadbook(None, sdate, edate, None, map(convert_stage, stages))
                     if roadbook:
                         break
             except Exception, e:
