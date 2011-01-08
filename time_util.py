@@ -1,4 +1,3 @@
-import datetime
 from datetime import tzinfo, timedelta, datetime
 
 INVALID_TIME = -99999999
@@ -62,3 +61,6 @@ def today():
 
 def now_str():
     return now().ctime() + ' ' + str(ACTIVE_TIMEZONE)
+
+def occurred(date, offset_days):
+    return date <= today() + timedelta(days = offset_days) 

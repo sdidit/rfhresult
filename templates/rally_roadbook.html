@@ -40,7 +40,7 @@
       <td><a href="/rank/stage/{{ stage.key }}/">{{ stage.rbr_name|escape }}</a></td>
       <td>{{ stage.mod|escape }}</td>
       <td>{{ stage.tyre_change }}</td>
-      <td>{{ stage.weather|escape }}</td>
+      <td>{% if rally.is_weather_forecast_available %}{{ stage.weather|escape }}{% else %}TBA{% endif %}</td>
       <td>{{ stage.time_of_day|escape }}</td>
     </tr>
   {% endfor %}

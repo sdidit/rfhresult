@@ -2,7 +2,6 @@ from google.appengine.ext import db
 from google.appengine.api import users
 from google.appengine.api import images
 from django.conf import settings
-import datetime
 import urllib
 import urllib2
 import logging
@@ -31,6 +30,7 @@ RALLY_IMAGE_TYPE = images.PNG
 RALLY_IMAGE_CONTENT_TYPE = "image/png"
 
 DEFAULT_ROADBOOK_PUBLICATION_DAYS = 10
+DEFAULT_WEATHER_FORECAST_DAYS = 0
 
 
 class PointsSystem(object):
@@ -197,6 +197,7 @@ class Champ(MyModel):
     fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
     roadbook_publication_days = db.IntegerProperty(default = DEFAULT_ROADBOOK_PUBLICATION_DAYS)
+    weather_forecast_days = db.IntegerProperty(default = DEFAULT_WEATHER_FORECAST_DAYS)
     external_link = db.LinkProperty()
     rules_link = db.LinkProperty()
     visibility = db.StringProperty(required = True, choices = ALL_CHAMP_VISIBILITIES, default = 'Visible')
@@ -467,8 +468,12 @@ class Rally(MyModel):
 
     def is_roadbook_available(self):
         days = self.champ.roadbook_publication_days
-        return days <= 0 or self.start_date <= time_util.today() + datetime.timedelta(days = days) 
+        return days <= 0 or time_util.occurred(self.start_date, days)
     
+    def is_weather_forecast_available(self):
+        days = self.champ.weather_forecast_days
+        return days < 0 or time_util.occurred(self.start_date, days)
+        
     def is_multisession(self):
         return self.session_count > 1
     
