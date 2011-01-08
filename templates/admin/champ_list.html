@@ -7,7 +7,7 @@
     <tr>
       <td><a href="/admin/champ/{{ object.key }}/">{{ object.key.id }}</a></td>
       <td>{{ object.name|escape }}</td>
-      <td>{{ object.plugin|escape }}</td>
+      <td>{{ object.plugin|escape }} {{ object.plugin_version|escape }}</td>
       <td>{{ object.car_classes|join:", "|escape }}</td>
       <td>{{ object.visibility }}</td>
       <td>{{ object.closed }}</td>

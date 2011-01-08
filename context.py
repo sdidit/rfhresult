@@ -1,14 +1,15 @@
 from google.appengine.api import memcache
 import datetime
-import plugin.rsrbr
-import plugin.rbrtm
+import plugin.rsrbr_2010
+import plugin.rsrbr_2011
+import plugin.rbrtm_2011
 import models
 import time_util
 import functools
 import itertools
 import tools
 
-PLUGINS = { 'RSRBR': plugin.rsrbr, 'RBRTM': plugin.rbrtm }
+PLUGINS = { 'RSRBR_2010': plugin.rsrbr_2010, 'RSRBR_2011': plugin.rsrbr_2011, 'RBRTM_2011': plugin.rbrtm_2011 }
 
 
 class Points(object):
@@ -69,9 +70,9 @@ def flush_rally_results(rally):
 def import_rally(rally):
     name = rally.get_import_name()
     if rally.champ.is_public():
-        roadbook = PLUGINS[rally.champ.plugin].roadbook_public(name, rally.session_count)
+        roadbook = PLUGINS[rally.get_plugin_name()].roadbook_public(name, rally.session_count)
     else:
-        roadbook = PLUGINS[rally.champ.plugin].roadbook(name)
+        roadbook = PLUGINS[rally.get_plugin_name()].roadbook(name)
     if not roadbook:
         return False
     rally.import_roadbook(roadbook)
@@ -79,14 +80,14 @@ def import_rally(rally):
 
 def reimport_rally(rally):
     if not rally.champ.is_public():
-        roadbook = PLUGINS[rally.champ.plugin].roadbook2(rally.get_import_name(), rally.leg_count)
+        roadbook = PLUGINS[rally.get_plugin_name()].roadbook2(rally.get_import_name(), rally.leg_count)
         if not roadbook:
             return False
         rally.import_stages(roadbook.stages)
     return True
 
 def reimport_overall_results(rally):
-    results = PLUGINS[rally.champ.plugin].official_results(rally.get_import_name())
+    results = PLUGINS[rally.get_plugin_name()].official_results(rally.get_import_name())
     if results:
         rally.reimport_overall_results(results)
         ctx = Context(rally.champ, rally)
@@ -302,7 +303,7 @@ class Context(object):
 
 
     def import_results(self):
-        raw_results = PLUGINS[self.champ.plugin].results(self.rally, self.stage)
+        raw_results = PLUGINS[self.champ.get_plugin_name()].results(self.rally, self.stage)
         if raw_results:
             # do not import before rally is finished
             if self.rally.is_finished():
@@ -320,7 +321,7 @@ class Context(object):
 
     def live_results(self):
         if self.rally.are_live_results_available():
-            raw_results = PLUGINS[self.champ.plugin].live_results(self.rally, self.stage)
+            raw_results = PLUGINS[self.champ.get_plugin_name()].live_results(self.rally, self.stage)
             # cache last known live result
             key = self.make_live_results_key()
             if raw_results:

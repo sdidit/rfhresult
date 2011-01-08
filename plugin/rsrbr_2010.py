@@ -75,6 +75,7 @@ country_to_code = {
     'let': 'lv',
     'bul': 'bg',
     'cat': 'ct',
+    'par': 'py',
     }
 
 def _decode(s):

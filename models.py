@@ -11,9 +11,10 @@ import time_util
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'bg', 'br', 'ca', 'ch', 'co', 'ct', 'cz', 'de', 'dk', 'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'ir', 'it', 'lv',
-                 'mg', 'mq', 'mx', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
+                 'mg', 'mq', 'mx', 'nl', 'no', 'pl', 'pt', 'py', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
 
 ALL_PLUGINS            = ('RSRBR', 'RBRTM')
+ALL_PLUGIN_VERSIONS    = ('2010', '2011')
 ALL_CHAMP_TYPES        = ('Official', 'Unofficial', 'Public')
 ALL_CHAMP_VISIBILITIES = ('Hidden', 'Archived', 'Visible')
 ALL_POINTS_SYSTEMS     = ('KNAF2009', 'KNAF2010', 'KNAF2011')
@@ -198,6 +199,7 @@ class Member(MyModel):
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
+    plugin_version = db.StringProperty(required = True, choices = ALL_PLUGIN_VERSIONS, default = '2011')
     championship_type = db.StringProperty(required = True, choices = ALL_CHAMP_TYPES, default = 'Official')
     car_classes = db.StringListProperty(default = ALL_CLASSES)
     points_system = db.StringProperty(required = True, choices = ALL_POINTS_SYSTEMS, default = 'KNAF2010')
@@ -224,6 +226,9 @@ class Champ(MyModel):
     def visible_champs():
         return Champ.all().filter('visibility', 'Visible').order('closed').order('name')
 
+    def get_plugin_name(self):
+        return '%s_%s' % (self.plugin, self.plugin_version)
+    
     def rallies(self):
         return self.rally_set.order('start_date')
 
@@ -489,6 +494,9 @@ class Rally(MyModel):
         rallies = filter(Rally.is_visible_for_results, rallies)
         return rallies[:count] if count > 0 else rallies
 
+    def get_plugin_name(self):
+        return self.champ.get_plugin_name()
+    
     def sdate_str(self):
         return time_util.format_date(self.start_date)
 
