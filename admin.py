@@ -39,6 +39,7 @@ def main():
         ('/admin/champ/(.*)/blacklist/add/', admin_views.AddBlacklistedDriverHandler),
         ('/admin/champ/(.*)/driver/(.*)/delete/', admin_views.DeleteDriverHandler),
         ('/admin/champ/(.*)/driver/add/', admin_views.AddDriverHandler),
+        ('/admin/champ/(.*)/driver/generate/', admin_views.GenerateDriversHandler),
         ('/admin/champ/(.*)/driver/(.*)/', admin_views.EditDriverHandler),
         ('/admin/champ/(.*)/delete/', admin_views.DeleteChampHandler),
         ('/admin/champ/(.*)/', admin_views.EditChampHandler),

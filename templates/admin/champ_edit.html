@@ -75,7 +75,12 @@
     </tr>
   {% endfor %}
 </table>
-<p><input type="button" value="Add driver" onclick="self.location='driver/add/'" /></p>
+<p>
+<input type="button" value="Add driver" onclick="self.location='driver/add/'" />
+<form action="driver/generate/" method="post">
+  <input type="submit" value="Auto add drivers" name="submit" />
+</form>
+</p>
 
 <p><a href="/admin/champ/">Back</a></p>
 

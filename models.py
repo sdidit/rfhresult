@@ -276,11 +276,13 @@ class Champ(MyModel):
 
     def generate_participants(self):
         pidname = self.plugin.lower() + '_id'
-        curmembers = set([d.member for d in self.driver_set.filter('active', True)])
-        members = set(Member.all().filter('retired', False).filter(pidname + ' != ', ''))
-        members -= curmembers
+        curmemberkeys = [d.member.key() for d in self.driver_set.filter('active', True)]
+        memberdict = dict([(d.key(), d) for d in Member.all().filter('retired', False).filter(pidname + ' != ', '')])
+        for k in curmemberkeys:
+            if memberdict.has_key(k):
+                del memberdict[k]
         car_class = self.car_classes[0]
-        drivers = [Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class) for m in members]
+        drivers = [Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class) for m in memberdict.itervalues()]
         map(Driver.put, drivers)
 
     def process_results(self, results, flt, cls = None):

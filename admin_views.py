@@ -472,6 +472,12 @@ class AddDriverHandler(ChampSubFormHandler):
         else:
             self.render_form(form, champ)
 
+class GenerateDriversHandler(webapp.RequestHandler):
+    def post(self, champ_id):
+        champ = models.Champ.get(champ_id)
+        champ.generate_participants()
+        self.redirect(champ_url(champ_id))
+
 class EditDriverHandler(ChampSubFormHandler):
     def render_form(self, form):
         super(EditDriverHandler, self).render_form(form, form.instance.champ, 'driver_edit.html', 'Edit Driver')
