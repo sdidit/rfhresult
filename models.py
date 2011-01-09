@@ -17,7 +17,7 @@ ALL_PLUGINS            = ('RSRBR', 'RBRTM')
 ALL_PLUGIN_VERSIONS    = ('2010', '2011')
 ALL_CHAMP_TYPES        = ('Official', 'Unofficial', 'Public')
 ALL_CHAMP_VISIBILITIES = ('Hidden', 'Archived', 'Visible')
-ALL_POINTS_SYSTEMS     = ('KNAF2009', 'KNAF2010', 'KNAF2011')
+ALL_POINTS_SYSTEMS     = ('KNAF2009', 'KNAF2010', 'KNAF2011', 'WRC2011')
 RESULT_TYPES           = ('Best', 'First', 'Last')
 RESULT_STATES          = ('Finished', 'Retired', 'Skipped', 'In progress')
  
@@ -59,11 +59,18 @@ class KNAF2011PointsSystem(PointsSystem):
     def points(self, pos):
         return self._points(pos, self.p, 0)
 
+class WRC2011PointsSystem(PointsSystem):
+    p = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+
+    def points(self, pos):
+        return self._points(pos, self.p, 0)
+
 PointsSystemMap = {
     'Empty'   : PointsSystem(),
     'KNAF2009': KNAF2009PointsSystem(),
     'KNAF2010': KNAF2010PointsSystem(),
     'KNAF2011': KNAF2011PointsSystem(),
+    'WRC2011':  WRC2011PointsSystem(),
 }
 
 class Result(object):
