@@ -244,11 +244,11 @@ def single_public_rally_result(rally, session):
 
     # plugin_id, country/name, time, diff_leader, diff_prev
     regex = re.compile( \
-        '<tr class="filets" >\s*' + \
-        '<td align="right" nowrap class="boutonclass"><b><font size="1">\d+&nbsp;&nbsp;</font></b></td>\s*' + \
-        '<td width="\d+" align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' + \
-        '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)&nbsp;</b></font></td>\s*' + \
-        '<td align="center" nowrap class="filets"><font size="1">([0-9:\.]+)</font></td>\s*')
+        '<tr .*>\s*' + \
+        '<td .*>.+ size="1">\d+&nbsp;&nbsp;</font></b></td>\s*' + \
+        '<td .*>.+ size="1"><b>(\d+)</b></font></td>\s*' + \
+        '<td .*>.+ size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)&nbsp;</b></font></td>\s*' + \
+        '<td .*>.+ size="1">([0-9:\.]+)</font></td>\s*')
     rally_name = rally.get_import_name(session)
     url = '%s?rallye=%s' % (public_rally_url, urllib.quote(rally_name))
 
@@ -269,24 +269,25 @@ def single_public_stage_result(rally, session, ss):
 
     # plugin_id, country/name, mod/pack, car, split1, split2, time, diff leader, diff prev, status
     regex = re.compile( \
-        '<tr >\s*' + \
-        '<td width="\d+" align="right" nowrap bgcolor="#cf5500" class="filets"><font size="1"><b>\d+</b></font></td>\s*' + \
-        '<td align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' + \
-        '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b>&nbsp;</font></td>\s*' + \
-        '<td align="center" class="filets"><font size="1">(.+) - (.+)&nbsp;\s*</font></td>\s*' + \
-        '<td align="center" class="filets"><font size="1">(.+)&nbsp;\s*</font></td>\s*' + \
-        '<td align="center" nowrap class="filets">\s*<font size="1">\s*([\d:\.]*)&nbsp;</font></td>\s*' + \
-        '<td align="center" nowrap class="filets">\s*<font size="1">\s*([\d:\.]*)&nbsp;</font></td>\s*' + \
-        '<td align="center" nowrap class="filets">\s*<font size="1"><b>\s*([\d:\.]+)\s*&nbsp;</b></font></td>\s*' + \
-        '<td align="center" nowrap class="filets">\s*<font size="1">\s*[\d:\.\+\-]+\s*</font></td>\s*' + \
-        '<td align="center" nowrap class="filets">\s*<font size="1">\s*[\d:\.\+\-]+\s*</font></td>\s*' + \
-        '<td align="center" nowrap class="filets">\s*<font size="1">\s*([\w ]+)\s*</font></td>')
+        '<tr .*>\s*' + \
+        '<td .*>.+</td>\s*' + \
+        '<td .*>.+<b>(\d+)</b>.+</td>\s*' + \
+        '<td .*>.+<b><img src=.*/(\w+)\.jpg .*> (.+)</b>.+</td>\s*' + \
+        '<td .*>.+ size="1">(.+) - (.+)&nbsp;\s*</font></td>\s*' + \
+        '<td .*>.+ size="1">(.+)&nbsp;\s*</font></td>\s*' + \
+        '<td .*>.+ size="1">\s*([\d:\.]*)&nbsp;</font></td>\s*' + \
+        '<td .*>.+ size="1">\s*([\d:\.]*)&nbsp;</font></td>\s*' + \
+        '<td .*>.+ size="1"><b>\s*([\d:\.]+)\s*&nbsp;</b></font></td>\s*' + \
+        '<td .*>.+ size="1">\s*[\d:\.\+\-]+\s*</font></td>\s*' + \
+        '<td .*>.+ size="1">\s*[\d:\.\+\-]+\s*</font></td>\s*' + \
+        '<td .*>.+ size="1">\s*([\w ]+)\s*</font></td>')
     rally_name = rally.get_import_name(session)
     url = '%s?rallye=%s&ES=%s' % (public_stage_url, urllib.quote(rally_name), ss)
 
     try:
         content = urllib2.urlopen(url).read()
-        return map(convert, regex.findall(content))
+        results = regex.findall(content)
+        return map(convert, results)
 
     except Exception, e:
         #logging.exception('Could not get results', e)
