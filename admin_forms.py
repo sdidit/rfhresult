@@ -30,6 +30,18 @@ class MemberForm(djangoforms.ModelForm):
                 raise ValidationError('A member with this name already exists')
         return self.clean_data
 
+class TeamForm(djangoforms.ModelForm):
+    class Meta:
+        model = models.Team
+
+    def clean(self):
+        name = self.clean_data.get('name')
+        if name:
+            obj = models.Team.all().filter('name = ', name).get()
+            if already_exists(obj, self.instance):
+                raise ValidationError('A team with this name already exists')
+        return self.clean_data
+
 class ChampForm(djangoforms.ModelForm):
     class Meta:
         model = models.Champ

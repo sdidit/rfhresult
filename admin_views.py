@@ -56,6 +56,11 @@ def stat_props():
         stats['oldest_item_age_minutes'] = mi % 60
     return stats
 
+def team_url(team_id = None):
+    if team_id:
+        return '%steam/%s/' % (ADMIN_URL, team_id)
+    return ADMIN_URL + 'team/'
+
 def champ_url(champ_id = None):
     if champ_id:
         return '%schamp/%s/' % (ADMIN_URL, champ_id)
@@ -168,6 +173,67 @@ class DeleteMemberHandler(webapp.RequestHandler):
         if member:
             member.delete()
         self.redirect(ADMIN_URL + 'member/')
+
+
+class TeamListHandler(webapp.RequestHandler):
+    def get(self):
+        self.response.out.write(template.render(
+            settings.admin_template_path('team_list.html'), create_props(self.request, {
+                'title': 'Admin Console - Team List',
+                'objects': models.Team.all().order('name'),
+            })))
+
+class AddTeamHandler(AdminFormHandler):
+    def render_form(self, form):
+        super(AddTeamHandler, self).render_form(form, 'team_add.html', 'Add Team')
+    def get(self):
+        self.render_form(admin_forms.TeamForm())
+    def post(self):
+        form = admin_forms.TeamForm(self.request.POST)
+        if form.is_valid():
+            form.save()
+            self.redirect(ADMIN_URL + 'team/')
+        else:
+            self.render_form(form)
+
+class EditTeamHandler(webapp.RequestHandler):
+    def render_form(self, form):
+        self.response.out.write(template.render(
+            settings.admin_template_path('team_edit.html'), create_props(self.request, {
+                'title': 'Edit Team',
+                'form': form,
+                'image_width': models.TEAM_IMAGE_WIDTH,
+                'image_height': models.TEAM_IMAGE_HEIGHT,
+            })))
+    def get(self, team_id):
+        self.render_form(admin_forms.TeamForm(instance = models.Team.get(team_id)))
+    def post(self, team_id):
+        form = admin_forms.TeamForm(self.request.POST, instance = models.Team.get(team_id))
+        if form.is_valid():
+            form.save()
+            self.redirect(ADMIN_URL + 'team/')
+        else:
+            self.render_form(form)
+
+class TeamBannerHandler(webapp.RequestHandler):
+    def get(self, team_id):
+        team = models.Team.get(team_id)
+        if team.banner:
+            self.response.headers['Content-Type'] = models.TEAM_IMAGE_CONTENT_TYPE
+            self.response.out.write(team.banner)
+
+class TeamBannerImportHandler(webapp.RequestHandler):
+    def post(self, team_id):
+        team = models.Team.get(team_id)
+        data = self.request.POST.get('image')
+        if data is not None:
+            if team.import_banner(data.file.read()):
+                team.put()
+        else:
+            # clear image
+            team.banner = None
+            team.put()
+        self.redirect(team_url(team_id))
 
 
 class ChampListHandler(webapp.RequestHandler):

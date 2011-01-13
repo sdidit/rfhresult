@@ -120,6 +120,21 @@ class MemberHandler(webapp.RequestHandler):
             'drivers': drivers,
         })))
 
+class TeamListHandler(webapp.RequestHandler):
+    def get(self):
+        ctx = make_context(self.request)
+        self.response.out.write(template.render(settings.template_path('team_list.html'), create_props(self.request, ctx, {
+            'title': 'Teams',
+            'objects': models.Team.all().order('name'),
+        })))
+
+class TeamBannerHandler(webapp.RequestHandler):
+    def get(self, obj_id):
+        team = models.Team.get(obj_id)
+        if team.banner:
+            self.response.headers['Content-Type'] = models.TEAM_IMAGE_CONTENT_TYPE
+            self.response.out.write(team.banner)
+
 class StageRankHandler(webapp.RequestHandler):
     def get(self, stage_id):
         try:

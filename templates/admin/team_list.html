@@ -1,0 +1,15 @@
+{% extends "admin_base.html" %}
+
+{% block sub %}
+<table class="object">
+  <tr><th>id</th><th>Banner</th><th>Name</th></tr>
+  {% for object in objects %}
+    <tr>
+      <td><a href="{{ object.key }}/">{{ object.key.id }}</a></td>
+      <td>{% if object.banner %}<img src="{{ object.key }}/image/" alt="banner"/>{% else %}Banner not set.{% endif %}</td>
+      <td>{{ object.name|escape }}</td>
+    </tr>
+  {% endfor %}
+</table>
+<p><input type="button" value="Add team" onclick="self.location='add/'" /></p>
+{% endblock %}

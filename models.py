@@ -26,6 +26,11 @@ FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
 ALL_FILTERS = (FILTER_ALL, FILTER_RFH)
 
 
+TEAM_IMAGE_WIDTH = 500
+TEAM_IMAGE_HEIGHT = 100
+TEAM_IMAGE_TYPE = images.PNG
+TEAM_IMAGE_CONTENT_TYPE = "image/png"
+
 RALLY_IMAGE_WIDTH = 350
 RALLY_IMAGE_TYPE = images.PNG
 RALLY_IMAGE_CONTENT_TYPE = "image/png"
@@ -202,6 +207,25 @@ class Member(MyModel):
         for driver in self.driver_set:
             driver.delete()
         super(Member, self).delete()
+
+class Team(MyModel):
+    name = db.StringProperty(required = True)
+    banner = db.BlobProperty()
+
+    def __unicode__(self):
+        return self.name
+
+    def import_banner(self, data = None):
+        try:
+            if data:
+                image = images.Image(data)
+                image.resize(TEAM_IMAGE_WIDTH, TEAM_IMAGE_HEIGHT)
+                self.banner = db.Blob(image.execute_transforms(TEAM_IMAGE_TYPE))
+                return self.banner
+        except Exception, e:
+            logging.exception('Could not import banner: %s', e)
+        return None
+
 
 class Champ(MyModel):
     name = db.StringProperty(required = True)
