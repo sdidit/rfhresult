@@ -226,7 +226,13 @@ class Team(MyModel):
             logging.exception('Could not import banner: %s', e)
         return None
 
+class TeamMember(MyModel):
+    team = db.ReferenceProperty(Team, required = True)
+    member = db.ReferenceProperty(Member, required = True)
+    start_date = db.DateProperty()
+    end_date = db.DateProperty()
 
+    
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
