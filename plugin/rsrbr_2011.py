@@ -32,7 +32,7 @@ public_stage_url         = url_base + 'public_live.asp'
 # -----------------------------------------------------------------------------------------#
 
 # temporarily get express rally results from here, else we get a timeout
-tmp_rally_url = None
+tmp_rally_url = 'http://www.xs4all.nl/~rsdi/rfh/2011/'
 
 
 
@@ -77,6 +77,13 @@ country_to_code = {
     'bul': 'bg',
     'cat': 'ct',
     'par': 'py',
+    'isr': 'il',
+    'bar': 'bb',
+    'sri': 'lk',
+    'jam': 'jm',
+    'equ': 'ec',
+    'lit': 'lt',
+    'csr': 'cr',
     }
 
 def _decode(s):
@@ -184,12 +191,14 @@ def express_results(name, ss = 0):
         suffix = ''
         # plugin_id, country/name, car, group, class, time
         regex = re.compile( \
-            '<td align="right" nowrap class="filets"><b>(\d+)</b></td>\s*' + \
-            '<td .*<img src=.*/(\w+)\.jpg .*> (.+)</b></td>\s*' + \
-            '<td .*>(.+)&nbsp;</td>\s*' + \
-            '<td .*>(.+)&nbsp;</td>\s*' + \
-            '<td .*>(.+)&nbsp;</td>\s*' + \
-            '<td .*><b>\s*(.+)\s*&nbsp;\s*</b></td>')
+            '<tr .*>\s*' + \
+            '<td .*>.*</td>\s*' + \
+            '<td .*><b>(\d+)</b>.*</td>\s*' + \
+            '<td .*><img src=.*/(\w+)\.jpg .*> (.+)</b>.*</td>\s*' + \
+            '<td .*>(.+)&nbsp;.*</td>\s*' + \
+            '<td .*>(.+)&nbsp;.*</td>\s*' + \
+            '<td .*>(.+)&nbsp;.*</td>\s*' + \
+            '<td .*><b>\s*(.+)\s*&nbsp;\s*</b>.*</td>')
     else:
         def convert_stage(result):
             plugin_id, country, name, car, group, cls, split1, split2, time, status = result
@@ -203,33 +212,35 @@ def express_results(name, ss = 0):
         suffix = ' SS' + stage
         # plugin_id, country/name, car, group, class, split1, split2, time, diff first, diff prev, status
         regex = re.compile( \
-            '<td align="right" nowrap class="filets"><b>(\d+)</b></td>\s*' + \
-            '<td .*<img src=.*/(\w+)\.jpg .*> (.+)</b></td>\s*' + \
-            '<td .*>(.+)&nbsp;</td>\s*' + \
-            '<td .*>(.+)&nbsp;</td>\s*' + \
-            '<td .*>(.+)&nbsp;</td>\s*' + \
-            '<td .*>\s*(\S*)\s*&nbsp;\s*</td>\s*' + \
-            '<td .*>\s*(\S*)\s*&nbsp;\s*</td>\s*' + \
-            '<td .*><b>\s*(\S+)\s*&nbsp;\s*</b></td>\s*' + \
-            '<td .*>\s*.*\s*</td>\s*' + \
-            '<td .*>\s*.*\s*</td>\s*' + \
-            '<td .*>\s*([\w ]+)\s*</td>')
+            '<tr .*>\s*' + \
+            '<td .*>.*</td>\s*' + \
+            '<td .*><b>(\d+)</b>.*</td>\s*' + \
+            '<td .*><img src=.*/(\w+)\.jpg .*> (.+)</b>.*</td>\s*' + \
+            '<td .*>(.+)&nbsp;.*</td>\s*' + \
+            '<td .*>(.+)&nbsp;.*</td>\s*' + \
+            '<td .*>(.+)&nbsp;.*</td>\s*' + \
+            '<td .*>\s*(\S*)&nbsp;\s*.*</td>\s*' + \
+            '<td .*>\s*(\S*)&nbsp;\s*.*</td>\s*' + \
+            '<td .*>\s*(\S*)&nbsp;\s*.*</td>\s*' + \
+            '<td .*>\s*.*</td>\s*' + \
+            '<td .*>\s*.*</td>\s*' + \
+            '<td .*>\s*([\w ]+)</font></td>')
     params = { 'cmbNumero': name, 'cmbNumber': stage, 'cmbAfter': 'All', 'Submit': 'Send' }
     try:
-        if tmp_rally_url:
+        content = ()
+        if ss == 0 and tmp_rally_url:
             # use different url for now
             try:
-                content = urllib2.urlopen(tmp_rally_url + urllib.quote(name) + '/' + urllib.quote(name + suffix) + '.html').read()
+                content = urllib2.urlopen(tmp_rally_url + urllib.quote(name + suffix) + '.html').read()
             except Exception, e:
-                if ss == 0:
-                    return ()
-                content = urllib2.urlopen(rally_express_url, data = urllib.urlencode(params)).read()
-        else:
+                logging.exception('Could not get results from tmp url: ' + str(e))
+        if not content:
             content = urllib2.urlopen(rally_express_url, data = urllib.urlencode(params)).read()
         results = regex.findall(content)
+        logging.info('Results length = ' + str(len(results))) 
         return map(convert, results)
     except Exception, e:
-        #logging.exception('Could not get results', e)
+        logging.exception('Could not get results: ' + str(e))
         return ()
 
 def single_public_rally_result(rally, session):

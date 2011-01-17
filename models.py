@@ -10,8 +10,9 @@ import zlib
 import time_util
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
-ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'be', 'bg', 'br', 'ca', 'ch', 'co', 'ct', 'cz', 'de', 'dk', 'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'ir', 'it', 'lv',
-                 'mg', 'mq', 'mx', 'nl', 'no', 'pl', 'pt', 'py', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
+ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'bb', 'be', 'bg', 'br', 'ca', 'ch', 'co', 'cr', 'ct', 'cz', 'de', 'dk', 'ec', 'ee',
+                 'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'il', 'ir', 'it', 'jm', 'lk', 'lt', 'lv',
+                 'mg', 'mq', 'mx', 'nl', 'no', 'ph', 'pl', 'pt', 'py', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
 
 ALL_PLUGINS            = ('RSRBR', 'RBRTM')
 ALL_PLUGIN_VERSIONS    = ('2010', '2011')
