@@ -181,10 +181,11 @@ def official_results(name, ss = 0):
 def express_results(name, ss = 0):
     if ss == 0:
         def convert_rally(result):
-            plugin_id, country, name, car, group, cls, time = result
+            plugin_id, country, name, car, group, cls, time, status = result
             pack = group + cls
             return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack), _decode(car),
-                          time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time))
+                          time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time),
+                          0, parse_official_status(status))
 
         convert = convert_rally
         stage = 'All'
@@ -198,7 +199,10 @@ def express_results(name, ss = 0):
             '<td .*>(.+)&nbsp;.*</td>\s*' + \
             '<td .*>(.+)&nbsp;.*</td>\s*' + \
             '<td .*>(.+)&nbsp;.*</td>\s*' + \
-            '<td .*><b>\s*(.+)\s*&nbsp;\s*</b>.*</td>')
+            '<td .*><b>\s*(.+)\s*&nbsp;\s*</b>.*</td>\s*' + \
+            '<td .*>\s*.*</td>\s*' + \
+            '<td .*>\s*.*</td>\s*' + \
+            '<td .*>\s*(.*)</font></td>')
     else:
         def convert_stage(result):
             plugin_id, country, name, car, group, cls, split1, split2, time, status = result
