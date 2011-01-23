@@ -202,7 +202,7 @@ class EditTeamHandler(webapp.RequestHandler):
             settings.admin_template_path('team_edit.html'), create_props(self.request, {
                 'title': 'Edit Team',
                 'form': form,
-                'team_members': form.instance.teammember_set.order('-start_date'),
+                'team_members': form.instance.teammember_set,
                 'image_width': models.TEAM_IMAGE_WIDTH,
                 'image_height': models.TEAM_IMAGE_HEIGHT,
             })))

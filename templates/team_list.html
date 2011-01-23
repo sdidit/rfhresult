@@ -1,0 +1,19 @@
+{% extends "main_base.html" %}
+
+{% block main_sub %}
+
+<table class="team">
+  {% for obj in objects %}
+    <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+      <td><img src="/team/{{ obj.key }}/image/" alt="banner"/></td>
+      <td>
+        <b>{{ obj.name|escape }}</b><br/>
+        {% for member in obj.members %}
+          <br/>{{ member|escape }}
+        {% endfor %}
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+
+{% endblock %}

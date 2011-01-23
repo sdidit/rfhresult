@@ -27,6 +27,7 @@ FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
 ALL_FILTERS = (FILTER_ALL, FILTER_RFH)
 
 
+MAX_TEAM_MEMBERS = 2
 TEAM_IMAGE_WIDTH = 500
 TEAM_IMAGE_HEIGHT = 100
 TEAM_IMAGE_TYPE = images.PNG
@@ -201,20 +202,22 @@ class Member(MyModel):
     rbrtm_id = db.StringProperty()
     retired = db.BooleanProperty(default = False)
 
-    def __unicode__(self):
-        return self.name
-
     def delete(self):
         for driver in self.driver_set:
             driver.delete()
         super(Member, self).delete()
 
+    def team(self):
+        # todo: only currently active team
+        team_member = self.teammember_set.get()
+        return team_member and team_member.team
+    
+    def __unicode__(self):
+        return self.name
+
 class Team(MyModel):
     name = db.StringProperty(required = True)
     banner = db.BlobProperty()
-
-    def __unicode__(self):
-        return self.name
 
     def import_banner(self, data = None):
         try:
@@ -226,6 +229,14 @@ class Team(MyModel):
         except Exception, e:
             logging.exception('Could not import banner: %s', e)
         return None
+
+    def members(self):
+        # todo: only currently active members
+        m = [tm.member for tm in self.teammember_set.fetch(MAX_TEAM_MEMBERS)]
+        return m
+        
+    def __unicode__(self):
+        return self.name
 
 class TeamMember(MyModel):
     team = db.ReferenceProperty(Team, required = True)

@@ -3,11 +3,12 @@
 {% block main_sub %}
 
 <table class="member">
-  <tr><th colspan="2">Name</th></tr>
+  <tr><th colspan="2">Name</th><th>Team</th></tr>
   {% for obj in objects %}
     <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
       <td><img src="/images/flags/{{ obj.country }}.gif" alt="{{ obj.country }}"/></td>
       <td><a href="{{ obj.key }}/?filter=1">{{ obj.name|escape }}</a></td>
+      <td>{{ obj.team.name|escape }}</td>
     </tr>
   {% endfor %}
 </table>
