@@ -1,7 +1,7 @@
 {% extends "admin_base.html" %}
 
 {% block sub %}
-<p>Are you sure you want to delete {{ object.name|escape}}?</p>
+<p>Are you sure you want to delete {{ object|escape}}?</p>
 <form action="" method="post">
   <p>
   <input type="submit" value="Yes" name="submit" />

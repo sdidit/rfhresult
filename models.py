@@ -9,7 +9,7 @@ import cPickle
 import zlib
 import time_util
 
-ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1')
+ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1', 'GT10')
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'bb', 'be', 'bg', 'br', 'ca', 'ch', 'co', 'cr', 'ct', 'cz', 'de', 'dk', 'ec', 'ee',
                  'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'il', 'ir', 'it', 'jm', 'lk', 'lt', 'lv',
                  'mg', 'mq', 'mx', 'nl', 'no', 'ph', 'pl', 'pt', 'py', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
@@ -229,9 +229,28 @@ class Team(MyModel):
 
 class TeamMember(MyModel):
     team = db.ReferenceProperty(Team, required = True)
-    member = db.ReferenceProperty(Member, required = True)
+    member = db.ReferenceProperty(Member)
     start_date = db.DateProperty()
     end_date = db.DateProperty()
+
+    def sdate_str(self):
+        return time_util.format_date(self.start_date)
+
+    def edate_str(self):
+        return time_util.format_date(self.end_date)
+
+    def period_str(self):
+        if self.start_date:
+            if self.end_date:
+                return '%s to %s' % (self.sdate_str(), self.edate_str())
+            else:
+                return 'since %s' % self.sdate_str()
+        elif self.end_date:
+            return 'until %s' % self.edate_str()
+        return ''
+
+    def __unicode__(self):
+        return '%s - %s %s' % (self.team.name, self.member.name, self.period_str())
 
     
 class Champ(MyModel):

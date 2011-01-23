@@ -35,4 +35,23 @@
 </td>
 
 </tr></table>
+
+
+<h2>Team Members</h2>
+<table class="object">
+  <tr><th>id</th><th>Member</th><th>Period</th></tr>
+  {% for team_member in team_members %}
+    <tr>
+      <td><a href="member/{{ team_member.key }}/">{{ team_member.key.id }}</a></td>
+      <td>{{ team_member.member|escape }}</td>
+      <td>{{ team_member.period_str|escape }}</td>
+    </tr>
+  {% endfor %}
+</table>
+<p>
+<input type="button" value="Add team member" onclick="self.location='member/add/'" />
+</p>
+
+<p><a href="/admin/team/">Back</a></p>
+
 {% endblock %}

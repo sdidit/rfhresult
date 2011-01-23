@@ -62,6 +62,10 @@ def flush_champ_results(champ):
         ctx = Context(champ, rally)
         ctx.flush_cache(True)
 
+def flush_team_results(team):
+    #todo
+    pass
+
 def flush_rally_results(rally):
     ctx = Context(rally.champ, rally)
     ctx.flush_cache(True)

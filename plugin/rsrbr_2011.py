@@ -42,6 +42,9 @@ time_regex = re.compile('(\d+):(\d\d)\.(\d\d)')
 
 # all packs not in this dict will have a class equal to first 2 characters of pack
 pack_to_class = {
+    'R1'        : 'A5',
+    'R2'        : 'A6',
+    'R3'        : 'A7',
     'N4S'       : 'S2000',
     'GT10'      : 'GT10',
     'GT10_1'    : 'GT10',

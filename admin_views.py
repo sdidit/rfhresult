@@ -202,6 +202,7 @@ class EditTeamHandler(webapp.RequestHandler):
             settings.admin_template_path('team_edit.html'), create_props(self.request, {
                 'title': 'Edit Team',
                 'form': form,
+                'team_members': form.instance.teammember_set.order('-start_date'),
                 'image_width': models.TEAM_IMAGE_WIDTH,
                 'image_height': models.TEAM_IMAGE_HEIGHT,
             })))
@@ -235,6 +236,58 @@ class TeamBannerImportHandler(webapp.RequestHandler):
             team.put()
         self.redirect(team_url(team_id))
 
+class TeamSubFormHandler(webapp.RequestHandler):
+    def render_form(self, form, team, tmpl, title):
+        self.response.out.write(template.render(
+            settings.admin_template_path(tmpl), create_props(self.request, {
+                'title': title,
+                'form': form,
+                'team': team,
+            })))
+
+class AddTeamMemberHandler(TeamSubFormHandler):
+    def render_form(self, form, team):
+        super(AddTeamMemberHandler, self).render_form(form, team, 'team_member_add.html', 'Add Team Member')
+    def get(self, team_id):
+        team = models.Team.get(team_id)
+        self.render_form(admin_forms.TeamMemberForm(), team)
+    def post(self, team_id):
+        team = models.Team.get(team_id)
+        form = admin_forms.TeamMemberForm(self.request.POST, instance = models.TeamMember(team = team))
+        if form.is_valid():
+            form.save()
+            context.flush_team_results(team)
+            self.redirect(team_url(team_id))
+        else:
+            self.render_form(form, team)
+
+class DeleteTeamMemberHandler(AdminFormHandler):
+    def get(self, team_id, team_member_id):
+        team_member = models.TeamMember.get(team_member_id)
+        self.response.out.write(template.render(
+            settings.admin_template_path('team_member_delete.html'), create_props(self.request, {
+                'title': 'Admin Console - Delete Team Member',
+                'object': team_member,
+            })))
+    def post(self, team_id, team_member_id):
+        team_member = models.TeamMember.get(team_member_id)
+        if team_member:
+            team_member.delete()
+            context.flush_team_results(team_member.team)
+        self.redirect(team_url(team_id))
+
+class EditTeamMemberHandler(TeamSubFormHandler):
+    def render_form(self, form):
+        super(EditTeamMemberHandler, self).render_form(form, form.instance.team, 'team_member_edit.html', 'Edit Team Member')
+    def get(self, team_id, team_member_id):
+        self.render_form(admin_forms.TeamMemberForm(instance = models.TeamMember.get(team_member_id)))
+    def post(self, team_id, team_member_id):
+        form = admin_forms.TeamMemberForm(self.request.POST, instance = models.TeamMember.get(team_member_id))
+        if form.is_valid():
+            form.save()
+            self.redirect(team_url(team_id))
+        else:
+            self.render_form(form)
 
 class ChampListHandler(webapp.RequestHandler):
     def get(self):

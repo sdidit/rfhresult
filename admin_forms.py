@@ -42,6 +42,17 @@ class TeamForm(djangoforms.ModelForm):
                 raise ValidationError('A team with this name already exists')
         return self.clean_data
 
+class TeamMemberForm(djangoforms.ModelForm):
+    class Meta:
+        model = models.TeamMember
+        exclude = ['team']
+
+    def clean(self):
+        member = self.clean_data.get('member')
+        if not member:
+            raise ValidationError('Member field is required')
+        return self.clean_data
+
 class ChampForm(djangoforms.ModelForm):
     class Meta:
         model = models.Champ
