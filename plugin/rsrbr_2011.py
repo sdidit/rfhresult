@@ -178,8 +178,8 @@ def official_results(name, ss = 0):
         results = map(convert, regex.findall(content))
         memcache.add(key, len(results) > 0, 300)
         return results
-    except Exception, e:
-        #logging.exception('Could not get results', e)
+    except:
+        logging.exception('Could not get results')
         return ()
 
 def express_results(name, ss = 0):
@@ -275,8 +275,8 @@ def single_public_rally_result(rally, session):
         content = urllib2.urlopen(url).read()
         return map(convert, regex.findall(content))
 
-    except Exception, e:
-        #logging.exception('Could not get results', e)
+    except:
+        logging.exception('Could not get results')
         return ()
 
 def single_public_stage_result(rally, session, ss):
@@ -308,8 +308,8 @@ def single_public_stage_result(rally, session, ss):
         results = regex.findall(content)
         return map(convert, results)
 
-    except Exception, e:
-        #logging.exception('Could not get results', e)
+    except:
+        logging.exception('Could not get results')
         return ()
 
 def single_public_result(rally, session, ss):
@@ -443,8 +443,8 @@ def live_results(rally, ss = 0):
         content = urllib2.urlopen(url).read()
         results = map(convert, regex.findall(content))
         return results
-    except Exception, e:
-        #logging.exception('Could not get results', e)
+    except:
+        logging.exception('Could not get results')
         return ()
 
 
@@ -484,8 +484,8 @@ def roadbook(name):
                     stages = re.findall('<br>\s*ES\s*:\s*\d+\s*<span style=" font-style: italic;">\s*([^\t<]+)\s*</span> /\s*([^\t]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
                     roadbook = Roadbook(None, sdate, edate, img_link, map(convert_stage, stages))
                     break;
-        except Exception, e:
-            #logging.exception('Could not get roadbook', e)
+        except:
+            logging.exception('Could not get roadbook')
             pass
     return roadbook
 
@@ -520,8 +520,8 @@ def roadbook2(name, legs):
                 if stages:
                     all_stages += stages
             roadbook = Roadbook(None, None, None, None, map(convert_stage, all_stages))
-        except Exception, e:
-            #logging.exception('Could not get roadbook', e)
+        except:
+            logging.exception('Could not get roadbook')
             pass
     return roadbook
 
@@ -558,7 +558,7 @@ def roadbook_public(name, session_count):
                     roadbook = Roadbook(None, sdate, edate, None, map(convert_stage, stages))
                     if roadbook:
                         break
-            except Exception, e:
-                #logging.exception('Could not get roadbook', e)
+            except:
+                logging.exception('Could not get roadbook')
                 pass
     return roadbook
