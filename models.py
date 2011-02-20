@@ -323,10 +323,14 @@ class Champ(MyModel):
     def has_any_bonus(self):
         return self.bonus_for_start or self.bonus_for_finish or self.bonus_for_most_wins
     
-    def participants(self, cls = None):
+    def participants(self, date = None, cls = None):
         drivers = self.driver_set.filter('active', True)
         if cls:
             drivers.filter('car_class', cls)
+        if date:
+            # todo: use filter and update database with non-None dates
+            # drivers.filter('start_date <=', date)
+            drivers = filter(lambda d: not d.start_date or d.start_date <= date, drivers)
         return drivers
 
     def plugin_id_driver_map(self):
@@ -338,8 +342,8 @@ class Champ(MyModel):
     def get_driver(self, plugin_id):
         return self.plugin_id_driver_map().get(plugin_id)
 
-    def participant_plugin_ids(self):
-        return set([driver.plugin_id for driver in self.participants()])
+    def participant_plugin_ids(self, date = None):
+        return set([driver.plugin_id for driver in self.participants(date)])
 
     def blacklisted_plugin_ids(self):
         return set([driver.plugin_id for driver in self.blacklisteddriver_set])
@@ -365,7 +369,7 @@ class Champ(MyModel):
         drivers = [Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class) for m in memberdict.itervalues()]
         map(Driver.put, drivers)
 
-    def process_results(self, results, flt, cls = None):
+    def process_results(self, results, flt, cls = None, date = None):
         # result filtering is always done, also on imported results stored in the database
 
         if cls:
@@ -375,7 +379,7 @@ class Champ(MyModel):
         filtered = flt != 0
         if filtered:
             # filter on our own registered drivers
-            plugin_ids = self.participant_plugin_ids()
+            plugin_ids = self.participant_plugin_ids(date)
             results = filter(lambda result: result.plugin_id in plugin_ids, results)
 
         # exclude drivers on blacklist
@@ -459,9 +463,6 @@ class Champ(MyModel):
                     daytime = line[18]
                     if mod == 'MixMod':
                         mod = 'Mix'
-                    weather = line[22].strip()
-                    if weather == 'Medium fof':
-                        weather = 'Medium fog'
                     stages.append(RoadbookStage(name, track, mod, weather, tyres, daytime, ss_in_leg))
                     tyres = False
                     
@@ -472,7 +473,7 @@ class Champ(MyModel):
                 rally = rallies[0]
             else:
                 rally = Rally(champ = self)
-                rally.import_roadbook(roadbook)
+            rally.import_roadbook(roadbook)
             return rally
         return None
         
@@ -483,9 +484,16 @@ class Driver(MyModel):
     member = db.ReferenceProperty(Member)
     champ = db.ReferenceProperty(Champ, required = True)
     active = db.BooleanProperty(default = True)
+    start_date = db.DateProperty(auto_now_add = False)
     plugin_id = db.StringProperty()
     car_class = db.StringProperty(required = True, choices = ALL_CLASSES, default = 'A8')
     car = db.StringProperty()
+
+    def sdate_str(self):
+        return time_util.format_date(self.start_date)
+
+    def sdate_short_str(self):
+        return time_util.format_date_short(self.start_date)
 
     def __unicode__(self):
         if self.member:
@@ -539,26 +547,26 @@ class Rally(MyModel):
     def rallies_in_progress(count = 0):
         today = time_util.today()
         # cannot use two inequality tests in one query, so filter end date manually
-        rallies = Rally.all().filter('start_date <= ', today).order('start_date')
+        rallies = Rally.all().filter('start_date <=', today).order('start_date')
         rallies = filter(lambda r: today <= r.end_date, rallies)
         rallies = filter(Rally.is_visible, rallies)
         return rallies[:count] if count > 0 else rallies
 
     @staticmethod
     def rallies_in_future(count = 0):
-        rallies = Rally.all().filter('start_date > ', time_util.today()).order('start_date')
+        rallies = Rally.all().filter('start_date >', time_util.today()).order('start_date')
         rallies = filter(Rally.is_visible, rallies)
         return rallies[:count] if count > 0 else rallies
 
     @staticmethod
     def rallies_in_progress_or_future(count = 0):
-        rallies = Rally.all().filter('end_date >= ', time_util.today()).order('end_date')
+        rallies = Rally.all().filter('end_date >=', time_util.today()).order('end_date')
         rallies = filter(Rally.is_visible, rallies)
         return rallies[:count] if count > 0 else rallies
 
     @staticmethod
     def rallies_in_past(count = 0):
-        rallies = Rally.all().filter('end_date < ', time_util.today()).order('-end_date')
+        rallies = Rally.all().filter('end_date <', time_util.today()).order('-end_date')
         rallies = filter(Rally.is_visible_for_results, rallies)
         return rallies[:count] if count > 0 else rallies
 
@@ -724,7 +732,7 @@ class Rally(MyModel):
                 stage = Stage(nr = nr, rally = self)
                 stage_map[nr] = stage
 
-            if rs.stage_name:
+            if rs.stage_name and not stage.name:
                 stage.name = rs.stage_name
             if rs.rbr_stage_name:
                 stage.rbr_name = rs.rbr_stage_name
@@ -787,6 +795,9 @@ class Rally(MyModel):
 
     def show_provisional_results(self):
         return not self.are_results_imported() and self.are_live_results_available()
+
+    def process_results(self, results, flt, cls = None):
+        return self.champ.process_results(results, flt, cls, self.end_date)
 
     def get_results(self, stage_nr):
 ##        if stage_nr:

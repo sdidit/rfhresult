@@ -396,5 +396,5 @@ class Context(object):
             
 
     def _process_results(self, raw_results):
-        return self.champ.process_results(raw_results, self.flt, self.cls)
+        return self.rally.process_results(raw_results, self.flt, self.cls)
 

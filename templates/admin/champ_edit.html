@@ -64,7 +64,7 @@
 
 <h2>Drivers</h2>
 <table class="object">
-  <tr><th>id</th><th>Member</th><th>Plugin ID</th><th>Class</th><th>Active</th></tr>
+  <tr><th>id</th><th>Member</th><th>Plugin ID</th><th>Class</th><th>Active</th><th>Since</th></tr>
   {% for driver in drivers %}
     <tr>
       <td><a href="driver/{{ driver.key }}/">{{ driver.key.id }}</a></td>
@@ -72,6 +72,7 @@
       <td>{{ driver.plugin_id|escape }}</td>
       <td>{{ driver.car_class|escape }}</td>
       <td>{{ driver.active }}</td>
+      <td>{{ driver.sdate_str|escape }}</td>
     </tr>
   {% endfor %}
 </table>

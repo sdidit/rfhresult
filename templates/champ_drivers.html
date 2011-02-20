@@ -6,7 +6,7 @@
 <h2>{% if class %}{{ class }} participants{% else %}Participants{% endif %}</h2>
 {% if drivers.count %}
 <table class="participants">
-  <tr><th></th><th>ID</th><th colspan="2">Name</th><th>Class</th></tr>
+  <tr><th></th><th>ID</th><th colspan="2">Name</th><th>Class</th><th>Since</th></tr>
   {% for driver in drivers %}
     <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
       <td>{{ forloop.counter }}</td>
@@ -14,6 +14,7 @@
       <td><img src="/images/flags/{{ driver.member.country }}.gif" alt="{{ driver.member.country }}"/></td>
       <td><a href="/member/{{ driver.member.key }}/?filter=1">{{ driver.member.name|escape }}</a></td>
       <td>{{ driver.car_class|escape }}</td>
+      <td>{{ driver.sdate_str|escape }}</td>
     </tr>
   {% endfor %}
 </table>
