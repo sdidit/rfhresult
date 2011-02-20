@@ -83,7 +83,7 @@
       {% if rally.is_multisession %}
         <th>Session</th>
       {% endif %}
-      {% if not stage and not rally.is_in_progress %}
+      {% if not stage and not provisional %}
         <th>#Scratch</th>
         <th>Points</th>
         {% if champ.has_any_bonus %}
@@ -115,7 +115,7 @@
         {% if rally.is_multisession %}
           <td>{{ result.session }}</td>
         {% endif %}
-        {% if not stage and not rally.is_in_progress %}
+        {% if not stage and not provisional %}
           <td>{% if result.most_wins_bonus %} <b>{{ result.wins }}</b> {% else %} {{ result.wins }} {% endif %} / {{ result.finishes }}</td>
           {% if champ.has_any_bonus %}
             <td>
