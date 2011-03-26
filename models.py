@@ -270,6 +270,13 @@ class TeamMember(MyModel):
         return '%s - %s %s' % (self.team.name, self.member.name, self.period_str())
 
     
+class TeamCup(MyModel):
+    name = db.StringProperty()
+    
+    def __unicode__(self):
+        return self.name
+    
+
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
@@ -279,6 +286,7 @@ class Champ(MyModel):
     points_system = db.StringProperty(required = True, choices = ALL_POINTS_SYSTEMS, default = 'KNAF2010')
     fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
+    team_cup = db.ReferenceProperty(TeamCup)
     roadbook_publication_days = db.IntegerProperty(default = DEFAULT_ROADBOOK_PUBLICATION_DAYS)
     weather_forecast_days = db.IntegerProperty(default = DEFAULT_WEATHER_FORECAST_DAYS)
     external_link = db.LinkProperty()

@@ -53,6 +53,18 @@ class TeamMemberForm(djangoforms.ModelForm):
             raise ValidationError('Member field is required')
         return self.clean_data
 
+class TeamCupForm(djangoforms.ModelForm):
+    class Meta:
+        model = models.TeamCup
+
+    def clean(self):
+        name = self.clean_data.get('name')
+        if name:
+            obj = models.TeamCup.all().filter('name = ', name).get()
+            if already_exists(obj, self.instance):
+                raise ValidationError('A team cup with this name already exists')
+        return self.clean_data
+
 class ChampForm(djangoforms.ModelForm):
     class Meta:
         model = models.Champ

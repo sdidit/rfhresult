@@ -24,6 +24,7 @@ def main():
         ('/admin/team/(.*)/member/add/', admin_views.AddTeamMemberHandler),
         ('/admin/team/(.*)/member/(.*)/', admin_views.EditTeamMemberHandler),
         ('/admin/team/(.*)/', admin_views.EditTeamHandler),
+        ('/admin/teamcup/add/', admin_views.AddTeamCupHandler),
         ('/admin/champ/', admin_views.ChampListHandler),
         ('/admin/champ/add/', admin_views.AddChampHandler),
         ('/admin/champ/(.*)/rally/(.*)/stage/(.*)/clear_results/', admin_views.ClearStageResultsHandler),

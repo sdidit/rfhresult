@@ -3,16 +3,28 @@
 {% block sub %}
 <table class="object">
   <tr><th>id</th><th>Name</th><th>Plugin</th><th>Classes</th><th>Hidden</th><th>Closed</th></tr>
-  {% for object in objects %}
+  {% for champ in champs %}
     <tr>
-      <td><a href="/admin/champ/{{ object.key }}/">{{ object.key.id }}</a></td>
-      <td>{{ object.name|escape }}</td>
-      <td>{{ object.plugin|escape }} {{ object.plugin_version|escape }}</td>
-      <td>{{ object.car_classes|join:", "|escape }}</td>
-      <td>{{ object.visibility }}</td>
-      <td>{{ object.closed }}</td>
+      <td><a href="/admin/champ/{{ champ.key }}/">{{ champ.key.id }}</a></td>
+      <td>{{ champ.name|escape }}</td>
+      <td>{{ champ.plugin|escape }} {{ champ.plugin_version|escape }}</td>
+      <td>{{ champ.car_classes|join:", "|escape }}</td>
+      <td>{{ champ.visibility }}</td>
+      <td>{{ champ.closed }}</td>
     </tr>
   {% endfor %}
 </table>
 <p><input type="button" value="Add championship" onclick="self.location='add/'" /></p>
+
+<h1>Team Cups</h1>
+<table class="object">
+  <tr><th>Name</th></tr>
+  {% for teamcup in teamcups %}
+    <tr>
+      <td>{{ teamcup.name|escape }}</td>
+    </tr>
+  {% endfor %}
+</table>
+<p><input type="button" value="Add team cup" onclick="self.location='/admin/teamcup/add/'" /></p>
+
 {% endblock %}

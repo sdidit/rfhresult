@@ -72,11 +72,12 @@ def rally_url(champ_id, rally_id):
 
 # base form for admin forms
 class AdminFormHandler(webapp.RequestHandler):
-    def render_form(self, form, tmpl, title):
+    def render_form(self, form, tmpl, title, cancel_url = ''):
         self.response.out.write(template.render(
             settings.admin_template_path(tmpl), create_props(self.request, {
                 'title': title,
                 'form': form,
+                'cancel_url': ADMIN_URL + cancel_url,
             })))
 
 
@@ -136,7 +137,7 @@ class MemberListHandler(webapp.RequestHandler):
 
 class AddMemberHandler(AdminFormHandler):
     def render_form(self, form):
-        super(AddMemberHandler, self).render_form(form, 'member_add.html', 'Add Member')
+        super(AddMemberHandler, self).render_form(form, 'generic_add.html', 'Add Member', 'member/')
     def get(self):
         self.render_form(admin_forms.MemberForm())
     def post(self):
@@ -185,7 +186,7 @@ class TeamListHandler(webapp.RequestHandler):
 
 class AddTeamHandler(AdminFormHandler):
     def render_form(self, form):
-        super(AddTeamHandler, self).render_form(form, 'team_add.html', 'Add Team')
+        super(AddTeamHandler, self).render_form(form, 'generic_add.html', 'Add Team', 'team/')
     def get(self):
         self.render_form(admin_forms.TeamForm())
     def post(self):
@@ -289,17 +290,31 @@ class EditTeamMemberHandler(TeamSubFormHandler):
         else:
             self.render_form(form)
 
+class AddTeamCupHandler(AdminFormHandler):
+    def render_form(self, form):
+        super(AddTeamCupHandler, self).render_form(form, 'generic_add.html', 'Add Team Cup', 'champ/')
+    def get(self):
+        self.render_form(admin_forms.TeamCupForm())
+    def post(self):
+        form = admin_forms.TeamCupForm(self.request.POST)
+        if form.is_valid():
+            form.save()
+            self.redirect(ADMIN_URL + 'champ/')
+        else:
+            self.render_form(form)
+
 class ChampListHandler(webapp.RequestHandler):
     def get(self):
         self.response.out.write(template.render(
             settings.admin_template_path('champ_list.html'), create_props(self.request, {
                 'title': 'Admin Console - Championship List',
-                'objects': models.Champ.all().order('name'),
+                'champs': models.Champ.all().order('name'),
+                'teamcups': models.TeamCup.all().order('name'),
             })))
 
 class AddChampHandler(AdminFormHandler):
     def render_form(self, form):
-        super(AddChampHandler, self).render_form(form, 'champ_add.html', 'Add Championship')
+        super(AddChampHandler, self).render_form(form, 'generic_add.html', 'Add Championship', 'champ/')
     def get(self):
         self.render_form(admin_forms.ChampForm())
     def post(self):
