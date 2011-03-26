@@ -208,9 +208,9 @@ class Member(MyModel):
         super(Member, self).delete()
 
     def team(self):
-        # todo: only currently active team
-        team_member = self.teammember_set.get()
-        return team_member and team_member.team
+        today = time_util.today()
+        m = filter(lambda tm: tm.is_current(today), self.teammember_set)
+        return m and m[0].team
     
     def __unicode__(self):
         return self.name
@@ -231,9 +231,9 @@ class Team(MyModel):
         return None
 
     def members(self):
-        # todo: only currently active members
-        m = [tm.member for tm in self.teammember_set.fetch(MAX_TEAM_MEMBERS)]
-        return m
+        today = time_util.today()
+        members = map(TeamMember.get_member, filter(lambda tm: tm.is_current(today), self.teammember_set))
+        return members[:MAX_TEAM_MEMBERS]
         
     def __unicode__(self):
         return self.name
@@ -244,6 +244,9 @@ class TeamMember(MyModel):
     start_date = db.DateProperty()
     end_date = db.DateProperty()
 
+    def get_member(self):
+        return self.member
+    
     def sdate_str(self):
         return time_util.format_date(self.start_date)
 
@@ -260,6 +263,9 @@ class TeamMember(MyModel):
             return 'until %s' % self.edate_str()
         return ''
 
+    def is_current(self, date):
+        return (not self.start_date or self.start_date <= date) and (not self.end_date or self.end_date >= date)
+    
     def __unicode__(self):
         return '%s - %s %s' % (self.team.name, self.member.name, self.period_str())
 
