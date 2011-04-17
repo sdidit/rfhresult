@@ -134,7 +134,7 @@
   <p>{{ results|length }} driver{{ results|length|pluralize }} accounted for.</p>
   
   {% if team_results %}
-    <h2>Team results</h2>
+    <h2>{{ champ.team_cup.name|escape }} results</h2>
     <table class="result">
       <tr>
         <th>Pos</th>
@@ -151,7 +151,7 @@
               <br/>{{ member|escape }}
             {% endfor %}
           </td>
-          <td>{{ team_result.points }}</td>
+          <td><b>{{ team_result.points }}</b></td>
         </tr>
       {% endfor %}
     </table>

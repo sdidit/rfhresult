@@ -8,9 +8,11 @@ import logging
 import cPickle
 import zlib
 import time_util
-import math
+import tools
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'S2', 'N4', 'N3', 'N2', 'N1', 'GT10')
+CLASS_FACTORS = {'A8': 0.75, 'A7': 0.9, 'S2': 0.9, 'N4': 0.9}
+
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'bb', 'be', 'bg', 'br', 'ca', 'ch', 'co', 'cr', 'ct', 'cz', 'de', 'dk', 'ec', 'ee',
                  'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'il', 'ir', 'it', 'jm', 'lk', 'lt', 'lv',
                  'mg', 'mq', 'mx', 'nl', 'no', 'ph', 'pl', 'pt', 'py', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
@@ -56,7 +58,7 @@ class HalfPointsSystem(PointsSystem):
         self.ps = ps
         
     def points(self, pos):
-        return int(round(math.ceil(self.ps.points(pos) / 2.0)))
+        return tools.round_up(self.ps.points(pos) / 2.0)
     
 class KNAF2009PointsSystem(PointsSystem):
     p = range(100, 1, -2)
@@ -148,6 +150,13 @@ class Result(object):
     def total_points(self):
         return self.points + self.presence_bonus + self.finish_bonus + self.most_wins_bonus
 
+    def team_points(self):
+        points = self.total_points()
+        cls = self.car_class[:2]
+        factor = CLASS_FACTORS.get(cls)
+        #return tools.round_up(factor * points) if factor else points
+        return round(factor * points, 2) if factor else points
+                               
     def status_str(self):
         return RESULT_STATES[self.status]
 
@@ -174,10 +183,14 @@ class Result(object):
         return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time(), self.diff_first_str(), self.diff_prev_str())
 
 class TeamResult(object):
-    def __init__(self, team, points):
+    def __init__(self, team, driver_results):
         self.team = team
-        self.points = points
+        driver_points = map(Result.team_points, driver_results)
+        self.points = sum(driver_points)
     
+    def has_points(self):
+        return self.points > 0
+
     def __cmp__(self, r):
         c = r.points - self.points
         if not c:
@@ -307,7 +320,7 @@ class TeamCup(MyModel):
     
     def calc_points(self):
         # todo
-        # [teams][rallies alle champs + totaal] = punten van beide rijders in team
+        # [teams][rallies alle champs + totaal] = TeamResult
         rallies = []
         for champ in self.champ_set:
             rallies += list(champ.rallies())
