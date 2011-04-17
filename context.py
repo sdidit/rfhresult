@@ -305,6 +305,26 @@ class Context(object):
                 memcache.add(key, value)
         return value
 
+    def team_results(self):
+        if self.is_overall() and self.champ.team_cup and self.is_filtered():
+            teams = models.Team.all()
+            raw_team_results = map(lambda team: self.calc_team_result(team), teams)
+            return self.process_team_results(raw_team_results)
+        return None
+
+    def calc_team_result(self, team):
+        results = self.cached_results()
+        plugin_ids = map(models.Driver.get_plugin_id, team.drivers(self.rally))
+        driver_results = filter(lambda r: r.plugin_id in plugin_ids, results)
+        driver_points = map(models.Result.total_points, driver_results)
+        total = sum(driver_points)
+        return models.TeamResult(team, total)
+
+    def process_team_results(self, raw_team_results):
+        sorted_team_results = sorted(raw_team_results);
+        for i, v in enumerate(sorted_team_results):
+            v.pos_str = "%d." % (i + 1)
+        return sorted_team_results
 
     def import_results(self):
         raw_results = PLUGINS[self.champ.get_plugin_name()].results(self.rally, self.stage)

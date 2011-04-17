@@ -569,7 +569,6 @@ class ImportStageResultsHandler(webapp.RequestHandler):
         ctx.import_results()
         self.redirect(rally_url(champ_id, rally_id) + '#stages')
 
-
 class AddBlacklistedDriverHandler(webapp.RequestHandler):
     def post(self, champ_id):
         plugin_id = self.request.POST.get('plugin_id')
@@ -589,6 +588,11 @@ class DeleteBlacklistedDriverHandler(webapp.RequestHandler):
             context.flush_champ_results(champ)
         self.redirect(champ_url(champ_id))
 
+class FlushChampResultsHandler(webapp.RequestHandler):
+    def get(self, champ_id):
+        champ = models.Champ.get(champ_id)
+        context.flush_champ_results(champ)
+        self.redirect(champ_url(champ_id))
 
 class AddDriverHandler(ChampSubFormHandler):
     def render_form(self, form, champ):

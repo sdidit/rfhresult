@@ -8,8 +8,9 @@ import logging
 import cPickle
 import zlib
 import time_util
+import math
 
-ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1', 'GT10')
+ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'S2', 'N4', 'N3', 'N2', 'N1', 'GT10')
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'bb', 'be', 'bg', 'br', 'ca', 'ch', 'co', 'cr', 'ct', 'cz', 'de', 'dk', 'ec', 'ee',
                  'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'il', 'ir', 'it', 'jm', 'lk', 'lt', 'lv',
                  'mg', 'mq', 'mx', 'nl', 'no', 'ph', 'pl', 'pt', 'py', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
@@ -26,6 +27,7 @@ FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
 ALL_FILTERS = (FILTER_ALL, FILTER_RFH)
 
+MINIMUM_DRIVERS_FOR_FULL_POINTS = 5
 
 MAX_TEAM_MEMBERS = 2
 TEAM_IMAGE_WIDTH = 500
@@ -48,6 +50,14 @@ class PointsSystem(object):
     def _points(self, pos, p, rest):
         return p[pos - 1] if 1 <= pos <= len(p) else rest
 
+class HalfPointsSystem(PointsSystem):
+    def __init__(self, ps):
+        super(HalfPointsSystem, self).__init__()
+        self.ps = ps
+        
+    def points(self, pos):
+        return int(round(math.ceil(self.ps.points(pos) / 2.0)))
+    
 class KNAF2009PointsSystem(PointsSystem):
     p = range(100, 1, -2)
 
@@ -163,7 +173,17 @@ class Result(object):
     def csv_values(self):
         return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time(), self.diff_first_str(), self.diff_prev_str())
 
+class TeamResult(object):
+    def __init__(self, team, points):
+        self.team = team
+        self.points = points
     
+    def __cmp__(self, r):
+        c = r.points - self.points
+        if not c:
+            c = cmp(self.team.name, r.team.name)
+        return c
+        
 class RoadbookStage(object):
     def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg):
         self.stage_name = stage_name
@@ -230,10 +250,16 @@ class Team(MyModel):
             logging.exception('Could not import banner: %s', e)
         return None
 
-    def members(self):
-        today = time_util.today()
-        members = map(TeamMember.get_member, filter(lambda tm: tm.is_current(today), self.teammember_set))
+    def members(self, date = None):
+        if date is None:
+            date = time_util.today()
+        members = map(TeamMember.get_member, filter(lambda tm: tm.is_current(date), self.teammember_set))
         return members[:MAX_TEAM_MEMBERS]
+
+    def drivers(self, rally):
+        member_keys = [m.key() for m in self.members(rally.end_date)]
+        all_drivers = set(rally.participants())
+        return filter(lambda d: d.member.key() in member_keys, all_drivers)
         
     def __unicode__(self):
         return self.name
@@ -272,6 +298,21 @@ class TeamMember(MyModel):
     
 class TeamCup(MyModel):
     name = db.StringProperty()
+
+    @staticmethod
+    def standings():
+        cups = TeamCup.all()
+        # todo
+        return cups
+    
+    def calc_points(self):
+        # todo
+        # [teams][rallies alle champs + totaal] = punten van beide rijders in team
+        rallies = []
+        for champ in self.champ_set:
+            rallies += list(champ.rallies())
+        for team in Team.all():
+            members = team.members()
     
     def __unicode__(self):
         return self.name
@@ -438,6 +479,8 @@ class Champ(MyModel):
     def _calc_result_points(self, results):
         first = results[0]
         ps = PointsSystemMap[self.points_system or 'Empty']
+        if self.is_public() and len(results) < MINIMUM_DRIVERS_FOR_FULL_POINTS:
+            ps = HalfPointsSystem(ps)
         reduce(lambda prev, result: result.calc_points(first, prev, ps), results, first)
         return results
 
@@ -503,6 +546,12 @@ class Driver(MyModel):
     car_class = db.StringProperty(required = True, choices = ALL_CLASSES, default = 'A8')
     car = db.StringProperty()
 
+    def get_member(self):
+        return self.member
+    
+    def get_plugin_id(self):
+        return self.plugin_id
+    
     def sdate_str(self):
         return time_util.format_date(self.start_date)
 
@@ -858,6 +907,9 @@ class Rally(MyModel):
             result.delete()
         self.imported_results = []
         self.put()
+
+    def participants(self):
+        return self.champ.participants(self.end_date)
 
     def delete_driver_results(self, plugin_ids):
         results = self.rawresult_set.filter('plugin_id IN', plugin_ids)

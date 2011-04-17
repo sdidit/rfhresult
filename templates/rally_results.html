@@ -132,6 +132,31 @@
     {% endfor %}
   </table>
   <p>{{ results|length }} driver{{ results|length|pluralize }} accounted for.</p>
+  
+  {% if team_results %}
+    <h2>Team results</h2>
+    <table class="result">
+      <tr>
+        <th>Pos</th>
+        <th colspan="2">Team</th>
+        <th>Points</th>
+      </tr>
+      {% for team_result in team_results %}
+        <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+          <td>{{ team_result.pos_str }}</td>
+          <td><img src="/team/{{ team_result.team.key }}/image/" alt="banner"/></td>
+          <td>
+            <b>{{ team_result.team.name|escape }}</b><br/>
+            {% for member in team_result.team.members %}
+              <br/>{{ member|escape }}
+            {% endfor %}
+          </td>
+          <td>{{ team_result.points }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+  
 {% else %}
   <p>No results available.</p>
 {% endif %}

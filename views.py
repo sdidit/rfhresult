@@ -104,7 +104,7 @@ class MemberListHandler(webapp.RequestHandler):
         ctx = make_context(self.request)
         self.response.out.write(template.render(settings.template_path('member_list.html'), create_props(self.request, ctx, {
             'title': 'Members',
-            'objects': models.Member.all().filter('retired', False).order('name'),
+            'members': models.Member.all().filter('retired', False).order('name'),
         })))
 
 class MemberHandler(webapp.RequestHandler):
@@ -116,7 +116,7 @@ class MemberHandler(webapp.RequestHandler):
             driver.pos = ctx.driver_pos_str(driver)
         self.response.out.write(template.render(settings.template_path('member.html'), create_props(self.request, ctx, {
             'title': unicode(member),
-            'object': member,
+            'member': member,
             'drivers': drivers,
         })))
 
@@ -125,7 +125,7 @@ class TeamListHandler(webapp.RequestHandler):
         ctx = make_context(self.request)
         self.response.out.write(template.render(settings.template_path('team_list.html'), create_props(self.request, ctx, {
             'title': 'Teams',
-            'objects': models.Team.all().order('name'),
+            'teams': models.Team.all().order('name'),
         })))
 
 class TeamBannerHandler(webapp.RequestHandler):
@@ -161,6 +161,7 @@ class ChampListHandler(webapp.RequestHandler):
         self.response.out.write(template.render(settings.template_path('champ_list.html'), create_props(self.request, None, {
             'title': 'Championships',
             'champs': models.Champ.non_hidden_champs(),
+            'teamcups': [] #models.TeamCup.standings(),
         })))
 
 class ChampStandingsHandler(webapp.RequestHandler):
@@ -255,6 +256,7 @@ class RallyResultsHandler(webapp.RequestHandler):
                 settings.template_path('rally_results.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
                     'results': ctx.cached_results(),
+                    'team_results': ctx.team_results(),
                     'provisional': False,
                 })))
         except DeadlineExceededError:
@@ -357,7 +359,7 @@ class XMLChampStandingsHandler(webapp.RequestHandler):
             num = 0
         self.response.headers['Content-Type'] = 'text/xml'
         standings = ctx.xml_standings()
-        if num and num < len(standings):
+        if 0 < num < len(standings):
             standings = standings[:num]
         out = self.response.out
         out.write('<?xml version="1.0" encoding="UTF-8" ?>\n')

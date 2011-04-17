@@ -3,9 +3,9 @@
 {% block main_sub %}
 
 <ul>
-<li>Country: <img src="/images/flags/{{ object.country }}.gif" alt="{{ object.country }}"/> {{ object.country }}</li>
-{% if object.rsrbr_id %}<li>RSRBR id: {{ object.rsrbr_id }}</li>{% endif %}
-{% if object.rbrtm_id %}<li>RBRTM id: {{ object.rbrtm_id }}</li>{% endif %}
+<li>Country: <img src="/images/flags/{{ object.country }}.gif" alt="{{ member.country }}"/> {{ member.country }}</li>
+{% if member.rsrbr_id %}<li>RSRBR id: {{ member.rsrbr_id }}</li>{% endif %}
+{% if member.rbrtm_id %}<li>RBRTM id: {{ member.rbrtm_id }}</li>{% endif %}
 </ul>
 
 <h2>Championships</h2>
