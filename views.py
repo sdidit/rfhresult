@@ -158,10 +158,11 @@ class StageRankHandler(webapp.RequestHandler):
 
 class ChampListHandler(webapp.RequestHandler):
     def get(self):
-        self.response.out.write(template.render(settings.template_path('champ_list.html'), create_props(self.request, None, {
+        ctx = make_context(self.request)
+        self.response.out.write(template.render(settings.template_path('champ_list.html'), create_props(self.request, ctx, {
             'title': 'Championships',
             'champs': models.Champ.non_hidden_champs(),
-            'teamcups': [] #models.TeamCup.standings(),
+            'team_cups': ctx.team_standings(),
         })))
 
 class ChampStandingsHandler(webapp.RequestHandler):

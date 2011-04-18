@@ -283,6 +283,26 @@ class Context(object):
             prev_points = points
         return standings
 
+    def team_standings(self):
+        self.flt = 1
+        standings = []
+        for team_cup in models.TeamCup.all():
+            standings.append(team_cup)
+            team_standings = {}
+            for champ in team_cup.champ_set:
+                self.champ = champ
+                for rally in champ.rallies():
+                    self.rally = rally
+                    team_results = self.team_results()
+                    for team_result in team_results:
+                        key = team_result.team.key()
+                        team = team_standings.get(key)
+                        if team is None:
+                            team_standings[key] = team_result
+                        else:
+                            team.points += team_result.points
+            team_cup.standings = self.process_team_results(team_standings.values())
+        return standings
 
     def csv_results(self):
         self.stage = 0
@@ -310,10 +330,12 @@ class Context(object):
             teams = models.Team.all()
             raw_team_results = map(lambda team: self.calc_team_result(team), teams)
             return self.process_team_results(raw_team_results)
-        return None
+        return []
 
     def calc_team_result(self, team):
         results = self.cached_results()
+        if not results:
+            return models.TeamResult(team, [])
         plugin_ids = map(models.Driver.get_plugin_id, team.drivers(self.rally))
         driver_results = filter(lambda r: r.plugin_id in plugin_ids, results)
         return models.TeamResult(team, driver_results)

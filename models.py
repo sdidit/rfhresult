@@ -312,21 +312,6 @@ class TeamMember(MyModel):
 class TeamCup(MyModel):
     name = db.StringProperty()
 
-    @staticmethod
-    def standings():
-        cups = TeamCup.all()
-        # todo
-        return cups
-    
-    def calc_points(self):
-        # todo
-        # [teams][rallies alle champs + totaal] = TeamResult
-        rallies = []
-        for champ in self.champ_set:
-            rallies += list(champ.rallies())
-        for team in Team.all():
-            members = team.members()
-    
     def __unicode__(self):
         return self.name
     

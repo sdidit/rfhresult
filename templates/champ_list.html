@@ -13,4 +13,29 @@
   {% endfor %}
 </table>
 
+<h1>Team cup standings</h1>
+{% for team_cup in team_cups %}
+  <h3>{{ team_cup.name|escape }}</h3>
+  <table class="result">
+    <tr>
+      <th>Pos</th>
+      <th colspan="2">Team</th>
+      <th>Points</th>
+    </tr>
+    {% for team_result in team_cup.standings %}
+      <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+        <td>{{ team_result.pos_str }}</td>
+        <td><img src="/team/{{ team_result.team.key }}/image/" alt="banner"/></td>
+        <td>
+          <b>{{ team_result.team.name|escape }}</b><br/>
+          {% for member in team_result.team.members %}
+            <br/>{{ member|escape }}
+          {% endfor %}
+        </td>
+        <td><b>{{ team_result.points }}</b></td>
+      </tr>
+    {% endfor %}
+  </table>
+{% endfor %}
+
 {% endblock %}
