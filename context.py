@@ -53,6 +53,10 @@ class DriverStandings(object):
         return 0
 
 
+def flush_team_standings(team):
+    ctx = Context()
+    ctx.flush_cache()
+
 def flush_standings(champ):
     ctx = Context(champ)
     ctx.flush_cache()
@@ -61,10 +65,6 @@ def flush_champ_results(champ):
     for rally in champ.rally_set:
         ctx = Context(champ, rally)
         ctx.flush_cache(True)
-
-def flush_team_results(team):
-    #todo
-    pass
 
 def flush_rally_results(rally):
     ctx = Context(rally.champ, rally)
@@ -102,7 +102,7 @@ def parse_plugin_ids(ids):
 
 
 class Context(object):
-    def __init__(self, champ, rally = None, stage = 0, cls = '', flt = 0):
+    def __init__(self, champ = None, rally = None, stage = 0, cls = '', flt = 0):
         assert champ is None or isinstance(champ, models.Champ)
         assert rally is None or isinstance(rally, models.Rally)
         self.champ = champ
@@ -175,25 +175,26 @@ class Context(object):
 
     def flush_cache(self, all_stages = False):
         keys = [self.make_teamcup_standings_key()]
-        classes = [cls for cls in self.champ.car_classes]
-        classes.append('')
-        for cls in classes:
-            for f in models.ALL_FILTERS:
-                flt = f['value']
-                keys.append(self.make_standings_key(cls = cls, flt = flt))
-                if self.rally:
-                    if all_stages:
-                        for stage in range(0, self.rally.stage_count + 1):
-                            keys.append(self.make_results_key(stage = stage, cls = cls, flt = flt))
-                    else:
-                        keys.append(self.make_results_key(cls = cls, flt = flt))
-                        if not self.is_overall():
-                            # for stage also clear overall result
-                            keys.append(self.make_results_key(stage = 0, cls = cls, flt = flt))
+        if self.champ:
+            classes = [cls for cls in self.champ.car_classes]
+            classes.append('')
+            for cls in classes:
+                for f in models.ALL_FILTERS:
+                    flt = f['value']
+                    keys.append(self.make_standings_key(cls = cls, flt = flt))
+                    if self.rally:
+                        if all_stages:
+                            for stage in range(0, self.rally.stage_count + 1):
+                                keys.append(self.make_results_key(stage = stage, cls = cls, flt = flt))
+                        else:
+                            keys.append(self.make_results_key(cls = cls, flt = flt))
+                            if not self.is_overall():
+                                # for stage also clear overall result
+                                keys.append(self.make_results_key(stage = 0, cls = cls, flt = flt))
+            self.champ.delete_standings()
+            if self.rally:
+                self.rally.delete_results_cache()
         memcache.delete_multi(keys)
-        self.champ.delete_standings()
-        if self.rally:
-            self.rally.delete_results_cache()
 
     
     def driver_pos_str(self, driver):

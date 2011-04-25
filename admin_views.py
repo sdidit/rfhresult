@@ -257,7 +257,7 @@ class AddTeamMemberHandler(TeamSubFormHandler):
         form = admin_forms.TeamMemberForm(self.request.POST, instance = models.TeamMember(team = team))
         if form.is_valid():
             form.save()
-            context.flush_team_results(team)
+            context.flush_team_standings(team)
             self.redirect(team_url(team_id))
         else:
             self.render_form(form, team)
@@ -274,7 +274,7 @@ class DeleteTeamMemberHandler(AdminFormHandler):
         team_member = models.TeamMember.get(team_member_id)
         if team_member:
             team_member.delete()
-            context.flush_team_results(team_member.team)
+            context.flush_team_standings(team_member.team)
         self.redirect(team_url(team_id))
 
 class EditTeamMemberHandler(TeamSubFormHandler):
