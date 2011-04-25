@@ -147,11 +147,16 @@
           <td><img src="/team/{{ team_result.team.key }}/image/" alt="banner"/></td>
           <td>
             <b>{{ team_result.team.name|escape }}</b><br/>
-            {% for member in team_result.team.members %}
-              <br/>{{ member|escape }}
+            {% for member_result in team_result.member_results %}
+              <br/>{{ member_result|escape }}
             {% endfor %}
           </td>
-          <td><b>{{ team_result.points }}</b></td>
+          <td>
+            <b>{{ team_result.points }}</b><br/>
+            {% for member_result in team_result.member_results %}
+              <br/>{{ member_result.points }}
+            {% endfor %}
+          </td>
         </tr>
       {% endfor %}
     </table>

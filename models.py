@@ -182,15 +182,48 @@ class Result(object):
     def csv_values(self):
         return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time(), self.diff_first_str(), self.diff_prev_str())
 
+class MemberResult(object):
+    def __init__(self, member, points):
+        self.member = member
+        self.points = points
+
+    def add(self, mr):
+        self.points += mr.points
+
+    def __str__(self):
+        return str(self.member)
+    
+    def __cmp__(self, r):
+        c = r.points - self.points
+        if not c:
+            c = cmp(self.member.name, r.member.name)
+        return c
+    
 class TeamResult(object):
-    def __init__(self, team, driver_results):
+    def __init__(self, team, driver_results = [], plugin_ids = {}):
         self.team = team
-        driver_points = map(Result.team_points, driver_results)
-        self.points = sum(driver_points)
+        def make_entry(r):
+            member = plugin_ids[r.plugin_id].member
+            member_result = MemberResult(member, r.team_points())
+            return (member.key(), member_result)
+        self.member_result_dict = dict([make_entry(r) for r in driver_results])
+        self.points = reduce(lambda p, r: p + r.points, self.member_result_dict.values(), 0)
+    
+    def member_results(self):
+        return sorted(self.member_result_dict.values())
     
     def has_points(self):
         return self.points > 0
 
+    def add(self, r):
+        self.points += r.points
+        for k, omr in r.member_result_dict.items():
+            mr = self.member_result_dict.get(k)
+            if mr is None:
+                self.member_result_dict[k] = omr
+            else:
+                mr.add(omr)
+            
     def __cmp__(self, r):
         c = r.points - self.points
         if not c:

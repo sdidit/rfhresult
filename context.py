@@ -285,25 +285,25 @@ class Context(object):
 
     def team_standings(self):
         self.flt = 1
-        standings = []
-        for team_cup in models.TeamCup.all():
-            standings.append(team_cup)
-            team_standings = {}
-            for champ in team_cup.champ_set:
-                self.champ = champ
-                for rally in champ.rallies():
-                    self.rally = rally
-                    team_results = self.team_results()
-                    for team_result in team_results:
-                        key = team_result.team.key()
-                        team = team_standings.get(key)
-                        if team is None:
-                            team_standings[key] = team_result
-                        else:
-                            team.points += team_result.points
-            team_cup.standings = self.process_team_results(team_standings.values())
-        return standings
+        return map(lambda team_cup: self.calc_team_standings(team_cup), models.TeamCup.all())
 
+    def calc_team_standings(self, team_cup):
+        team_standings = {}
+        for champ in team_cup.champ_set:
+            self.champ = champ
+            for rally in champ.rallies():
+                self.rally = rally
+                team_results = self.team_results()
+                for team_result in team_results:
+                    key = team_result.team.key()
+                    total_team_result = team_standings.get(key)
+                    if total_team_result is None:
+                        team_standings[key] = team_result
+                    else:
+                        total_team_result.add(team_result)
+        team_cup.standings = self.process_team_results(team_standings.values())
+        return team_cup
+        
     def csv_results(self):
         self.stage = 0
         results = self.cached_results() or ()
@@ -335,16 +335,18 @@ class Context(object):
     def calc_team_result(self, team):
         results = self.cached_results()
         if not results:
-            return models.TeamResult(team, [])
-        plugin_ids = map(models.Driver.get_plugin_id, team.drivers(self.rally))
+            return models.TeamResult(team)
+        drivers = team.drivers(self.rally)
+        plugin_ids = dict([(d.plugin_id, d) for d in drivers])
         driver_results = filter(lambda r: r.plugin_id in plugin_ids, results)
-        return models.TeamResult(team, driver_results)
+        return models.TeamResult(team, driver_results, plugin_ids)
 
     def process_team_results(self, raw_team_results):
-        sorted_team_results = sorted(raw_team_results);
+        filtered_team_results = filter(models.TeamResult.has_points, raw_team_results);
+        sorted_team_results = sorted(filtered_team_results)
         for i, v in enumerate(sorted_team_results):
             v.pos_str = "%d." % (i + 1)
-        return filter(models.TeamResult.has_points, sorted_team_results)
+        return sorted_team_results
 
     def import_results(self):
         raw_results = PLUGINS[self.champ.get_plugin_name()].results(self.rally, self.stage)

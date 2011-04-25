@@ -159,7 +159,7 @@ class TeamCupStandingsHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
         self.response.out.write(template.render(settings.template_path('teamcup_standings.html'), create_props(self.request, ctx, {
-            'title': 'Team cups',
+            'title': 'Team Cups',
             'standings': ctx.team_standings(),
         })))
 
