@@ -170,8 +170,11 @@ class Context(object):
             return '%s_%s_%s_%s' % (flt, prefix, self.champ.key(), cls)
         return '%s_%s_%s' % (flt, prefix, self.champ.key())
 
+    def make_teamcup_standings_key(self):
+        return 'cup_standings'
+
     def flush_cache(self, all_stages = False):
-        keys = []
+        keys = [self.make_teamcup_standings_key()]
         classes = [cls for cls in self.champ.car_classes]
         classes.append('')
         for cls in classes:
@@ -284,10 +287,16 @@ class Context(object):
         return standings
 
     def team_standings(self):
-        self.flt = 1
-        return map(lambda team_cup: self.calc_team_standings(team_cup), models.TeamCup.all())
+        key = self.make_teamcup_standings_key()
+        value = memcache.get(key)
+        if value is None:
+            self.flt = 1
+            value = map(lambda team_cup: self._calc_team_standings(team_cup), models.TeamCup.all())
+            if value is not None:
+                memcache.add(key, value)
+        return value
 
-    def calc_team_standings(self, team_cup):
+    def _calc_team_standings(self, team_cup):
         team_standings = {}
         for champ in team_cup.champ_set:
             self.champ = champ
