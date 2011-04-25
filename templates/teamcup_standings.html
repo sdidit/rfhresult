@@ -3,7 +3,15 @@
 {% block main_sub %}
 
 {% for teamcup in standings %}
-  <h3>{{ teamcup.name|escape }}</h3>
+  <h2>{{ teamcup.name|escape }}</h2>
+  <h3>Championships</h3>
+  <ul class="champ">
+    {% for champ in teamcup.champ_set %}
+      <li>{{ champ.name|escape }}</li>
+    {% endfor %}
+  </ul>
+
+  <h3>Standings</h3>
   <table class="result">
     <tr>
       <th>Pos</th>
