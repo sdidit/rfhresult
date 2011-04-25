@@ -155,6 +155,13 @@ class StageRankHandler(webapp.RequestHandler):
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
 
+class TeamCupStandingsHandler(webapp.RequestHandler):
+    def get(self):
+        ctx = make_context(self.request)
+        self.response.out.write(template.render(settings.template_path('teamcup_standings.html'), create_props(self.request, ctx, {
+            'title': 'Team cups',
+            'standings': ctx.team_standings(),
+        })))
 
 class ChampListHandler(webapp.RequestHandler):
     def get(self):
@@ -162,7 +169,6 @@ class ChampListHandler(webapp.RequestHandler):
         self.response.out.write(template.render(settings.template_path('champ_list.html'), create_props(self.request, ctx, {
             'title': 'Championships',
             'champs': models.Champ.non_hidden_champs(),
-            'team_cups': ctx.team_standings(),
         })))
 
 class ChampStandingsHandler(webapp.RequestHandler):

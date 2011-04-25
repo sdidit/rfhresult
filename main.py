@@ -22,6 +22,7 @@ def main():
         ('/champ/(.*)/xml/(.*)', views.XMLChampStandingsHandler),
         ('/champ/(.*)/', views.ChampStandingsHandler),
         ('/champ/', views.ChampListHandler),
+        ('/teamcup/standings/', views.TeamCupStandingsHandler),
         ('/member/(.*)/', views.MemberHandler),
         ('/member/', views.MemberListHandler),
         ('/team/', views.TeamListHandler),
