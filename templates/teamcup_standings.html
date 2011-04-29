@@ -17,6 +17,9 @@
       <th>Pos</th>
       <th colspan="2">Team</th>
       <th>Points</th>
+      {% for rally in teamcup.rallies %}
+        <th>{{ rally.short_name|escape }}</th>
+      {% endfor %}
     </tr>
     {% for team_result in teamcup.standings %}
       <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
@@ -34,6 +37,16 @@
             <br/>{{ member_result.points }}
           {% endfor %}
         </td>
+        {% for team_rally_result in team_result.all_results %}
+          {% if team_rally_result %}
+            <td>
+              {{ team_rally_result.points }}<br/>
+              {% for member_result in team_rally_result.member_results %}
+                <br/>{{ member_result.points }}
+              {% endfor %}
+            </td>
+          {% endif %}
+        {% endfor %}
       </tr>
     {% endfor %}
   </table>

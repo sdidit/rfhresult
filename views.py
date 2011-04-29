@@ -228,7 +228,7 @@ class ChampDriversHandler(webapp.RequestHandler):
                 'title': unicode(champ),
                 'filters': (models.FILTER_RFH,), # override with only RFH filter
                 'rallies': champ.rallies(),
-                'drivers': champ.participants(ctx.cls).order('plugin_id'),
+                'drivers': champ.participants(cls = ctx.cls).order('plugin_id'),
             })))
 
 class ChampResultsHandler(webapp.RequestHandler):

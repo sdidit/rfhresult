@@ -208,14 +208,20 @@ class TeamResult(object):
             return (member.key(), member_result)
         self.member_result_dict = dict([make_entry(r) for r in driver_results])
         self.points = reduce(lambda p, r: p + r.points, self.member_result_dict.values(), 0)
+        self.all_results = []
     
     def member_results(self):
         return sorted(self.member_result_dict.values())
-    
+
     def has_points(self):
         return self.points > 0
 
-    def add(self, r):
+    def add(self, r, i):
+##        sz = len(self.all_results)
+##        if sz < i:
+##            self.all_results += [None] * (i - sz)
+##        self.all_results.append(r)
+        
         self.points += r.points
         for k, omr in r.member_result_dict.items():
             mr = self.member_result_dict.get(k)
@@ -451,7 +457,11 @@ class Champ(MyModel):
         for k in curmemberkeys:
             if memberdict.has_key(k):
                 del memberdict[k]
-        car_class = self.car_classes[0]
+        car_class = self.car_classes[0] if self.car_classes else ''
+        if not car_class in ALL_CLASSES:
+            car_class = car_class[:2]
+            if not car_class in ALL_CLASSES:
+                car_class = ALL_CLASSES[0]
         drivers = [Driver(champ = self, member = m, plugin_id = getattr(m, pidname), car_class = car_class) for m in memberdict.itervalues()]
         map(Driver.put, drivers)
 

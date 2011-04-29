@@ -299,19 +299,22 @@ class Context(object):
 
     def _calc_team_standings(self, team_cup):
         team_standings = {}
+        rallies = []
         for champ in team_cup.champ_set:
             self.champ = champ
             for rally in champ.rallies():
                 self.rally = rally
+                index = len(rallies)
+                rallies.append(rally)
                 team_results = self.team_results()
                 for team_result in team_results:
                     key = team_result.team.key()
                     total_team_result = team_standings.get(key)
                     if total_team_result is None:
-                        team_standings[key] = team_result
-                    else:
-                        total_team_result.add(team_result)
+                        team_standings[key] = total_team_result = models.TeamResult(team_result.team)
+                    total_team_result.add(team_result, index)
         team_cup.standings = self.process_team_results(team_standings.values())
+        team_cup.rallies = [] #rallies
         return team_cup
         
     def csv_results(self):
