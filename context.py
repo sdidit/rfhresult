@@ -208,6 +208,15 @@ class Context(object):
         is_driver = functools.partial(DriverStandings.is_driver, driver = driver)
         return tools.first(is_driver, standings)
 
+    def top_n_teamcup_standings(self, n):
+        cup_standings = self.team_standings()
+        if not cup_standings:
+            return []
+        standings = cup_standings[0].standings
+        if n:
+            standings = standings[:n]
+        return [{'pos_str': ts.pos_str, 'name': ts.team.name, 'points': int(round(ts.points))} for ts in standings]
+        
     def top_three_standings(self):
         return self.top_n_standings(3)
     
@@ -292,6 +301,7 @@ class Context(object):
         value = memcache.get(key)
         if value is None:
             self.flt = 1
+            self.cls = None
             value = map(lambda team_cup: self._calc_team_standings(team_cup), models.TeamCup.all())
             if value is not None:
                 memcache.add(key, value)

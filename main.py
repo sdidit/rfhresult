@@ -32,6 +32,7 @@ def main():
         ('/mijnrally/rally/results/top/', views.RallyTopResultsHandler),
         ('/mijnrally/rally/(.*)/results/top/', views.RallyTopResultsHandler),
         ('/mijnrally/champ/(.*)/top/', views.ChampTopStandingsHandler),
+        ('/mijnrally/teamcup/top/', views.TeamCupTopStandingsHandler),
         ('/login/', views.LoginHandler), #unused
         ('/logout/', views.LogoutHandler), #unused
         ('/.*', views.PageNotFoundHandler),
