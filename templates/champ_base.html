@@ -19,6 +19,7 @@
       {% endif %}
     </li>
     {% if champ.external_link %}<li><a href="{{ champ.external_link }}">External link</a></li>{% endif %}
+    {% if admin %}<li><a href="/admin/champ/{{ champ.key }}/">Administrate championship</a></li>{% endif %}
   </ul>
 </td>
 <td>

@@ -2,6 +2,8 @@
 
 {% block main_sub %}
 
+{% if admin %}<p><a href="/admin/member/">Administrate members</a></p>{% endif %}
+
 <table class="member">
   <tr><th colspan="2">Name</th><th>Team</th></tr>
   {% for member in members %}

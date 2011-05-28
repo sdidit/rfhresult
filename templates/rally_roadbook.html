@@ -10,6 +10,7 @@
 <ul>
   <li>Date: {{ rally.period_str }}</li>
   <li>Number of legs: {{ rally.leg_count }}</li>
+{% if admin %}<li><a href="/admin/champ/{{ champ.key }}/rally/{{ rally.key }}/">Administrate rally</a></li>{% endif %}
 </ul>
 
 {% if rally.show_provisional_results %}
