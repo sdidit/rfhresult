@@ -194,7 +194,7 @@ class MemberResult(object):
         return str(self.member)
     
     def __cmp__(self, r):
-        c = r.points - self.points
+        c = tools.signum(r.points - self.points)
         if not c:
             c = cmp(self.member.name, r.member.name)
         return c
@@ -231,7 +231,7 @@ class TeamResult(object):
                 mr.add(omr)
             
     def __cmp__(self, r):
-        c = r.points - self.points
+        c = tools.signum(r.points - self.points)
         if not c:
             c = cmp(self.team.name, r.team.name)
         return c

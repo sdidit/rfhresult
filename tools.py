@@ -10,3 +10,10 @@ def first(predicate, seq):
 def round_up(f):
     '''round up and return integer'''
     return int(round(math.ceil(f)))
+
+def signum(n):
+    if n < 0:
+        return -1
+    if n > 0:
+        return 1
+    return 0
