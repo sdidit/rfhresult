@@ -8,6 +8,7 @@ import time_util
 import functools
 import itertools
 import tools
+import charts
 
 PLUGINS = { 'RSRBR_2010': plugin.rsrbr_2010, 'RSRBR_2011': plugin.rsrbr_2011, 'RBRTM_2011': plugin.rbrtm_2011 }
 
@@ -51,7 +52,6 @@ class DriverStandings(object):
             if c:
                 return c
         return 0
-
 
 def flush_team_standings(team):
     ctx = Context()
@@ -229,6 +229,10 @@ class Context(object):
     def xml_standings(self):
         return [(ds.pos_str(), ds.name, ds.country, ds.total) for ds in self.cached_standings()]
 
+    def standings_bar_chart(self):
+        items = map(lambda ds: charts.ChartItem(ds.name, (ds.total,)), self.cached_standings()[:10])
+        return charts.create_bar_chart(items, tick_round = -1)
+        
     def cached_standings(self):
         key = self.make_standings_key()
         value = memcache.get(key)

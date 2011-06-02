@@ -9,6 +9,7 @@ import cPickle
 import zlib
 import time_util
 import tools
+import charts
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'S2', 'N4', 'N3', 'N2', 'N1', 'GT10')
 CLASS_FACTORS = {'A8': 0.75, 'A7': 0.9, 'S2': 0.9, 'N4': 0.9}
@@ -360,44 +361,13 @@ class TeamCup(MyModel):
     def init_standings(self, standings):
         self.standings = standings
         self.rallies = [] #rallies
-    
-##    def create_line_chart(self):
-##        #https://chart.googleapis.com/chart?&cht=ls&chd=t:0,30,60,70,90,95,100|20,30,40,50,60,70,80|10,30,40,45,52&chco=ff0000,00ff00,0000ff&chs=250x150&chdl=NASDAQ|FTSE100|DOW
-##        self.chart_url = 'https://chart.googleapis.com/chart?'
-##        self.chart_url += '&cht=ls'
-##        self.chart_url += '&chd=t:'
-##        self.chart_url += '|'.join([str(tr.points) for tr in self.standings])
-##        self.chart_url += '&chco=ff0000,00ff00,0000ff,ffff00,00ffff,ff00ff'
-##        self.chart_url += '&chs=500x300'
-##        self.chart_url += '&chdl='
-##        self.chart_url += '|'.join([urllib.quote(tr.team.name) for tr in self.standings])
-        
+   
     def create_bar_chart(self):
-        import charts
         def create_item(tr):
             points = (tr.member_results()[0].points, tr.member_results()[1].points if tr.is_multi_driver() else 0)
             return charts.ChartItem(tr.team.name, points)
         items = map(create_item, self.standings)
         self.chart_url = charts.create_bar_chart(items)
-##
-##        #https://chart.googleapis.com/chart?chxt=x,y&cht=bvs&chd=s:cEj9U&chco=76A4FB&chls=2.0&chs=200x125&chxl=0:|Jan|Feb|Mar|Apr|May
-##        self.chart_url = 'https://chart.googleapis.com/chart?'
-##        self.chart_url += '&chxt=x,y'
-##        self.chart_url += '&cht=bhs'
-##        self.chart_url += '&chf=bg,s,ffeebb'
-##        self.chart_url += '&chm=N,000000,-1,-1,11'
-##        self.chart_url += '&chd=t:'
-##        self.chart_url += ','.join(str(tr.member_results()[0].points) for tr in self.standings)
-##        self.chart_url += '|'
-##        self.chart_url += ','.join(str((tr.member_results()[1].points if tr.is_multi_driver() else 0)) for tr in self.standings)
-##        end_val = str(round(self.standings[0].points, -2))
-##        self.chart_url += '&chxr=0,0,' + end_val
-##        self.chart_url += '&chds=0,' + end_val
-##        self.chart_url += '&chco=3042fb,76a4fb'
-##        self.chart_url += '&chls=2.0'
-##        self.chart_url += '&chs=800x' + str(30 + 27 * len(self.standings))
-##        self.chart_url += '&chxl=1:|'
-##        self.chart_url += '|'.join(urllib.quote(tr.team.name) for tr in reversed(self.standings))
         
 
 class Champ(MyModel):

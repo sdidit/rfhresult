@@ -202,7 +202,8 @@ class ChampStandingsHandler(webapp.RequestHandler):
                     'title': unicode(champ),
                     'rallies': champ.rallies(),
                     'standings': ctx.cached_standings(),
-                    'top3': champ.closed and ctx.top_three_standings()
+                    'top3': champ.closed and ctx.top_three_standings(),
+                    'chart_url': ctx.standings_bar_chart(),
                 })))
         except DeadlineExceededError:
             self.response.clear()
