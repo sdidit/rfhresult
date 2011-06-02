@@ -302,15 +302,18 @@ class Context(object):
         if value is None:
             self.flt = 1
             self.cls = None
-            value = map(lambda team_cup: self._calc_team_standings(team_cup), models.TeamCup.all())
-            if value is not None:
-                memcache.add(key, value)
+            value = models.TeamCup.all()
+            for teamcup in value:
+                self._calc_team_standings(teamcup),
+            memcache.add(key, value)
+        for teamcup in value:
+            teamcup.create_bar_chart()
         return value
 
-    def _calc_team_standings(self, team_cup):
+    def _calc_team_standings(self, teamcup):
         team_standings = {}
         rallies = []
-        for champ in team_cup.champ_set:
+        for champ in teamcup.champ_set:
             self.champ = champ
             for rally in champ.rallies():
                 self.rally = rally
@@ -323,9 +326,7 @@ class Context(object):
                     if total_team_result is None:
                         team_standings[key] = total_team_result = models.TeamResult(team_result.team)
                     total_team_result.add(team_result, index)
-        team_cup.standings = self.process_team_results(team_standings.values())
-        team_cup.rallies = [] #rallies
-        return team_cup
+        teamcup.init_standings(self.process_team_results(team_standings.values()))
         
     def csv_results(self):
         self.stage = 0
