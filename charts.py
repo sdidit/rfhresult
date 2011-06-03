@@ -1,6 +1,6 @@
 
 sub_colors = ('3042fb', '76a4fb')
-legenda_colors = ('ff0000', '00ff00', '0000ff', 'ffff00', '00ffff', 'ff00ff')
+legenda_colors = ('000000', 'ff0000', '00ff00', '0000ff', 'ffff00', '00ffff', 'ff00ff', '8000ff', 'ff8000', '808080')
                   
 class ChartItem(object):
     def __init__(self, name, values):
@@ -32,15 +32,27 @@ def create_bar_chart(items, width = 600, tick_round = -2):
     params.append(('chxl', '1:|' + names)) # labels
     return _build_chart_url(params)
 
-def create_line_chart(items, width = 800, height = 600):
+def create_line_chart(items, labels = None, width = 800, height = 375, tick_round = -1):
     #https://chart.googleapis.com/chart?&cht=ls&chd=t:0,30,60,70,90,95,100|20,30,40,50,60,70,80|10,30,40,45,52&chco=ff0000,00ff00,0000ff&chs=250x150&chdl=NASDAQ|FTSE100|DOW
     params = []
     params.append(('chxt', 'x,y'))
     params.append(('cht', 'ls')) # line
-    data = '|'.join([str(item.values) for item in items])
-    params.append(('chd', 't:' + data))
-    params.append(('chco', ','.join(legenda_colors[:len(items)]))) # legenda colors
+    params.append(('chf', 'bg,s,ffeebb')) #solid background fill
+    params.append(('chdlp', 't')) # legend at top
+    if labels:
+        params.append(('chxl', '0:|' + '|'.join(label.encode('utf-8', 'ignore') for label in labels)))
+    if items:
+        sub_count = len(items[0].values)
+        if sub_count > 0:
+            if sub_count > 1:
+                params.append(('chg', str(100.0 / (sub_count - 1)) + ',0'))
+            end_val = str(round(items[0].values[-1] + (10 ** (-tick_round)), tick_round))
+            params.append(('chxr', '0,1,' + str(sub_count) + '|1,0,' + end_val))
+            params.append(('chds', '0,' + end_val)) #scale
+            data = '|'.join((','.join(str(value) for value in item.values)) for item in items)
+            params.append(('chd', 't:' + data))
+            params.append(('chco', ','.join(legenda_colors[:len(items)]))) # legenda colors
+            names = '|'.join(item.name for item in items)
+            params.append(('chdl', names)) # labels
     params.append(('chs', str(width) + 'x' + str(height))) # size in pixels
-    names = '|'.join([item.name for item in items])
-    params.append(('chdl', names)) # labels
     return _build_chart_url(params)

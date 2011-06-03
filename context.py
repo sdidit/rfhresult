@@ -40,6 +40,14 @@ class DriverStandings(object):
     def is_driver(self, driver):
         return self.plugin_id == driver.plugin_id
     
+    def cumulative_totals(self):
+        result = []
+        cumulative = 0
+        for p in self.rally_points:
+            cumulative += p.points if p.relevant else 0
+            result.append(cumulative)
+        return result
+        
     def __cmp__(self, ds):
         c = self.total - ds.total
         if c:
@@ -232,6 +240,11 @@ class Context(object):
     def standings_bar_chart(self):
         items = map(lambda ds: charts.ChartItem(ds.name, (ds.total,)), self.cached_standings()[:10])
         return charts.create_bar_chart(items, tick_round = -1)
+        
+    def standings_line_chart(self):
+        items = map(lambda ds: charts.ChartItem(ds.name, ds.cumulative_totals()), self.cached_standings()[:10])
+        labels = [rally.short_name or '' for rally in self.champ.rallies()]
+        return charts.create_line_chart(items, labels)
         
     def cached_standings(self):
         key = self.make_standings_key()
