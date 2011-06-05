@@ -1,6 +1,6 @@
 
 sub_colors = ('3042fb', '76a4fb')
-legenda_colors = ('000000', 'ff0000', '00ff00', '0000ff', 'ffff00', '00ffff', 'ff00ff', '8000ff', 'ff8000', '808080')
+legenda_colors = ('000000', 'ff0000', '00ff00', '0000ff', 'c0c000', '00ffff', 'ff00ff', '8000ff', 'ff8000', '808080')
                   
 class ChartItem(object):
     def __init__(self, name, values):
