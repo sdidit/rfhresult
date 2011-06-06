@@ -165,6 +165,9 @@ class Context(object):
             return '%s_%s_%s_%s_%s' % (flt, prefix, self.rally.key(), cls, stage)
         return '%s_%s_%s_%s' % (flt, prefix, self.rally.key(), stage)
 
+    def make_team_results_key(self):
+        return 'team_results_%s' % self.rally.key()
+    
     def make_live_results_key(self):
         return 'liveresults_%s_%s' % (self.rally.key(), self.stage)
 
@@ -201,6 +204,7 @@ class Context(object):
                                 keys.append(self.make_results_key(stage = 0, cls = cls, flt = flt))
             self.champ.delete_standings()
             if self.rally:
+                keys.append(self.make_team_results_key())
                 self.rally.delete_results_cache()
         memcache.delete_multi(keys)
 
@@ -367,9 +371,13 @@ class Context(object):
 
     def team_results(self):
         if self.is_overall() and self.champ.team_cup and self.is_filtered():
-            teams = models.Team.all()
-            raw_team_results = map(lambda team: self.calc_team_result(team), teams)
-            return self.process_team_results(raw_team_results)
+            key = self.make_team_results_key()
+            value = memcache.get(key)
+            if value is None:
+                teams = models.Team.all()
+                raw_team_results = map(lambda team: self.calc_team_result(team), teams)
+                value = self.process_team_results(raw_team_results)
+            return value
         return []
 
     def calc_team_result(self, team):
