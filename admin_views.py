@@ -605,7 +605,7 @@ class AddDriverHandler(ChampSubFormHandler):
         form = admin_forms.DriverForm(self.request.POST, instance = models.Driver(champ = champ))
         if form.is_valid():
             form.save()
-            context.flush_champ_results(champ)
+            context.flush_champ_results(champ, form.instance.start_date)
             self.redirect(champ_url(champ_id))
         else:
             self.render_form(form, champ)
@@ -640,6 +640,6 @@ class DeleteDriverHandler(AdminFormHandler):
     def post(self, champ_id, driver_id):
         driver = models.Driver.get(driver_id)
         if driver:
+            context.flush_champ_results(driver.champ, driver.start_date)
             driver.delete()
-            context.flush_champ_results(driver.champ)
         self.redirect(champ_url(champ_id))

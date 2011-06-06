@@ -63,14 +63,17 @@ class DriverStandings(object):
 
 def flush_team_standings(team):
     ctx = Context()
-    ctx.flush_cache()
+    ctx.flush_team_cache()
 
 def flush_standings(champ):
     ctx = Context(champ)
     ctx.flush_cache()
 
-def flush_champ_results(champ):
-    for rally in champ.rally_set:
+def flush_champ_results(champ, start_date = None):
+    rallies = champ.rally_set
+    if start_date is not None:
+        rallies = rallies.filter('end_date >=', start_date)
+    for rally in rallies:
         ctx = Context(champ, rally)
         ctx.flush_cache(True)
 
@@ -208,6 +211,15 @@ class Context(object):
                 self.rally.delete_results_cache()
         memcache.delete_multi(keys)
 
+    def flush_team_cache(self):
+        keys = [self.make_teamcup_standings_key()]
+        for teamcup in models.TeamCup.all():
+            for champ in teamcup.champ_set:
+                self.champ = champ
+                for rally in champ.rally_set:
+                    self.rally = rally
+                    keys.append(self.make_team_results_key())
+        memcache.delete_multi(keys)
     
     def driver_pos_str(self, driver):
         self.champ = driver.champ
