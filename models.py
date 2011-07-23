@@ -94,13 +94,9 @@ PointsSystemMap = {
 }
 
 class NamedKey(object):
-    def __init__(self, key, name = None):
-        if isinstance(key, db.Model):
-            self.key = key.key()
-            self.name = str(key)
-        else:
-            self.key = key
-            self.name = name or str(key)
+    def __init__(self, key, name):
+        self.key = key
+        self.name = name or ''
 
     def __str__(self):
         return self.name
@@ -218,7 +214,7 @@ class TeamResult(object):
         self.team = team
         def make_entry(r):
             member = plugin_ids[r.plugin_id].member
-            member_result = MemberResult(member, r.team_points())
+            member_result = MemberResult(member.namedKey(), r.team_points())
             return (member.key(), member_result)
         self.member_result_dict = dict(make_entry(r) for r in driver_results)
         self.points = reduce(lambda p, r: p + r.points, self.member_result_dict.values(), 0)
@@ -280,6 +276,9 @@ class Roadbook(object):
 ################################################################################################
 
 class MyModel(db.Model):
+    def namedKey(self):
+        return NamedKey(self.key(), str(self))
+        
     def __str__(self):
         return unicode(self).encode(settings.DEFAULT_CHARSET)
 

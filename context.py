@@ -381,24 +381,29 @@ class Context(object):
         return value
 
     def team_results(self):
-        key = self.make_team_results_key()
-        value = memcache.get(key)
-        if value is None:
-            if self.is_overall() and self.champ.team_cup and self.is_filtered() and self.rally.is_finished():
-                teams = models.Team.all()
-                raw_team_results = map(lambda team: self.calc_team_result(team), teams)
-                value = self.process_team_results(raw_team_results)
-            else:
-                value = []
+        if self.is_overall() and self.is_filtered():
+            key = self.make_team_results_key()
+            value = memcache.get(key)
+            if value is None:
+                if self.champ.team_cup and self.rally.is_finished():
+                    teams = models.Team.all()
+                    raw_team_results = map(lambda team: self.calc_team_result(team), teams)
+                    value = self.process_team_results(raw_team_results)
+                else:
+                    value = []
+                memcache.add(key, value)
+        else:
+            value = []
         return value
 
     def calc_team_result(self, team):
         results = self.cached_results()
+        key = team.namedKey()
         if not results:
-            return models.TeamResult(models.NamedKey(team))
+            return models.TeamResult(key)
         driver_map = team.driver_map(self.rally)
         driver_results = filter(lambda r: r.plugin_id in driver_map, results)
-        return models.TeamResult(models.NamedKey(team), driver_results, driver_map)
+        return models.TeamResult(key, driver_results, driver_map)
 
     def process_team_results(self, raw_team_results):
         filtered_team_results = filter(models.TeamResult.has_points, raw_team_results);
