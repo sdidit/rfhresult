@@ -93,6 +93,19 @@ PointsSystemMap = {
     'WRC2011':  WRC2011PointsSystem(),
 }
 
+class NamedKey(object):
+    def __init__(self, key, name = None):
+        if isinstance(key, db.Model):
+            self.key = key.key()
+            self.name = str(key)
+        else:
+            self.key = key
+            self.name = name or str(key)
+
+    def __str__(self):
+        return self.name
+    
+    
 class Result(object):
     def __init__(self, plugin_id, name, country, car_class, car, t1, t2, t3, session = 0, status = 0):
         if not country in ALL_COUNTRIES:
@@ -207,7 +220,7 @@ class TeamResult(object):
             member = plugin_ids[r.plugin_id].member
             member_result = MemberResult(member, r.team_points())
             return (member.key(), member_result)
-        self.member_result_dict = dict([make_entry(r) for r in driver_results])
+        self.member_result_dict = dict(make_entry(r) for r in driver_results)
         self.points = reduce(lambda p, r: p + r.points, self.member_result_dict.values(), 0)
         self.all_results = []
     
@@ -220,14 +233,16 @@ class TeamResult(object):
     def has_points(self):
         return self.points > 0
 
-    def add(self, r, i):
+    def add(self, tr, i):
 ##        sz = len(self.all_results)
 ##        if sz < i:
 ##            self.all_results += [None] * (i - sz)
-##        self.all_results.append(r)
-        
-        self.points += r.points
-        for k, omr in r.member_result_dict.items():
+##        self.all_results.append(tr)
+
+        # total team points
+        self.points += tr.points
+        # total team points for each member
+        for k, omr in tr.member_result_dict.items():
             mr = self.member_result_dict.get(k)
             if mr is None:
                 self.member_result_dict[k] = omr
@@ -239,6 +254,10 @@ class TeamResult(object):
         if not c:
             c = cmp(self.team.name, r.team.name)
         return c
+
+class TeamStandings(object):
+    def __init__(self):
+        self.total_points = 0
         
 class RoadbookStage(object):
     def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg):
@@ -316,6 +335,11 @@ class Team(MyModel):
         member_keys = [m.key() for m in self.members(rally.end_date)]
         all_drivers = set(rally.participants())
         return filter(lambda d: d.member.key() in member_keys, all_drivers)
+
+    def driver_map(self, rally):
+        '''dict of plugin id to Driver'''
+        drivers = self.drivers(rally)
+        return dict((d.plugin_id, d) for d in drivers)
         
     def __unicode__(self):
         return self.name

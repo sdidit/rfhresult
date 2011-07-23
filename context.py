@@ -7,6 +7,7 @@ import models
 import time_util
 import functools
 import itertools
+import collections
 import tools
 import charts
 
@@ -343,20 +344,18 @@ class Context(object):
 
     def _calc_team_standings(self, teamcup):
         team_standings = {}
-        rallies = []
-        for champ in teamcup.champ_set:
-            self.champ = champ
-            for rally in champ.rallies():
-                self.rally = rally
-                index = len(rallies)
-                rallies.append(rally)
-                team_results = self.team_results()
-                for team_result in team_results:
-                    key = team_result.team.key()
-                    total_team_result = team_standings.get(key)
-                    if total_team_result is None:
-                        team_standings[key] = total_team_result = models.TeamResult(team_result.team)
-                    total_team_result.add(team_result, index)
+        # list of rallies of the championships in the team cup, sorted by start date
+        rallies = sorted((rally for champ in teamcup.champ_set for rally in champ.rally_set), key = lambda r: r.start_date)
+        for index, rally in enumerate(rallies):
+            self.champ = rally.champ
+            self.rally = rally
+            team_results = self.team_results()
+            for team_result in team_results:
+                key = team_result.team.key
+                total_team_result = team_standings.get(key)
+                if total_team_result is None:
+                    team_standings[key] = total_team_result = models.TeamResult(team_result.team)
+                total_team_result.add(team_result, index)
         teamcup.init_standings(self.process_team_results(team_standings.values()))
         return teamcup
         
@@ -382,24 +381,24 @@ class Context(object):
         return value
 
     def team_results(self):
-        if self.is_overall() and self.champ.team_cup and self.is_filtered():
-            key = self.make_team_results_key()
-            value = memcache.get(key)
-            if value is None:
+        key = self.make_team_results_key()
+        value = memcache.get(key)
+        if value is None:
+            if self.is_overall() and self.champ.team_cup and self.is_filtered() and self.rally.is_finished():
                 teams = models.Team.all()
                 raw_team_results = map(lambda team: self.calc_team_result(team), teams)
                 value = self.process_team_results(raw_team_results)
-            return value
-        return []
+            else:
+                value = []
+        return value
 
     def calc_team_result(self, team):
         results = self.cached_results()
         if not results:
-            return models.TeamResult(team)
-        drivers = team.drivers(self.rally)
-        plugin_ids = dict([(d.plugin_id, d) for d in drivers])
-        driver_results = filter(lambda r: r.plugin_id in plugin_ids, results)
-        return models.TeamResult(team, driver_results, plugin_ids)
+            return models.TeamResult(models.NamedKey(team))
+        driver_map = team.driver_map(self.rally)
+        driver_results = filter(lambda r: r.plugin_id in driver_map, results)
+        return models.TeamResult(models.NamedKey(team), driver_results, driver_map)
 
     def process_team_results(self, raw_team_results):
         filtered_team_results = filter(models.TeamResult.has_points, raw_team_results);
