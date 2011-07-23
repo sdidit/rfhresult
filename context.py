@@ -148,6 +148,9 @@ class Context(object):
     def is_filtered(self):
         return self.flt != 0
     
+    def is_all_classes(self):
+        return not self.cls
+
     def prev_stage(self):
         return self.stage - 1 if self.stage > 1 else 0
 
@@ -381,7 +384,7 @@ class Context(object):
         return value
 
     def team_results(self):
-        if self.is_overall() and self.is_filtered():
+        if self.is_overall() and self.is_filtered() and self.is_all_classes():
             key = self.make_team_results_key()
             value = memcache.get(key)
             if value is None:
