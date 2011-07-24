@@ -59,7 +59,7 @@
       <th>Team</th>
       {% for rally in teamcup.rallies %}
         {% if rally.is_finished %}<th class="past">{% else %}<th class="future">{% endif %}
-        <a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}">{{ forloop.counter }}{% if rally.short_name %}<br/>{{ rally.short_name }}{% endif %}</a></th>
+        <a href="/rally/{{ rally.key }}/results/?class=&amp;filter=1">{{ forloop.counter }}{% if rally.short_name %}<br/>{{ rally.short_name }}{% endif %}</a></th>
       {% endfor %}
       <th>Total</th>
     </tr>
