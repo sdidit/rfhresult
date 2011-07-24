@@ -13,14 +13,12 @@
 
   <h3>Standings</h3>
   <p><img src="{{ teamcup.chart_url }}"/></p>
-  <table class="result">
+  <table class="standings">
     <tr>
       <th>Pos</th>
       <th colspan="2">Team</th>
       <th>Points</th>
-      {% for rally in teamcup.rallies %}
-        <th>{{ rally.short_name|escape }}</th>
-      {% endfor %}
+      {% comment %}{% for rally in teamcup.rallies %}<th>{{ rally.short_name|escape }}</th>{% endfor %}{% endcomment %}
     </tr>
     {% for team_result in teamcup.standings %}
       <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
@@ -38,16 +36,52 @@
             <br/>{{ member_result.points }}
           {% endfor %}
         </td>
-        {% for team_rally_result in team_result.all_results %}
-          {% if team_rally_result %}
-            <td>
+        {% comment %}
+        {% for team_rally_result in team_result.rally_results %}
+          <td>
+            {% if team_rally_result %}
               {{ team_rally_result.points }}<br/>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+        {% endfor %}
+        {% endcomment %}
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h3>Time table</h3>
+  <p><img src="{{ teamcup.chart2_url }}"/></p>
+  <table class="standings">
+    <tr>
+      <th>Pos</th>
+      <th>Team</th>
+      {% for rally in teamcup.rallies %}
+        {% if rally.is_finished %}<th class="past">{% else %}<th class="future">{% endif %}
+        <a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}">{{ forloop.counter }}{% if rally.short_name %}<br/>{{ rally.short_name }}{% endif %}</a></th>
+      {% endfor %}
+      <th>Total</th>
+    </tr>
+    {% for team_result in teamcup.standings %}
+      <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+        <td>{{ team_result.pos_str }}</td>
+        <td><b>{{ team_result.team.name|escape }}</b></td>
+        {% for team_rally_result in team_result.rally_results %}
+          <td>
+            {% if team_rally_result %}
+              {{ team_rally_result.points }}<br/>
+              {% comment NOT ALIGNED WITH MEMBER NAMES %}
               {% for member_result in team_rally_result.member_results %}
                 <br/>{{ member_result.points }}
               {% endfor %}
-            </td>
-          {% endif %}
+              {% endcomment %}
+            {% else %}
+              -
+            {% endif %}
+          </td>
         {% endfor %}
+        <td><b>{{ team_result.points }}</b><br/></td>
       </tr>
     {% endfor %}
   </table>

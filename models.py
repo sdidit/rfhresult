@@ -227,8 +227,7 @@ class TeamResult(object):
             member_result = MemberResult(member.namedKey(), r.team_points())
             return (member.key(), member_result)
         self.member_result_dict = dict(make_entry(r) for r in driver_results)
-        self.points = reduce(lambda p, r: p + r.points, self.member_result_dict.values(), 0)
-        self.all_results = []
+        self.points = sum(mr.points for mr in self.member_result_dict.values())
     
     def member_results(self):
         return sorted(self.member_result_dict.values())
@@ -239,32 +238,31 @@ class TeamResult(object):
     def has_points(self):
         return self.points > 0
 
-    def add(self, tr, i):
-##        sz = len(self.all_results)
-##        if sz < i:
-##            self.all_results += [None] * (i - sz)
-##        self.all_results.append(tr)
-
-        # total team points
-        self.points += tr.points
-        # total team points for each member
-        for k, omr in tr.member_result_dict.items():
-            mr = self.member_result_dict.get(k)
-            if mr is None:
-                self.member_result_dict[k] = omr
-            else:
-                mr.add(omr)
-            
     def __cmp__(self, r):
         c = tools.signum(r.points - self.points)
         if not c:
             c = cmp(self.team.name, r.team.name)
         return c
 
-class TeamStandings(object):
-    def __init__(self):
-        self.total_points = 0
+class TeamStanding(TeamResult):
+    def __init__(self, team, count):
+        super(TeamStanding, self).__init__(team)
+        self.rally_results = [None] * count
         
+    def add(self, tr, index):
+        self.rally_results[index] = tr
+
+        # total team points
+        self.points += tr.points
+        
+        # total team points for each member
+        for k, omr in tr.member_result_dict.items():
+            mr = self.member_result_dict.get(k)
+            if mr is None:
+                self.member_result_dict[k] = MemberResult(omr.member, omr.points)
+            else:
+                mr.add(omr)
+            
 class RoadbookStage(object):
     def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg):
         self.stage_name = stage_name
@@ -391,9 +389,9 @@ class TeamCup(MyModel):
     def __unicode__(self):
         return self.name
 
-    def init_standings(self, standings):
+    def init_standings(self, standings, rallies):
         self.standings = standings
-        self.rallies = [] #rallies
+        self.rallies = rallies
    
     def create_bar_chart(self):
         def create_item(tr):
@@ -402,6 +400,15 @@ class TeamCup(MyModel):
         items = map(create_item, self.standings)
         self.chart_url = charts.create_bar_chart(items)
         
+    def create_line_chart(self):
+        def create_item(ts):
+            cumulative = tools.accumulate(r.points if r else 0 for r in ts.rally_results)
+            return charts.ChartItem(ts.team.name, cumulative)
+        items = map(create_item, self.standings)
+        # all rally labels won't fit, use empty labels
+        labels = [''] * len(self.rallies) #[rally.short_name or '' for rally in self.rallies]
+        self.chart2_url = charts.create_line_chart(items, labels)
+
 
 class Champ(MyModel):
     name = db.StringProperty(required = True)

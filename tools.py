@@ -17,3 +17,11 @@ def signum(n):
     if n > 0:
         return 1
     return 0
+
+def accumulate(r):
+    result = []
+    cumulative = 0
+    for x in r:
+        cumulative += x
+        result.append(cumulative)
+    return result

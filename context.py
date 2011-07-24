@@ -42,12 +42,7 @@ class DriverStandings(object):
         return self.plugin_id == driver.plugin_id
     
     def cumulative_totals(self):
-        result = []
-        cumulative = 0
-        for p in self.rally_points:
-            cumulative += p.points if p.relevant else 0
-            result.append(cumulative)
-        return result
+        return tools.accumulate(p.points for p in self.rally_points if p.relevant)
         
     def __cmp__(self, ds):
         c = self.total - ds.total
@@ -334,32 +329,34 @@ class Context(object):
         return standings
 
     def team_standings(self):
-        key = self.make_teamcup_standings_key()
-        value = memcache.get(key)
-        if value is None:
-            self.flt = 1
-            self.cls = None
-            value = map(lambda teamcup: self._calc_team_standings(teamcup), models.TeamCup.all())
-            memcache.add(key, value)
+##        key = self.make_teamcup_standings_key()
+##        value = memcache.get(key)
+##        if value is None:
+        self.flt = 1
+        self.cls = None
+        value = map(lambda teamcup: self._calc_team_standings(teamcup), models.TeamCup.all())
+##            memcache.add(key, value)
         for teamcup in value:
             teamcup.create_bar_chart()
+            teamcup.create_line_chart()
         return value
 
     def _calc_team_standings(self, teamcup):
         team_standings = {}
         # list of rallies of the championships in the team cup, sorted by start date
         rallies = sorted((rally for champ in teamcup.champ_set for rally in champ.rally_set), key = lambda r: r.start_date)
+        count = len(rallies)
         for index, rally in enumerate(rallies):
             self.champ = rally.champ
             self.rally = rally
             team_results = self.team_results()
             for team_result in team_results:
                 key = team_result.team.key
-                total_team_result = team_standings.get(key)
-                if total_team_result is None:
-                    team_standings[key] = total_team_result = models.TeamResult(team_result.team)
-                total_team_result.add(team_result, index)
-        teamcup.init_standings(self.process_team_results(team_standings.values()))
+                team_standing = team_standings.get(key)
+                if team_standing is None:
+                    team_standings[key] = team_standing = models.TeamStanding(team_result.team, count)
+                team_standing.add(team_result, index)
+        teamcup.init_standings(self.process_team_results(team_standings.values()), rallies)
         return teamcup
         
     def csv_results(self):
