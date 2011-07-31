@@ -7,7 +7,7 @@
   <h3>Championships</h3>
   <ul class="champ">
     {% for champ in teamcup.champ_set %}
-      <li>{{ champ.name|escape }}</li>
+      <li><a href="/champ/{{ champ.key }}/">{{ champ.name|escape }}</a></li>
     {% endfor %}
   </ul>
 
