@@ -426,6 +426,7 @@ class Champ(MyModel):
     rules_link = db.LinkProperty()
     visibility = db.StringProperty(required = True, choices = ALL_CHAMP_VISIBILITIES, default = 'Visible')
     closed = db.BooleanProperty(default = False)
+    minimum_drivers_for_full_points = db.IntegerProperty(default = 0)
     #points = db.ListProperty(int)
     bonus_for_start = db.IntegerProperty()
     bonus_for_finish = db.IntegerProperty()
@@ -575,7 +576,7 @@ class Champ(MyModel):
     def _calc_result_points(self, results):
         first = results[0]
         ps = PointsSystemMap[self.points_system or 'Empty']
-        if self.is_public() and len(results) < MINIMUM_DRIVERS_FOR_FULL_POINTS:
+        if len(results) < self.minimum_drivers_for_full_points:
             ps = HalfPointsSystem(ps)
         reduce(lambda prev, result: result.calc_points(first, prev, ps), results, first)
         return results
