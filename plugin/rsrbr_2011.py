@@ -42,20 +42,15 @@ time_regex = re.compile('(\d+):(\d\d)\.(\d\d)')
 
 # all packs not in this dict will have a class equal to first 2 characters of pack
 pack_to_class = {
-    'R1'        : 'A5',
-    'R2'        : 'A6',
-    'R3'        : 'A7',
-    'N4S'       : 'S2000',
-    'GT10'      : 'GT10',
-    'GT10_1'    : 'GT10',
-    'VHC'       : 'VHC',
-    'VHC_1'     : 'VHC',
-    'F2000_12_1': 'N1',
-    'F2000_12_2': 'N1',
-    'F2000_13_1': 'N2',
-    'F2000_13_2': 'N2',
-    'F2000_14_1': 'N3',
-    'F2000_14_2': 'N3',
+    'RR1'      : 'R1',
+    'RR2'      : 'R2',
+    'RR3'      : 'R3',
+    'N4S'      : 'S2000',
+    'GT10'     : 'GT10',
+    'VHC0'     : 'VHC',
+    'F200012'  : 'F2000_12',
+    'F200013'  : 'F2000_13',
+    'F200014'  : 'F2000_14',
     }
 
 country_to_code = {
