@@ -51,6 +51,7 @@ pack_to_class = {
     'F200012'  : 'F2000_12',
     'F200013'  : 'F2000_13',
     'F200014'  : 'F2000_14',
+    'Group_H'  : 'Group_H',
     }
 
 country_to_code = {
