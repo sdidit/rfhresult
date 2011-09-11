@@ -21,6 +21,9 @@ class Points(object):
         self.nr = nr
         self.present = False
       
+    def effective_points(self):
+        return self.points if self.relevant else 0 
+
     def __cmp__(self, p):
         return self.points - p.points or self.nr - p.nr
 
@@ -42,7 +45,7 @@ class DriverStandings(object):
         return self.plugin_id == driver.plugin_id
     
     def cumulative_totals(self):
-        return tools.accumulate(p.points for p in self.rally_points if p.relevant)
+        return tools.accumulate(p.effective_points() for p in self.rally_points)
         
     def __cmp__(self, ds):
         c = self.total - ds.total

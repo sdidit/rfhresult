@@ -6,6 +6,9 @@ class ChartItem(object):
     def __init__(self, name, values):
         self.name = name.encode('utf-8', 'ignore')
         self.values = values
+    
+    def string_values(self):
+        return (str(value) for value in self.values)
 
 def _build_chart_url(params):
     return 'https://chart.googleapis.com/chart?' + '&'.join('='.join(param) for param in params)
@@ -49,7 +52,7 @@ def create_line_chart(items, labels = None, width = 800, height = 375, tick_roun
             end_val = str(round(items[0].values[-1] + (10 ** (-tick_round)), tick_round))
             params.append(('chxr', '0,1,' + str(sub_count) + '|1,0,' + end_val))
             params.append(('chds', '0,' + end_val)) #scale
-            data = '|'.join((','.join(str(value) for value in item.values)) for item in items)
+            data = '|'.join((','.join(item.string_values())) for item in items)
             params.append(('chd', 't:' + data))
             params.append(('chco', ','.join(legenda_colors[:len(items)]))) # legenda colors
             names = '|'.join(item.name for item in items)
