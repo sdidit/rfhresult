@@ -394,8 +394,13 @@ class TeamCup(MyModel):
         self.rallies = rallies
    
     def create_bar_chart(self):
+        count = max(map(lambda tr: len(tr.member_results()), self.standings))
         def create_item(tr):
-            points = (tr.member_results()[0].points, tr.member_results()[1].points if tr.is_multi_driver() else 0)
+            mrs = tr.member_results()
+            points = map(lambda mr: mr.points, mrs)
+            diff = count - len(mrs)
+            if diff > 0:
+                points += [0] * diff
             return charts.ChartItem(tr.team.name, points)
         items = map(create_item, self.standings)
         self.chart_url = charts.create_bar_chart(items)
