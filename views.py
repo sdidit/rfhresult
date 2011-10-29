@@ -139,16 +139,21 @@ class StageRankHandler(webapp.RequestHandler):
     def get(self, stage_id):
         try:
             rbr_name = ''
+            car = None
             try:
                 stage = models.Stage.get(stage_id)
                 rbr_name = stage.rbr_name
+                car = stage.rally.champ.fixed_car
             except:
                 rbr_name = unquote(stage_id)
-            rank = models.get_rank_by_stage(rbr_name)
+            rank = models.get_rank_by_stage(rbr_name, car)
             ctx = make_context(self.request)
+            title = 'Fastest stage times for ' + rbr_name
+            if car:
+                title += ' with ' + car
             self.response.out.write(template.render(
                 settings.template_path('stage_rank.html'), create_props(self.request, ctx, {
-                    'title': 'Fastest stage times for ' + rbr_name,
+                    'title': title,
                     'results': rank,
                 })))
         except DeadlineExceededError:

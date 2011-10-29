@@ -11,7 +11,7 @@ import time_util
 import tools
 import charts
 
-ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'S2', 'N4', 'N3', 'N2', 'N1', 'GT10')
+ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'S2', 'N4', 'N3', 'N2', 'N1', 'GT10', 'Group_H')
 CLASS_FACTORS = {'A8': 0.75, 'A7': 0.9, 'S2': 0.9, 'N4': 0.9}
 
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'bb', 'be', 'bg', 'br', 'ca', 'ch', 'co', 'cr', 'ct', 'cz', 'de', 'dk', 'ec', 'ee',
@@ -1072,12 +1072,16 @@ class Stage(MyModel):
     def clear_results(self):
         self.rally.clear_stage_results(self.nr)
             
-    def results(self, limit = 1000):
-        results = self.rally.rawresult_set.filter('stage', self.nr).order('time').fetch(limit)
-        for result in results:
+    def results(self, car = None, limit = 1000):
+        q = self.rally.rawresult_set.filter('stage', self.nr)
+        if car:
+            q = q.filter('car', car)
+        results = q.order('time').fetch(limit)
+        def extend(result):
             result.mod = self.mod
             result.weather = self.weather
-        return results
+            return result
+        return map(extend, results)
     
     def __unicode__(self):
         if self.rbr_name:
@@ -1156,11 +1160,11 @@ class ResultsCache(MyModel):
         return u'%s,%s,%s' % (self.rally.name, self.flt, self.cls)
 
 
-def get_rank_by_stage(rbr_name, limit = 25):
+def get_rank_by_stage(rbr_name, car = None, limit = 25):
     stages = Stage.all().filter('rbr_name', rbr_name)
     results = []
     for stage in stages:
-        results += stage.results(limit)
+        results += stage.results(car, limit)
     if len(results):
         results = map(RawResult.get_result2, results)
         results.sort()
