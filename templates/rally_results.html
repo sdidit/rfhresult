@@ -100,10 +100,10 @@
         <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
         <td>
         {% if result.member_name %}
-          {% if flt %}
+          {% if filter %}
             {{ result.member_name|escape }}
           {% else %}
-          <b>{{ result.member_name|escape }}</b>
+            <b>{{ result.member_name|escape }}</b>
           {% endif %}
         {% else %}
           {{ result.name|escape }}
