@@ -10,6 +10,9 @@ handlers:
   static_files: static/favicon.ico
   upload: static/favicon.ico
   mime_type: application/octet-stream
+- url: /robots\.txt
+  static_files: static/robots.txt
+  upload: static/robots.txt
 - url: /google1a1a80c8e242cf23\.html
   static_files: static/google1a1a80c8e242cf23.html
   upload: static/google1a1a80c8e242cf23.html

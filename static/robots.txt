@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /champ/
+Disallow: /rally/
+Disallow: /teamcup/
+Disallow: /rank/
+Disallow: /mijnrally/
+Disallow: /login/
+Disallow: /logout/
+
