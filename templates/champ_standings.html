@@ -48,7 +48,17 @@
         <td>{{ s.pos_str }}</td>
         <td>{{ s.plugin_id|escape }}</td>
         <td><img src="/images/flags/{{ s.country }}.gif" alt="{{ s.country }}"/></td>
-        <td>{{ s.name|escape }}</td>
+        <td>
+        {% if s.member_name %}
+          {% if filter %}
+            {{ s.member_name|escape }}
+          {% else %}
+            <b>{{ s.member_name|escape }}</b>
+          {% endif %}
+        {% else %}
+          {{ s.name|escape }}
+        {% endif %}
+        </td>
         {% for rp in s.rally_points %}
           {% if rp.relevant %}
             <td class="points">

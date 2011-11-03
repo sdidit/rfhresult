@@ -9,7 +9,7 @@
     <tr>
       <td>{{ d.pos_str }}</td>
       <td><img src="/images/flags/{{ d.country }}.gif" alt="{{ s.country }}"/></td>
-      <td>{{ d.name|escape }}</td>
+      <td>{% if d.member_name %}{{ d.member_name|escape }}{% else %}{{ d.name|escape }}{% endif %}</td>
       <td>{{ d.points }}</td>
     </tr>
   {% endfor %}

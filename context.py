@@ -35,6 +35,7 @@ class DriverStandings(object):
         self.total = 0
         self.pos = 0
         self.name = ''
+        self.member_name = ''
         self.country = ''
         self.same_as_previous = False
 
@@ -295,6 +296,7 @@ class Context(object):
                     if ds is None:
                         ds = DriverStandings(plugin_id, count)
                         ds.name = result.name
+                        ds.member_name = result.member_name
                         ds.country = result.country
                         standings[plugin_id] = ds
                     rally_points = ds.rally_points[r]
