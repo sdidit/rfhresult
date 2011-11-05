@@ -14,9 +14,11 @@ import time_util
 ADMIN_URL = '/admin/'
 
 MAIL_BODY = """
-Beste %s:
+Beste %s,
 
-Je moet je replays opsturen voor de '%s' rally!
+Je moet je replays opsturen voor de %s rally!
+
+Zie %s
 
 Groeten van mijnrally.nl Rally Center
 """
@@ -119,8 +121,8 @@ class CheckRacesHandler(webapp.RequestHandler):
                         if member and not member.retired and member.email_address:
                             mail.send_mail(sender = settings.ADMIN_EMAIL,
                                            to = "%s <%s>" % (member.name, member.email_address),
-                                           subject = "Send replays for %s" % rally,
-                                           body = MAIL_BODY % (member.name, rally))
+                                           subject = "Replays opsturen voor %s" % rally,
+                                           body = MAIL_BODY % (member.name, rally, plugin.rsrbr_2011.news_url))
 
 ##class ResultManagerListHandler(webapp.RequestHandler):
 ##    def get(self):
