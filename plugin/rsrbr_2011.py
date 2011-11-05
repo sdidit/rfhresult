@@ -11,8 +11,9 @@ domain = 'xi.rallyesim.com'
 
 url_base = 'http://' + domain + '/'
 
-rally_express_url        = url_base + 'results_express.asp'
+news_url                 = url_base + 'mod_view.asp' # pass id for specific news item, no id for latest, id=0 for empty (news selector combobox only)
 
+rally_express_url        = url_base + 'results_express.asp'
 rally_official_url       = url_base + 'classement.asp'    #http://x.rallyesim.com/classement.asp?rallye=Tank_S_Rally&where=&order=temps%20ASC
 rally_official_stage_url = url_base + 'classement_es.asp' #http://x.rallyesim.com/classement_es.asp?rallye=Tank_S_Rally&stage=1&order=
 rally_live_url           = url_base + 'classement_live.asp'
@@ -560,7 +561,8 @@ def roadbook_public(name, session_count):
     return roadbook
 
 def race_checks():
-    data = urllib.urlopen(url_base + 'accueil_perso.asp').read()
+    '''[(rally_name, [driver id, ...]), ...]'''
+    data = urllib.urlopen(news_url).read()
     results = re.findall('style="color:  darkblue;">([^<]+)</span></span></span><br><br>([^<&]+)(?:\&nbsp\;|<)??', data)
     
     def convert(result):
