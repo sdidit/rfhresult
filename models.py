@@ -300,6 +300,7 @@ class ResultManager(MyModel):
 class Member(MyModel):
     name = db.StringProperty(required = True)
     country = db.StringProperty(required = True, choices = ALL_COUNTRIES, default = 'nl')
+    email_address = db.EmailProperty()
     rsrbr_id = db.StringProperty()
     rbrtm_id = db.StringProperty()
     retired = db.BooleanProperty(default = False)
@@ -636,7 +637,7 @@ class Champ(MyModel):
             rally.import_roadbook(roadbook)
             return rally
         return None
-        
+
     def __unicode__(self):
         return self.name
 

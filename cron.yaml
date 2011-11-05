@@ -1,0 +1,4 @@
+cron:
+- description: daily race check
+  url: /admin/checkraces/
+  schedule: every day 16:00

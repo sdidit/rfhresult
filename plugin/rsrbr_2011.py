@@ -558,3 +558,21 @@ def roadbook_public(name, session_count):
                 logging.exception('Could not get roadbook')
                 pass
     return roadbook
+
+def race_checks():
+    data = urllib.urlopen(url_base + 'accueil_perso.asp').read()
+    results = re.findall('style="color:  darkblue;">([^<]+)</span></span></span><br><br>([^<&]+)(?:\&nbsp\;|<)??', data)
+    
+    def convert(result):
+        def get_nr(driver):
+            driver = driver.strip()
+            if driver:
+                m = re.search('(\d+)', driver)
+                if m:
+                    return int(m.group(1))
+            return None
+        rally, checks = result
+        drivers = checks.split('/')
+        return (rally, filter(lambda nr: nr is not None, map(get_nr, drivers)))
+    
+    return map(convert, results)
