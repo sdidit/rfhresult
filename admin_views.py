@@ -107,7 +107,7 @@ class CheckRacesHandler(webapp.RequestHandler):
     def get(self):
         import plugin.rsrbr_2011
         checks = plugin.rsrbr_2011.race_checks()
-        checks.append(('Hellendoorn', [1972]))
+        # testing: checks.append(('Hellendoorn', [1972]))
         if checks:
             members = models.Member.all().filter('rsrbr_id !=', '')
             if members:
