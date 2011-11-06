@@ -108,8 +108,9 @@ class FlushCacheHandler(webapp.RequestHandler):
 class CheckRacesHandler(webapp.RequestHandler):
     def get(self):
         import plugin.rsrbr_2011
-        checks = plugin.rsrbr_2011.race_checks()
-        # testing: checks.append(('Hellendoorn', [1972]))
+        race_checks = plugin.rsrbr_2011.race_checks()
+        url, checks = race_checks
+        #testing: checks.append(('Hellendoorn', [1972]))
         if checks:
             members = models.Member.all().filter('rsrbr_id !=', '')
             if members:
@@ -122,7 +123,7 @@ class CheckRacesHandler(webapp.RequestHandler):
                             mail.send_mail(sender = settings.ADMIN_EMAIL,
                                            to = "%s <%s>" % (member.name, member.email_address),
                                            subject = "Replays opsturen voor %s" % rally,
-                                           body = MAIL_BODY % (member.name, rally, plugin.rsrbr_2011.news_url))
+                                           body = MAIL_BODY % (member.name, rally, url))
 
 ##class ResultManagerListHandler(webapp.RequestHandler):
 ##    def get(self):

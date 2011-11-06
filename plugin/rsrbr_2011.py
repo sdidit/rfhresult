@@ -561,7 +561,7 @@ def roadbook_public(name, session_count):
     return roadbook
 
 def race_checks():
-    '''[(rally_name, [driver id, ...]), ...]'''
+    '''(url, [(rally_name, [driver id, ...]), ...])'''
     data = urllib.urlopen(news_url).read()
     results = re.findall('style="color:  darkblue;">([^<]+)</span></span></span><br><br>([^<&]+)(?:\&nbsp\;|<)??', data)
     
@@ -577,4 +577,9 @@ def race_checks():
         drivers = checks.split('/')
         return (rally, filter(lambda nr: nr is not None, map(get_nr, drivers)))
     
-    return map(convert, results)
+    results = map(convert, results)
+    item_url = news_url
+    m = re.search(r'itemid: #(\d+)', data)
+    if m:
+        item_url += '?id=%s' % m.group(1)
+    return (item_url, results)
