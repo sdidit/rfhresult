@@ -557,6 +557,8 @@ class Champ(MyModel):
                 # if no car class in result, get a default from driver
                 if not result.car_class:
                     result.car_class = driver.car_class
+            else:
+                result.member_name = ''
             # if no car in result, use the fixed car
             if not result.car:
                 result.car = self.fixed_car or ''

@@ -296,7 +296,8 @@ class Context(object):
                     if ds is None:
                         ds = DriverStandings(plugin_id, count)
                         ds.name = result.name
-                        ds.member_name = result.member_name
+                        if hasattr(result, 'member_name'): #workaround for cached results without member_name
+                            ds.member_name = result.member_name
                         ds.country = result.country
                         standings[plugin_id] = ds
                     rally_points = ds.rally_points[r]
