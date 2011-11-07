@@ -251,7 +251,11 @@ class Context(object):
         standings = self.cached_standings()
         if n:
             standings = standings[:n]
-        return [{'pos_str': ds.pos_str(), 'name': ds.name, 'country': ds.country, 'points': ds.total} for ds in standings]
+        return [{'pos_str': ds.pos_str(),
+                 'name': ds.name,
+                 'member_name': ds.member_name if hasattr(ds, 'member_name') else '',
+                 'country': ds.country,
+                 'points': ds.total} for ds in standings]
         
     def xml_standings(self):
         return [(ds.pos_str(), ds.name, ds.country, ds.total) for ds in self.cached_standings()]
