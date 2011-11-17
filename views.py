@@ -164,7 +164,7 @@ class StageRankHandler(webapp.RequestHandler):
 class TeamCupStandingsHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
-        standings = ctx.team_standings()
+        standings = ctx.team_standings_with_charts()
 ##        if len(standings):
 ##            count = len(standings[0].rallies);
 ##            page_size = 8

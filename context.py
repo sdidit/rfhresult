@@ -235,15 +235,21 @@ class Context(object):
         is_driver = functools.partial(DriverStandings.is_driver, driver = driver)
         return tools.first(is_driver, standings)
 
+    def cached_team_total_standings(self):
+        key = self.make_teamcup_standings_key()
+        standings = memcache.get(key)
+        if standings is None:
+            cup_standings = self.team_standings()
+            standings = cup_standings[0].standings if cup_standings else []
+            memcache.add(key, standings)
+        return standings
+    
     def top_n_teamcup_standings(self, n):
-        cup_standings = self.team_standings()
-        if not cup_standings:
-            return []
-        standings = cup_standings[0].standings
+        standings = self.cached_team_total_standings()
         if n:
             standings = standings[:n]
         return [{'pos_str': ts.pos_str, 'name': ts.team.name, 'points': int(round(ts.points))} for ts in standings]
-        
+    
     def top_three_standings(self):
         return self.top_n_standings(3)
     
@@ -339,18 +345,19 @@ class Context(object):
         return standings
 
     def team_standings(self):
-##        key = self.make_teamcup_standings_key()
-##        value = memcache.get(key)
-##        if value is None:
         self.flt = 1
         self.cls = None
+        # cannot cache because value is too large (almost 500%)
         value = map(lambda teamcup: self._calc_team_standings(teamcup), models.TeamCup.all())
-##            memcache.add(key, value)
+        return value
+
+    def team_standings_with_charts(self):
+        value = self.team_standings()
         for teamcup in value:
             teamcup.create_bar_chart()
             teamcup.create_line_chart()
         return value
-
+    
     def _calc_team_standings(self, teamcup):
         team_standings = {}
         # list of rallies of the championships in the team cup, sorted by start date
