@@ -133,6 +133,7 @@ class TeamBannerHandler(webapp.RequestHandler):
         team = models.Team.get(obj_id)
         if team.banner:
             self.response.headers['Content-Type'] = models.TEAM_IMAGE_CONTENT_TYPE
+            self.response.headers['max-age'] = str(3 * time_util.SECS_IN_DAY)
             self.response.out.write(team.banner)
 
 class StageRankHandler(webapp.RequestHandler):
@@ -163,7 +164,7 @@ class StageRankHandler(webapp.RequestHandler):
 class TeamCupStandingsHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
-        standings = ctx.team_standings()
+        standings = ctx.team_standings_with_charts()
 ##        if len(standings):
 ##            count = len(standings[0].rallies);
 ##            page_size = 8
@@ -362,6 +363,7 @@ class RallyImageHandler(webapp.RequestHandler):
         rally = models.Rally.get(obj_id)
         if rally.image_data:
             self.response.headers['Content-Type'] = models.RALLY_IMAGE_CONTENT_TYPE
+            self.response.headers['max-age'] = str(3 * time_util.SECS_IN_DAY)
             self.response.out.write(rally.image_data)
 
 # redirects to new url

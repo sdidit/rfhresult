@@ -300,6 +300,7 @@ class ResultManager(MyModel):
 class Member(MyModel):
     name = db.StringProperty(required = True)
     country = db.StringProperty(required = True, choices = ALL_COUNTRIES, default = 'nl')
+    email_address = db.EmailProperty()
     rsrbr_id = db.StringProperty()
     rbrtm_id = db.StringProperty()
     retired = db.BooleanProperty(default = False)
@@ -556,6 +557,8 @@ class Champ(MyModel):
                 # if no car class in result, get a default from driver
                 if not result.car_class:
                     result.car_class = driver.car_class
+            else:
+                result.member_name = ''
             # if no car in result, use the fixed car
             if not result.car:
                 result.car = self.fixed_car or ''
@@ -636,7 +639,7 @@ class Champ(MyModel):
             rally.import_roadbook(roadbook)
             return rally
         return None
-        
+
     def __unicode__(self):
         return self.name
 

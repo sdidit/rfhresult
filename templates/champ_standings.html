@@ -13,7 +13,21 @@
     </tr>
     <tr>
     {% for d in top3 %}
-      <td class="name"><img src="/images/flags/{{ d.country }}.gif" alt="{{ s.country }}"/> <font size="+1">{{ d.name|escape }}</font><br><b>{{ d.points }}</b> points</td>
+      <td class="name">
+        <img src="/images/flags/{{ d.country }}.gif" alt="{{ s.country }}"/>
+        <font size="+1">
+        {% if d.member_name %}
+          {% if filter %}
+            {{ d.member_name|escape }}
+          {% else %}
+            <b>{{ d.member_name|escape }}</b>
+          {% endif %}
+        {% else %}
+          {{ d.name|escape }}
+        {% endif %}
+        </font><br>
+        <b>{{ d.points }}</b> points
+      </td>
     {% endfor %}
     </tr>
   </table>

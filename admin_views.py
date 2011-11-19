@@ -2,6 +2,7 @@ import logging
 from google.appengine.ext import webapp
 from google.appengine.api import memcache
 from google.appengine.api import users
+from google.appengine.api import mail
 from google.appengine.ext.webapp import template
 from google.appengine.ext.db import djangoforms
 import settings
@@ -12,6 +13,15 @@ import time_util
 
 ADMIN_URL = '/admin/'
 
+MAIL_BODY = """
+Beste %s,
+
+Je moet je replays opsturen voor de %s rally!
+
+Zie %s
+
+Groeten van mijnrally.nl Rally Center
+"""
 
 ##def notify_result_manager_added(user):
 ##    from google.appengine.api import mail
@@ -95,6 +105,25 @@ class FlushCacheHandler(webapp.RequestHandler):
         memcache.flush_all()
         self.redirect(ADMIN_URL)
 
+class CheckRacesHandler(webapp.RequestHandler):
+    def get(self):
+        import plugin.rsrbr_2011
+        race_checks = plugin.rsrbr_2011.race_checks()
+        url, checks = race_checks
+        #testing: checks.append(('Hellendoorn', [1972]))
+        if checks:
+            members = models.Member.all().filter('rsrbr_id !=', '')
+            if members:
+                member_map = dict([(int(member.rsrbr_id), member) for member in members])
+                for check in checks:
+                    rally, nrs = check
+                    for nr in nrs:
+                        member = member_map.get(nr)
+                        if member and not member.retired and member.email_address:
+                            mail.send_mail(sender = settings.ADMIN_EMAIL,
+                                           to = "%s <%s>" % (member.name, member.email_address),
+                                           subject = "Replays opsturen voor %s" % rally,
+                                           body = MAIL_BODY % (member.name, rally, url))
 
 ##class ResultManagerListHandler(webapp.RequestHandler):
 ##    def get(self):

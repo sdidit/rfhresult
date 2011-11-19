@@ -11,8 +11,9 @@ domain = 'xi.rallyesim.com'
 
 url_base = 'http://' + domain + '/'
 
-rally_express_url        = url_base + 'results_express.asp'
+news_url                 = url_base + 'mod_view.asp' # pass id for specific news item, no id for latest, id=0 for empty (news selector combobox only)
 
+rally_express_url        = url_base + 'results_express.asp'
 rally_official_url       = url_base + 'classement.asp'    #http://x.rallyesim.com/classement.asp?rallye=Tank_S_Rally&where=&order=temps%20ASC
 rally_official_stage_url = url_base + 'classement_es.asp' #http://x.rallyesim.com/classement_es.asp?rallye=Tank_S_Rally&stage=1&order=
 rally_live_url           = url_base + 'classement_live.asp'
@@ -558,3 +559,27 @@ def roadbook_public(name, session_count):
                 logging.exception('Could not get roadbook')
                 pass
     return roadbook
+
+def race_checks():
+    '''(url, [(rally_name, [driver id, ...]), ...])'''
+    data = urllib.urlopen(news_url).read()
+    results = re.findall('style="color:  darkblue;">([^<]+)</span></span></span><br><br>([^<&]+)(?:\&nbsp\;|<)??', data)
+    
+    def convert(result):
+        def get_nr(driver):
+            driver = driver.strip()
+            if driver:
+                m = re.search('(\d+)', driver)
+                if m:
+                    return int(m.group(1))
+            return None
+        rally, checks = result
+        drivers = checks.split('/')
+        return (rally, filter(lambda nr: nr is not None, map(get_nr, drivers)))
+    
+    results = map(convert, results)
+    item_url = news_url
+    m = re.search(r'itemid: #(\d+)', data)
+    if m:
+        item_url += '?id=%s' % m.group(1)
+    return (item_url, results)
