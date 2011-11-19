@@ -27,7 +27,7 @@ RESULT_TYPES           = ('Best', 'First', 'Last')
 RESULT_STATES          = ('Finished', 'Retired', 'Skipped', 'In progress')
  
 FILTER_ALL = {'value': 0, 'name': 'All'}
-FILTER_RFH = {'value': 1, 'name': 'Rallying For Holland'}
+FILTER_RFH = {'value': 1, 'name': 'mijnrally.nl'}
 ALL_FILTERS = (FILTER_ALL, FILTER_RFH)
 
 MINIMUM_DRIVERS_FOR_FULL_POINTS = 5

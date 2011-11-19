@@ -26,16 +26,16 @@ Groeten van mijnrally.nl Rally Center
 ##def notify_result_manager_added(user):
 ##    from google.appengine.api import mail
 ##    mail.send_mail(sender='sdidit@gmail.com',
-##              to="RFHResult Admin <sdidit@gmail.com>",
-##              subject="[RFHResult] A result manager has been added",
+##              to="mijnrally.nl Rally Center Admin <sdidit@gmail.com>",
+##              subject="[mijnrally.nl] A result manager has been added",
 ##              body="%s with email address %s has been added as a result manager.\n"
 ##              % (user, user.email()))
 ##
 ##def notify_result_manager_deleted(user):
 ##    from google.appengine.api import mail
 ##    mail.send_mail(sender='sdidit@gmail.com',
-##              to="RFHResult Admin <sdidit@gmail.com>",
-##              subject="[RFHResult] A result manager has been deleted",
+##              to="mijnrally.nl Rally Center Admin <sdidit@gmail.com>",
+##              subject="[mijnrally.nl] A result manager has been deleted",
 ##              body="%s with email address %s has been deleted as a result manager.\n"
 ##              % (user, user.email()))
 

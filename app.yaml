@@ -1,5 +1,5 @@
-application: rfhresult
-version: 3
+application: rfh2012
+version: 1
 runtime: python
 api_version: 1
 
