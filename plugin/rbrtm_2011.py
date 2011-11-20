@@ -34,5 +34,5 @@ def roadbook(name):
 def roadbook2(name, legs):
     return None
 
-def roadbook_public(name):
+def roadbook_public(name, session_count):
     return None

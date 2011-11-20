@@ -2,7 +2,9 @@ from google.appengine.api import memcache
 import datetime
 import plugin.rsrbr_2010
 import plugin.rsrbr_2011
+import plugin.rsrbr_2012
 import plugin.rbrtm_2011
+import plugin.rsfhu_2012
 import models
 import time_util
 import functools
@@ -11,7 +13,13 @@ import collections
 import tools
 import charts
 
-PLUGINS = { 'RSRBR_2010': plugin.rsrbr_2010, 'RSRBR_2011': plugin.rsrbr_2011, 'RBRTM_2011': plugin.rbrtm_2011 }
+PLUGINS = {
+    'RSRBR_2010': plugin.rsrbr_2010,
+    'RSRBR_2011': plugin.rsrbr_2011,
+    'RSRBR_2012': plugin.rsrbr_2012,
+    'RBRTM_2011': plugin.rbrtm_2011,
+    'RSFHU_2012': plugin.rsfhu_2012
+    }
 
 
 class Points(object):

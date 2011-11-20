@@ -18,8 +18,8 @@ ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'bb', 'be', 'bg', 'br', 'ca', 'ch', 'co'
                  'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'il', 'ir', 'it', 'jm', 'lk', 'lt', 'lv',
                  'mg', 'mq', 'mx', 'nl', 'no', 'ph', 'pl', 'pt', 'py', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
 
-ALL_PLUGINS            = ('RSRBR', 'RBRTM')
-ALL_PLUGIN_VERSIONS    = ('2010', '2011')
+ALL_PLUGINS            = ('RSRBR', 'RBRTM', 'RSFHU')
+ALL_PLUGIN_VERSIONS    = ('2010', '2011', '2012')
 ALL_CHAMP_TYPES        = ('Official', 'Unofficial', 'Public')
 ALL_CHAMP_VISIBILITIES = ('Hidden', 'Archived', 'Visible')
 ALL_POINTS_SYSTEMS     = ('KNAF2009', 'KNAF2010', 'KNAF2011', 'WRC2011')
@@ -29,8 +29,6 @@ RESULT_STATES          = ('Finished', 'Retired', 'Skipped', 'In progress')
 FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'mijnrally.nl'}
 ALL_FILTERS = (FILTER_ALL, FILTER_RFH)
-
-MINIMUM_DRIVERS_FOR_FULL_POINTS = 5
 
 MAX_TEAM_MEMBERS = 2
 TEAM_IMAGE_WIDTH = 500
@@ -303,6 +301,7 @@ class Member(MyModel):
     email_address = db.EmailProperty()
     rsrbr_id = db.StringProperty()
     rbrtm_id = db.StringProperty()
+    rallysimfans_id = db.StringProperty()
     retired = db.BooleanProperty(default = False)
 
     def delete(self):
