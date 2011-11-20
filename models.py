@@ -590,9 +590,13 @@ class Champ(MyModel):
         return results
 
     def import_roadbook_csv(self, f):
-        text = f.read().decode('utf-16')
-        lines = text.split('\r\n')
-        lines = map(lambda line: line.split('\t'), lines)
+        import datetime
+        def parse_date(s):
+            day, month, year = s.split('-')
+            return datetime.date(int(year) + 2000, int(month), int(day))
+        text = f.read().decode('iso-8859-1')
+        lines = text.split('\n')
+        lines = map(lambda line: line.split(';'), lines)
         rally_name = None
         sdate = None
         edate = None
@@ -604,27 +608,26 @@ class Champ(MyModel):
         for line in lines:
             if len(line) > 0:
                 t = line[0]
-                if t == 'Whrite rally name >':
-                    rally_name = line[4].strip()
-                elif t == 'Week of the race >':
-                    week = int(line[3][:2].strip())
-                    sdate, edate = time_util.week_boundaries(2011, week)
-                elif t == 'Day':
+                if t == 'MJN domein DUTCH OPEN':
+                    rally_name = line[5].strip()
+                elif t == 'Week of race':
+                    sdate = parse_date(line[2])
+                elif t == '' and sdate and not edate:
+                    edate = parse_date(line[2])
+                elif t == 'LEG':
                     leg += 1
                     tyres = True
                     ss_in_leg = 0
-                elif t == 'Assistance':
+                elif t == 'TOOK PARK':
                     tyres = True
                 elif t == 'ESS':
                     ss += 1
                     ss_in_leg += 1
-                    track = line[5].strip()
-                    name = line[6]
-                    mod = line[12]
-                    weather = line[16]
-                    daytime = line[18]
-                    if mod == 'MixMod':
-                        mod = 'Mix'
+                    track = line[2].strip()
+                    name = track + ' ' + line[4]
+                    mod = line[7]
+                    weather = line[10]
+                    daytime = line[13]
                     stages.append(RoadbookStage(name, track, mod, weather, tyres, daytime, ss_in_leg))
                     tyres = False
                     
