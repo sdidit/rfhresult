@@ -180,23 +180,24 @@ class TeamCupStandingsHandler(webapp.RequestHandler):
 
 class TeamCupTopStandingsHandler(webapp.RequestHandler):
     def get(self):
-        try:
-            ctx = make_context(self.request)
-            num = self.request.get('num')
+        if False:
             try:
-                num = int(num) if num else 0
-            except ValueError:
-                num = 0
-            standings = ctx.top_n_teamcup_standings(num)
-            self.response.out.write(template.render(
-                settings.template_path('mijnrally/teamcup_top_standings.html'), create_props(self.request, ctx, {
-                    'title': 'Team Cup Standings',
-                    'standings': standings,
-                    'top': num,
-                })))
-        except DeadlineExceededError:
-            self.response.clear()
-            self.response.set_status(500, "This operation could not be completed in time...")
+                ctx = make_context(self.request)
+                num = self.request.get('num')
+                try:
+                    num = int(num) if num else 0
+                except ValueError:
+                    num = 0
+                standings = ctx.top_n_teamcup_standings(num)
+                self.response.out.write(template.render(
+                    settings.template_path('mijnrally/teamcup_top_standings.html'), create_props(self.request, ctx, {
+                        'title': 'Team Cup Standings',
+                        'standings': standings,
+                        'top': num,
+                    })))
+            except DeadlineExceededError:
+                self.response.clear()
+                self.response.set_status(500, "This operation could not be completed in time...")
 
 class ChampListHandler(webapp.RequestHandler):
     def get(self):

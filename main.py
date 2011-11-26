@@ -27,7 +27,7 @@ def main():
         ('/member/', views.MemberListHandler),
         ('/team/', views.TeamListHandler),
         ('/team/(.*)/image/', views.TeamBannerHandler),
-        ('/rank/stage/(.*)/', views.StageRankHandler),
+##        ('/rank/stage/(.*)/', views.StageRankHandler),
         ('/mijnrally/upcoming/', views.UpcomingRalliesHandler),
         ('/mijnrally/rally/results/top/', views.RallyTopResultsHandler),
         ('/mijnrally/rally/(.*)/results/top/', views.RallyTopResultsHandler),
