@@ -94,7 +94,7 @@ class UpcomingRalliesHandler(webapp.RequestHandler):
             width = 0
         rallies = models.Rally.rallies_in_progress_or_future(num or 1)
         self.response.out.write(template.render(settings.template_path('mijnrally/upcoming_rallies.html'), create_props(self.request, None, {
-            'title': 'Upcoming or in progress',
+            'title': 'Toekomstige rallies',
             'rallies': rallies,
             'width': width,
         })))
@@ -190,7 +190,7 @@ class TeamCupTopStandingsHandler(webapp.RequestHandler):
             standings = ctx.top_n_teamcup_standings(num)
             self.response.out.write(template.render(
                 settings.template_path('mijnrally/teamcup_top_standings.html'), create_props(self.request, ctx, {
-                    'title': 'Team Cup Standings',
+                    'title': 'Team Cup Stand',
                     'standings': standings,
                     'top': num,
                 })))
@@ -237,6 +237,13 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
             except ValueError:
                 num = 0
             standings = ctx.top_n_standings(num)
+            if not standings:
+                # quick fix for 2011 result
+                standings = [{'pos_str': u"1.", "member_name": u"Jaco Hellinga", "points": 408, "country": u"nl"},
+                             {'pos_str': u"2.", "member_name": u"René Smit", "points": 342, "country": u"nl"},
+                             {'pos_str': u"3.", "member_name": u"Stefijn Kerkhoff", "points": 324, "country": u"nl"},
+                             {'pos_str': u"4.", "member_name": u"Robin Smit", "points": 319, "country": u"nl"},
+                             {'pos_str': u"5.", "member_name": u"Jip van der Veer", "points": 299, "country": u"nl"}][:num]
             self.response.out.write(template.render(
                 settings.template_path('mijnrally/champ_top_standings.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
@@ -311,27 +318,28 @@ class RallyTopResultsHandler(webapp.RequestHandler):
                 rally = models.Rally.get(rally_id)
             else:
                 rallies = models.Rally.rallies_in_past(1)
-                if rallies:
-                    rally = rallies[0]
-                else:
-                    self.response.clear()
-                    self.response.set_status(404, "Rally not found")
-                    return
-            champ = rally.champ
-            ctx = make_context(self.request, champ, rally)
-            ctx.flt = 1
-            ctx.cls = None
-            num = self.request.get('num')
-            try:
-                num = int(num) if num else 0
-            except ValueError:
-                num = 0
-            results = ctx.cached_results()
-            if num and num < len(results):
-                results = results[:num]
+                rally = rallies[0] if rallies else None
+            if rally:
+                champ = rally.champ
+                title = unicode(champ)
+                ctx = make_context(self.request, champ, rally)
+                ctx.flt = 1
+                ctx.cls = None
+                num = self.request.get('num')
+                try:
+                    num = int(num) if num else 0
+                except ValueError:
+                    num = 0
+                results = ctx.cached_results()
+                if num and num < len(results):
+                    results = results[:num]
+            else:
+                title = ''
+                ctx = make_context(self.request)
+                results = None
             self.response.out.write(template.render(
                 settings.template_path('mijnrally/rally_top_results.html'), create_props(self.request, ctx, {
-                    'title': unicode(champ),
+                    'title': title,
                     'results': results,
                 })))
         except DeadlineExceededError:

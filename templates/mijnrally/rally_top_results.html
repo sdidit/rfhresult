@@ -1,31 +1,36 @@
 {% extends "mr_base.html" %}
 
 {% block body %}
-<h4>{{ rally.name|escape }}</h4>
-
-{% if not rally.is_finished %}
-<p>
-  {% if rally.is_in_progress %}
-    Rally is still in progress, open from {{ rally.period_str }}.
-  {% else %}
-    Rally will be open from {{ rally.period_str }}.
+{% if rally %}
+  <h4>{{ rally.name|escape }}</h4>
+  
+  {% if not rally.is_finished %}
+  <p>
+    {% if rally.is_in_progress %}
+      Rally is nog bezig, open vanaf {{ rally.period_str }}.
+    {% else %}
+      Rally zal open zijn vanaf {{ rally.period_str }}.
+    {% endif %}
+  </p>
   {% endif %}
-</p>
-{% endif %}
 
-{% if results %}
-  <table class="results">
-    {% for result in results %}
-      <tr>
-        <td>{{ result.pos_str }}</td>
-        <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
-        <td>{% if result.member_name %}{{ result.member_name|escape }}{% else %}{{ result.name|escape }}{% endif %}</td>
-        <td>{{ result.time_short }}</td>
-      </tr>
-    {% endfor %}
-  </table>
+  {% if results %}
+    <table class="results">
+      {% for result in results %}
+        <tr>
+          <td>{{ result.pos_str }}</td>
+          <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
+          <td>{% if result.member_name %}{{ result.member_name|escape }}{% else %}{{ result.name|escape }}{% endif %}</td>
+          <td>{{ result.time_short }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>Geen resultaten beschikbaar.</p>
+  {% endif %}
+
 {% else %}
-  <p>No results available.</p>
+  <p>Niet beschikbaar.</p>
 {% endif %}
 
 {% endblock %}
