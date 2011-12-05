@@ -571,7 +571,7 @@ def race_checks():
             if driver:
                 m = re.search('(\d+)', driver)
                 if m:
-                    return int(m.group(1))
+                    return m.group(1)
             return None
         rally, checks = result
         drivers = checks.split('/')
