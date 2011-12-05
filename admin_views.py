@@ -110,11 +110,11 @@ class CheckRacesHandler(webapp.RequestHandler):
         import plugin.rsrbr_2011
         race_checks = plugin.rsrbr_2011.race_checks()
         url, checks = race_checks
-        #testing: checks.append(('Hellendoorn', [1972]))
+        #testing: checks.append(('Hellendoorn', ['1972']))
         if checks:
             members = models.Member.all().filter('rsrbr_id !=', '')
             if members:
-                member_map = dict([(int(member.rsrbr_id), member) for member in members])
+                member_map = dict([(member.rsrbr_id, member) for member in members])
                 for check in checks:
                     rally, nrs = check
                     for nr in nrs:
