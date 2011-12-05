@@ -394,7 +394,8 @@ class TeamCup(MyModel):
         self.rallies = rallies
    
     def create_bar_chart(self):
-        count = max(map(lambda tr: len(tr.member_results()), self.standings))
+        lengths = map(lambda tr: len(tr.member_results()), self.standings)
+        count = max(lengths) if lengths else 0
         def create_item(tr):
             mrs = tr.member_results()
             points = map(lambda mr: mr.points, mrs)
