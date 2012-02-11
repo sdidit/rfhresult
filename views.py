@@ -237,13 +237,6 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
             except ValueError:
                 num = 0
             standings = ctx.top_n_standings(num)
-            if not standings:
-                # quick fix for 2011 result
-                standings = [{'pos_str': u"1.", "member_name": u"Jaco Hellinga", "points": 408, "country": u"nl"},
-                             {'pos_str': u"2.", "member_name": u"René Smit", "points": 342, "country": u"nl"},
-                             {'pos_str': u"3.", "member_name": u"Stefijn Kerkhoff", "points": 324, "country": u"nl"},
-                             {'pos_str': u"4.", "member_name": u"Robin Smit", "points": 319, "country": u"nl"},
-                             {'pos_str': u"5.", "member_name": u"Jip van der Veer", "points": 299, "country": u"nl"}][:num]
             self.response.out.write(template.render(
                 settings.template_path('mijnrally/champ_top_standings.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
