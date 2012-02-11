@@ -7,7 +7,7 @@ import time_util
 from models import Result, Roadbook, RoadbookStage
 from google.appengine.api import memcache
 
-domain = 'xi.rallyesim.com'
+domain = 'xii.rallyesim.com'
 
 url_base = 'http://' + domain + '/'
 
