@@ -107,8 +107,8 @@ class FlushCacheHandler(webapp.RequestHandler):
 
 class CheckRacesHandler(webapp.RequestHandler):
     def get(self):
-        import plugin.rsrbr_2011
-        race_checks = plugin.rsrbr_2011.race_checks()
+        import plugin.rsrbr_2012
+        race_checks = plugin.rsrbr_2012.race_checks()
         url, checks = race_checks
         #testing: checks.append(('Hellendoorn', ['1972']))
         if checks:
