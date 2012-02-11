@@ -425,6 +425,7 @@ class Champ(MyModel):
     points_system = db.StringProperty(required = True, choices = ALL_POINTS_SYSTEMS, default = 'KNAF2010')
     fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
+    registered_drivers_only = db.BooleanProperty(default = True)
     team_cup = db.ReferenceProperty(TeamCup)
     roadbook_publication_days = db.IntegerProperty(default = DEFAULT_ROADBOOK_PUBLICATION_DAYS)
     weather_forecast_days = db.IntegerProperty(default = DEFAULT_WEATHER_FORECAST_DAYS)
@@ -530,20 +531,10 @@ class Champ(MyModel):
     def process_results(self, results, flt, cls = None, date = None):
         # result filtering is always done, also on imported results stored in the database
 
-        if cls:
-            # filter on car class
-            results = filter(lambda result: cls == result.car_class, results)
-
-        filtered = flt != 0
-        if filtered:
-            # filter on our own registered drivers
-            plugin_ids = self.participant_plugin_ids(date)
-            results = filter(lambda result: result.plugin_id in plugin_ids, results)
-
-        # exclude drivers on blacklist
-        blacklist = self.blacklisted_plugin_ids()
-        if blacklist:
-            results = filter(lambda result: result.plugin_id not in blacklist, results)
+        results = self.filter_results_on_car_class(results, cls)
+        if flt:
+            results = self.filter_results_on_registered_drivers(results, date)
+        results = self.filter_results_on_blacklisted_drivers(results)
 
         for result in results:
             driver = self.get_driver(result.plugin_id)
@@ -564,6 +555,26 @@ class Champ(MyModel):
                 result.car = self.fixed_car or ''
 
         return results and self._calc_result_points(list(results))
+
+    def filter_results_on_car_class(self, results, cls):
+        if cls:
+            results = filter(lambda result: cls == result.car_class, results)
+        return results
+
+    def filter_results_on_registered_drivers(self, results, date):
+        plugin_ids = self.participant_plugin_ids(date)
+        return filter(lambda result: result.plugin_id in plugin_ids, results)
+
+    def filter_results_on_blacklisted_drivers(self, results):
+        blacklist = self.blacklisted_plugin_ids()
+        if blacklist:
+            results = filter(lambda result: result.plugin_id not in blacklist, results)
+        return results
+
+    def prepare_results_for_import(self, results, rally):
+        if self.registered_drivers_only:
+            results = self.filter_results_on_registered_drivers(results, rally.end_date)
+        return results
 
     def _get_standings_cache(self, cls, flt):
         return self.standingscache_set.filter('cls', cls or '').filter('flt', flt).get()
@@ -979,6 +990,7 @@ class Rally(MyModel):
         return map(RawResult.get_result, list(results))
 
     def import_results(self, stage_nr, results):
+        results = self.prepare_results_for_import(results)
         result_map = {}
         for obj in self.rawresult_set.filter('stage', stage_nr):
             result_map[obj.plugin_id] = obj
@@ -992,6 +1004,7 @@ class Rally(MyModel):
             self.put()
 
     def reimport_overall_results(self, results):
+        results = self.prepare_results_for_import(results)
         for obj in self.rawresult_set.filter('stage', 0):
             obj.delete()
         for result in results:
@@ -1000,7 +1013,10 @@ class Rally(MyModel):
         if 0 not in self.imported_results:
             self.imported_results.append(0)
             self.put()
-        
+
+    def prepare_results_for_import(self, results):
+        return self.champ.prepare_results_for_import(results, self)
+
     def clear_overall_results(self):
         self.clear_stage_results(0)
             
