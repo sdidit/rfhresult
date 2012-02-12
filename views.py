@@ -257,12 +257,13 @@ class ChampDriversHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
         ctx = make_context(self.request, champ)
+        drivers = champ.participants(cls = ctx.cls)
         self.response.out.write(template.render(
             settings.template_path('champ_drivers.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
                 'filters': (models.FILTER_RFH,), # override with only RFH filter
                 'rallies': champ.rallies(),
-                'drivers': champ.participants(cls = ctx.cls).order('plugin_id'),
+                'drivers': drivers,
             })))
 
 class ChampResultsHandler(webapp.RequestHandler):

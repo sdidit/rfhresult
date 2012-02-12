@@ -484,12 +484,15 @@ class Champ(MyModel):
         return cls == 'Criterium' or cls in self.car_classes
 
     def participants(self, date = None, cls = None):
-        drivers = self.driver_set.filter('active', True)
+        drivers = self.driver_set.filter('active', True).order('plugin_id')
+        # todo: use filter and update database with non-None dates
+        # drivers.filter('start_date <=', date)
         if cls:
-            drivers.filter('car_class', cls)
+            if cls == 'Criterium':
+                drivers = filter(lambda d: str(d.car_class) in CRITERIUM_CLASSES, drivers)
+            else:
+                drivers = filter(lambda d: str(d.car_class) == cls, drivers)
         if date:
-            # todo: use filter and update database with non-None dates
-            # drivers.filter('start_date <=', date)
             drivers = filter(lambda d: not d.start_date or d.start_date <= date, drivers)
         return drivers
 

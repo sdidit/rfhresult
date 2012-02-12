@@ -43,9 +43,9 @@
 <p class="navsub">
 <a href="/champ/{{ champ.key }}/?class={{ class }}&amp;filter={{ filter }}"><b>Standings</b></a>
 &nbsp;&nbsp;&nbsp;<a href="/champ/{{ champ.key }}/results/?class={{ class }}&amp;filter={{ filter }}"><b>Results</b></a>
-{% ifequal filter 1 %}
+{% if rfh %}
 &nbsp;&nbsp;&nbsp;<a href="/champ/{{ champ.key }}/drivers/?class={{ class }}&amp;filter={{ filter }}"><b>Participants</b></a>
-{% endifequal %}
+{% endif %}
 </p>
 
 {% block champ_sub %}

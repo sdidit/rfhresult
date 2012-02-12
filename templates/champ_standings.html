@@ -17,7 +17,7 @@
         <img src="/images/flags/{{ d.country }}.gif" alt="{{ d.country }}"/>
         <font size="+1">
         {% if d.member_name %}
-          {% if filter %}
+          {% if rfh %}
             {{ d.member_name|escape }}
           {% else %}
             <b>{{ d.member_name|escape }}</b>

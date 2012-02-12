@@ -138,6 +138,7 @@ class Context(object):
         p = {}
         p['class'] = self.cls
         p['filter'] = self.flt
+        p['rfh'] = self.is_filtered()
         if self.champ is not None:
             p['champ'] = self.champ
             if self.rally is not None:
@@ -153,7 +154,7 @@ class Context(object):
         return self.stage == 0
     
     def is_filtered(self):
-        return self.flt != 0
+        return self.flt != 0 or self.champ is not None and self.champ.registered_drivers_only
     
     def is_all_classes(self):
         return not self.cls
