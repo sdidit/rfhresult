@@ -11,8 +11,8 @@ import time_util
 import tools
 import charts
 
-ALL_CLASSES = ('A8W-12', 'A8W-11', 'A8', 'S2000', 'R3', 'A7', 'R2', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1', 'GT', 'VH', 'Group_H')
-CRITERIUM_CLASSES = set(['A8', 'R3', 'A7', 'R2', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1'])
+ALL_CLASSES = ('A8W-12', 'A8W-11', 'A8W', 'A8', 'S2000', 'R3', 'A7', 'R2', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1', 'GT', 'VH', 'Group_H')
+CRITERIUM_CLASSES = ['A8', 'R3', 'A7', 'R2', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1']
 
 CLASS_FACTORS = {} #'A8': 0.75, 'A7': 0.9, 'S2': 0.9, 'N4': 0.9}
 
@@ -424,6 +424,7 @@ class Champ(MyModel):
     plugin_version = db.StringProperty(required = True, choices = ALL_PLUGIN_VERSIONS, default = '2011')
     championship_type = db.StringProperty(required = True, choices = ALL_CHAMP_TYPES, default = 'Official')
     car_classes = db.StringListProperty(default = ALL_CLASSES)
+    result_classes = db.StringListProperty(default = ('Criterium', 'A8W-11', 'A8W+A8', 'S2000', 'R3', 'N4', 'A7', 'A6'))
     points_system = db.StringProperty(required = True, choices = ALL_POINTS_SYSTEMS, default = 'KNAF2010')
     fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
@@ -480,18 +481,24 @@ class Champ(MyModel):
     def has_any_bonus(self):
         return self.bonus_for_start or self.bonus_for_finish or self.bonus_for_most_wins
     
-    def is_class_allowed(self, cls):
-        return cls == 'Criterium' or cls in self.car_classes
+    def is_car_class_allowed(self, cls):
+        return cls in self.car_classes
+
+    def is_valid_result_class(self, cls):
+        return cls in self.result_classes
+
+    def result_class_to_classes(self, cls):
+        if cls == 'Criterium':
+            return CRITERIUM_CLASSES
+        return cls.split('+')
 
     def participants(self, date = None, cls = None):
         drivers = self.driver_set.filter('active', True).order('plugin_id')
         # todo: use filter and update database with non-None dates
         # drivers.filter('start_date <=', date)
         if cls:
-            if cls == 'Criterium':
-                drivers = filter(lambda d: str(d.car_class) in CRITERIUM_CLASSES, drivers)
-            else:
-                drivers = filter(lambda d: str(d.car_class) == cls, drivers)
+            c = set(self.result_class_to_classes(cls))
+            drivers = filter(lambda d: d.car_class in c, drivers)
         if date:
             drivers = filter(lambda d: not d.start_date or d.start_date <= date, drivers)
         return drivers
@@ -566,10 +573,8 @@ class Champ(MyModel):
 
     def filter_results_on_car_class(self, results, cls):
         if cls:
-            if cls == 'Criterium':
-                results = filter(lambda result: result.car_class in CRITERIUM_CLASSES, results)
-            else:
-                results = filter(lambda result: result.car_class == cls, results)
+            c = set(self.result_class_to_classes(cls))
+            results = filter(lambda result: result.car_class in c, results)
         return results
 
     def filter_results_on_registered_drivers(self, results, date):

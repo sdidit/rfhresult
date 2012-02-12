@@ -95,7 +95,7 @@ class DriverForm(djangoforms.ModelForm):
         if already_exists(obj, self.instance):
             raise ValidationError('A driver with this plugin id already exists')
         car_class = self.clean_data['car_class']
-        if not car_class in champ.car_classes:
+        if not champ.is_car_class_allowed(car_class):
             raise ValidationError('Car class %s not allowed in this championship' % car_class)
         return self.clean_data
 
