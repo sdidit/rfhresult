@@ -3,7 +3,7 @@
 {% block champ_sub %}
 {{ block.super }}
 
-<h2>{% if champ.closed %}Final {% endif %}{% if class %}{{ class }}{% else %}Overall{% endif %} Standings</h2>
+<h2>{% if champ.closed %}Final {% endif %}{% if class %}{{ class|escape }}{% else %}Overall{% endif %} Standings</h2>
 {% if top3 %}
   <table class="top3">
     <tr>
@@ -53,7 +53,7 @@
       <th colspan="2">Name</th>
       {% for rally in rallies %}
         {% if rally.is_finished %}<th class="past">{% else %}<th class="future">{% endif %}
-        <a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}">{{ forloop.counter }}{% if rally.short_name %}<br/>{{ rally.short_name }}{% endif %}</a></th>
+        <a href="/rally/{{ rally.key }}/results/?class={{ class|urlencode }}&amp;filter={{ filter }}">{{ forloop.counter }}{% if rally.short_name %}<br/>{{ rally.short_name }}{% endif %}</a></th>
       {% endfor %}
       <th>Total</th>
     </tr>

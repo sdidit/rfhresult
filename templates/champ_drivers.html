@@ -3,7 +3,7 @@
 {% block champ_sub %}
 {{ block.super }}
 
-<h2>{% if class %}{{ class }} participants{% else %}Participants{% endif %}</h2>
+<h2>{% if class %}{{ class|escape }} participants{% else %}Participants{% endif %}</h2>
 {% if drivers %}
 <table class="participants">
   <tr><th></th><th>ID</th><th colspan="2">Name</th><th>Class</th><th>Since</th></tr>

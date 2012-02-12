@@ -9,7 +9,7 @@
     {% ifequal flt.value filter %}
       <span class="navcur">{{ flt.name }}</span>
     {% else %}
-      <a href="?class={{ class }}&amp;stage={{ stage }}&amp;filter={{ flt.value }}">{{ flt.name }}</a>
+      <a href="?class={{ class|urlencode }}&amp;stage={{ stage }}&amp;filter={{ flt.value }}">{{ flt.name }}</a>
     {% endifequal %}
     {% if not forloop.last %}
       {% if forloop.first %}&nbsp;-&nbsp;{% else %}|{% endif %}

@@ -14,10 +14,10 @@
 </ul>
 
 {% if rally.show_provisional_results %}
-  <p><a href="/rally/{{ rally.key }}/prov_results/?class={{ class }}&amp;filter={{ filter }}">Provisional result</a></p>
+  <p><a href="/rally/{{ rally.key }}/prov_results/?class={{ class|urlencode }}&amp;filter={{ filter }}">Provisional result</a></p>
 {% endif %}
 {% if rally.is_finished %}
-  <p><a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}">Overall result</a></p>
+  <p><a href="/rally/{{ rally.key }}/results/?class={{ class|urlencode }}&amp;filter={{ filter }}">Overall result</a></p>
 {% endif %}
 
 <table border="0">
@@ -36,7 +36,7 @@
       {% endif %}
     {% endif %}
     <tr class="row3">
-      <td><a href="/rally/{{ rally.key }}/results/?class={{ class }}&amp;filter={{ filter }}&amp;stage={{ forloop.counter }}">SS{{ forloop.counter }}</a></td>
+      <td><a href="/rally/{{ rally.key }}/results/?class={{ class|urlencode }}&amp;filter={{ filter }}&amp;stage={{ forloop.counter }}">SS{{ forloop.counter }}</a></td>
       <td>{{ stage.name|escape }}</td>
       {% comment %}<td><a href="/rank/stage/{{ stage.key }}/">{{ stage.rbr_name|escape }}</a></td>{% endcomment %}
       <td>{{ stage.rbr_name|escape }}</td>
