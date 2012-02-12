@@ -12,7 +12,7 @@ import tools
 import charts
 
 ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'S2', 'N4', 'N3', 'N2', 'N1', 'GT10', 'Group_H')
-CLASS_FACTORS = {'A8': 0.75, 'A7': 0.9, 'S2': 0.9, 'N4': 0.9}
+CLASS_FACTORS = {} #'A8': 0.75, 'A7': 0.9, 'S2': 0.9, 'N4': 0.9}
 
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'bb', 'be', 'bg', 'br', 'ca', 'ch', 'co', 'cr', 'ct', 'cz', 'de', 'dk', 'ec', 'ee',
                  'es', 'fi', 'fr', 'gr', 'hr', 'hu', 'il', 'ir', 'it', 'jm', 'lk', 'lt', 'lv',
