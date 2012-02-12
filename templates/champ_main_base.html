@@ -26,6 +26,12 @@
   {% else %}
     <span class="navcur">All</span>
   {% endif %}
+  |
+  {% ifequal "Criterium" class %}
+    <span class="navcur">Criterium</span>
+  {% else %}
+    <a href="?class=Criterium&amp;stage={{ stage }}&amp;filter={{ filter }}">Criterium</a>
+  {% endifequal %}
   {% for cls in champ.car_classes %}
     {% if forloop.first %}&nbsp;-&nbsp;{% else %}|{% endif %}
     {% ifequal cls class %}

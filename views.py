@@ -37,7 +37,7 @@ def send_xmpp_message(msg):
 
 def make_context(request, champ = None, rally = None):
     cls = request.get('class')
-    if cls and champ and not cls in champ.car_classes:
+    if cls and champ and not champ.is_class_allowed(cls):
         cls = None
     flt = request.get('filter')
     try:

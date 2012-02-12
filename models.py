@@ -11,7 +11,9 @@ import time_util
 import tools
 import charts
 
-ALL_CLASSES = ('A8', 'A7', 'A6', 'A5', 'S2', 'N4', 'N3', 'N2', 'N1', 'GT10', 'Group_H')
+ALL_CLASSES = ('A8W-12', 'A8W-11', 'A8', 'S2000', 'R3', 'A7', 'R2', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1', 'GT', 'VH', 'Group_H')
+CRITERIUM_CLASSES = set(['A8', 'R3', 'A7', 'R2', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1'])
+
 CLASS_FACTORS = {} #'A8': 0.75, 'A7': 0.9, 'S2': 0.9, 'N4': 0.9}
 
 ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'bb', 'be', 'bg', 'br', 'ca', 'ch', 'co', 'cr', 'ct', 'cz', 'de', 'dk', 'ec', 'ee',
@@ -478,6 +480,9 @@ class Champ(MyModel):
     def has_any_bonus(self):
         return self.bonus_for_start or self.bonus_for_finish or self.bonus_for_most_wins
     
+    def is_class_allowed(self, cls):
+        return cls == 'Criterium' or cls in self.car_classes
+
     def participants(self, date = None, cls = None):
         drivers = self.driver_set.filter('active', True)
         if cls:
@@ -558,7 +563,10 @@ class Champ(MyModel):
 
     def filter_results_on_car_class(self, results, cls):
         if cls:
-            results = filter(lambda result: cls == result.car_class, results)
+            if cls == 'Criterium':
+                results = filter(lambda result: result.car_class in CRITERIUM_CLASSES, results)
+            else:
+                results = filter(lambda result: result.car_class == cls, results)
         return results
 
     def filter_results_on_registered_drivers(self, results, date):
