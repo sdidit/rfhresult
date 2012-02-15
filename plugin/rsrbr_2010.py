@@ -170,6 +170,9 @@ def official_results(name, ss = 0):
         #logging.exception('Could not get results', e)
         return ()
 
+def full_results_url(name, ss = 0):
+    return None
+
 def express_results(name, ss = 0):
     if ss == 0:
         def convert_rally(result):

@@ -4,8 +4,12 @@ import logging
 import re
 import datetime
 import time_util
-from models import Result, Roadbook, RoadbookStage
+from google.appengine.api import urlfetch
 from google.appengine.api import memcache
+from models import Result, Roadbook, RoadbookStage
+
+
+TIMEOUT_SECS = 60
 
 domain = 'xii.rallyesim.com'
 
@@ -33,7 +37,7 @@ public_stage_url         = url_base + 'public_live.asp'
 # -----------------------------------------------------------------------------------------#
 
 # temporarily get express rally results from here, else we get a timeout
-tmp_rally_url = 'http://www.xs4all.nl/~rsdi/rfh/2012/'
+tmp_rally_url = None #'http://www.xs4all.nl/~rsdi/rfh/2012/'
 
 
 
@@ -89,7 +93,10 @@ country_to_code = {
     'csr': 'cr',
     }
 
-
+def fetch(url, data = None):
+    if data:
+        url += '?' + data
+    return urlfetch.fetch(url, deadline = TIMEOUT_SECS)
 
 def _decode(s):
     return s.decode('latin-1')
@@ -190,6 +197,15 @@ def official_results(name, ss = 0):
         logging.exception('Could not get results')
         return ()
 
+def full_results_url(name, ss = 0):
+    return express_url(name, ss)
+
+def express_url(name, ss = 0):
+    stage = str(ss) if ss else 'All'
+    params = { 'cmbNumero': name, 'cmbNumber': stage, 'cmbAfter': 'All', 'Submit': 'Send' }
+    return rally_express_url + '?' + urllib.urlencode(params)
+
+    
 def express_results(name, ss = 0):
     if ss == 0:
         def convert_rally(result):
@@ -201,8 +217,6 @@ def express_results(name, ss = 0):
                           0, parse_official_status(status))
 
         convert = convert_rally
-        stage = 'All'
-        suffix = ''
         # plugin_id, country/name, car, group, class, time
         regex = re.compile( \
             '<tr .*>\s*' + \
@@ -226,8 +240,6 @@ def express_results(name, ss = 0):
                           0, parse_status(status))
 
         convert = convert_stage
-        stage = str(ss)
-        suffix = ' SS' + stage
         # plugin_id, country/name, car, group, class, split1, split2, time, diff first, diff prev, status
         regex = re.compile( \
             '<tr .*>\s*' + \
@@ -243,17 +255,22 @@ def express_results(name, ss = 0):
             '<td .*>\s*.*</td>\s*' + \
             '<td .*>\s*.*</td>\s*' + \
             '<td .*>\s*([\w ]+)</font></td>')
-    params = { 'cmbNumero': name, 'cmbNumber': stage, 'cmbAfter': 'All', 'Submit': 'Send' }
+    
     try:
         content = ()
         if ss == 0 and tmp_rally_url:
             # use different url for now
             try:
+                suffix = (' SS' + str(ss)) if ss else ''
                 content = urllib2.urlopen(tmp_rally_url + urllib.quote(name + suffix) + '.html').read()
             except Exception, e:
                 logging.exception('Could not get results from tmp url: ' + str(e))
         if not content:
-            content = urllib2.urlopen(rally_express_url, data = urllib.urlencode(params)).read()
+            result = fetch(express_url(name, ss))
+            if result.status_code != 200:
+                logging.error('Could not get results: http error ' + str(result.status_code))
+                return ()
+            content = result.content
         results = regex.findall(content)
         logging.info('Results length = ' + str(len(results))) 
         return map(convert, results)

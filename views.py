@@ -300,6 +300,7 @@ class RallyResultsHandler(webapp.RequestHandler):
                     'results': ctx.cached_results(),
                     'team_results': ctx.team_results(),
                     'provisional': False,
+                    'full_results_url': ctx.full_results_url(),
                 })))
         except DeadlineExceededError:
             self.response.clear()

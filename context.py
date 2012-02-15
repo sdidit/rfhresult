@@ -455,6 +455,9 @@ class Context(object):
             self._calc_bonus_points(results)
         return results
 
+    def full_results_url(self):
+        return PLUGINS[self.champ.get_plugin_name()].full_results_url(self.rally.get_import_name(), self.stage)
+
     def live_results(self):
         if self.rally.are_live_results_available():
             raw_results = PLUGINS[self.champ.get_plugin_name()].live_results(self.rally, self.stage)

@@ -145,6 +145,10 @@
   </table>
   <p>{{ results|length }} driver{{ results|length|pluralize }} accounted for.</p>
   
+  {% if full_results_url %}
+  <p><a href="{{ full_results_url }}" target=_blank>Full results</a> on {{ champ.plugin|escape }}.</p>
+  {% endif %}
+  
   {% if team_results %}
     <h2>{{ champ.team_cup.name|escape }} results</h2>
     <table class="result">
