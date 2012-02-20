@@ -24,7 +24,7 @@ ALL_PLUGINS            = ('RSRBR', 'RBRTM', 'RSFHU')
 ALL_PLUGIN_VERSIONS    = ('2010', '2011', '2012')
 ALL_CHAMP_TYPES        = ('Official', 'Unofficial', 'Public')
 ALL_CHAMP_VISIBILITIES = ('Hidden', 'Archived', 'Visible')
-ALL_POINTS_SYSTEMS     = ('KNAF2009', 'KNAF2010', 'KNAF2011', 'WRC2011')
+ALL_POINTS_SYSTEMS     = ('KNAF2009', 'KNAF2010', 'KNAF2011', 'WRC2011', 'CHALLENGE')
 RESULT_TYPES           = ('Best', 'First', 'Last')
 RESULT_STATES          = ('Finished', 'Retired', 'Skipped', 'In progress')
  
@@ -85,12 +85,19 @@ class WRC2011PointsSystem(PointsSystem):
     def points(self, pos):
         return self._points(pos, self.p, 0)
 
+class ChallengePointsSystem(PointsSystem):
+    p = range(10, 0, -1)
+    
+    def points(self, pos):
+        return self._points(pos, self.p, 0)
+    
 PointsSystemMap = {
-    'Empty'   : PointsSystem(),
-    'KNAF2009': KNAF2009PointsSystem(),
-    'KNAF2010': KNAF2010PointsSystem(),
-    'KNAF2011': KNAF2011PointsSystem(),
-    'WRC2011':  WRC2011PointsSystem(),
+    'Empty'   :  PointsSystem(),
+    'KNAF2009':  KNAF2009PointsSystem(),
+    'KNAF2010':  KNAF2010PointsSystem(),
+    'KNAF2011':  KNAF2011PointsSystem(),
+    'WRC2011':   WRC2011PointsSystem(),
+    'CHALLENGE': ChallengePointsSystem(),
 }
 
 
@@ -423,11 +430,11 @@ class TeamCup(MyModel):
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
-    plugin_version = db.StringProperty(required = True, choices = ALL_PLUGIN_VERSIONS, default = '2011')
+    plugin_version = db.StringProperty(required = True, choices = ALL_PLUGIN_VERSIONS, default = '2012')
     championship_type = db.StringProperty(required = True, choices = ALL_CHAMP_TYPES, default = 'Official')
     car_classes = db.StringListProperty(default = ALL_CLASSES)
     result_classes = db.StringListProperty(default = ('Criterium', 'A8W-11', 'A8W+A8', 'S2000', 'R3', 'N4', 'A7', 'A6'))
-    points_system = db.StringProperty(required = True, choices = ALL_POINTS_SYSTEMS, default = 'KNAF2010')
+    points_system = db.StringProperty(required = True, choices = ALL_POINTS_SYSTEMS, default = 'WRC2011')
     fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
     registered_drivers_only = db.BooleanProperty(default = True)
