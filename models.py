@@ -309,6 +309,8 @@ class Member(MyModel):
     def delete(self):
         for driver in self.driver_set:
             driver.delete()
+        for team_member in self.teammember_set:
+            team_member.delete()
         super(Member, self).delete()
 
     def team(self):
