@@ -456,7 +456,7 @@ class Context(object):
         return results
 
     def full_results_url(self):
-        return PLUGINS[self.champ.get_plugin_name()].full_results_url(self.rally.get_import_name(), self.stage)
+        return self.champ.is_unofficial() and PLUGINS[self.champ.get_plugin_name()].full_results_url(self.rally.get_import_name(), self.stage)
 
     def live_results(self):
         if self.rally.are_live_results_available():
