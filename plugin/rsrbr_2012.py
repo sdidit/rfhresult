@@ -321,7 +321,7 @@ def single_public_stage_result(rally, session, ss):
         '<td .*>.+</td>\s*' + \
         '<td .*>.+<b>(\d+)</b>.+</td>\s*' + \
         '<td .*>.+<b><img src=.*/(\w+)\.jpg .*> (.+)</b>.+</td>\s*' + \
-        '<td .*>.+ size="1">(.+) - (.+)&nbsp;\s*</font></td>\s*' + \
+        '<td .*>.+ size="1">(.*) ?- ?(.*)&nbsp;\s*</font></td>\s*' + \
         '<td .*>.+ size="1">(.+)&nbsp;\s*</font></td>\s*' + \
         '<td .*>.+ size="1">\s*([\d:\.]*)&nbsp;</font></td>\s*' + \
         '<td .*>.+ size="1">\s*([\d:\.]*)&nbsp;</font></td>\s*' + \
