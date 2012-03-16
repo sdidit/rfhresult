@@ -18,7 +18,7 @@ url_base = 'http://' + domain + '/'
 news_url                 = url_base + 'mod_view.asp' # pass id for specific news item, no id for latest, id=0 for empty (news selector combobox only)
 
 rally_express_url        = url_base + 'results_express.asp'
-rally_official_url       = url_base + 'classement.asp'    #http://x.rallyesim.com/classement.asp?rallye=Tank_S_Rally&where=&order=temps%20ASC
+rally_official_url       = url_base + 'results_rank_rally.asp'    #http://xii.rallyesim.com/results_rank_rally.asp?rallye=Tank_S_Rally&order=temps%20ASC
 rally_official_stage_url = url_base + 'classement_es.asp' #http://x.rallyesim.com/classement_es.asp?rallye=Tank_S_Rally&stage=1&order=
 rally_live_url           = url_base + 'classement_live.asp'
 rally_live_stage_url     = url_base + 'live.asp'
@@ -111,6 +111,16 @@ def parse_car_class(pack, car):
             return pack + '-12'
     return pack_to_class.get(pack) or _decode(pack[:2])
 
+def parse_official_car_class(pack, car):
+    if pack == 'A8W-11':
+        return pack
+    if pack == 'A8' and car:
+        if car in wrc2012_cars or car.endswith('2012'):
+            return 'A8W-12'
+        if 'WRC' in car:
+            return 'A8W'
+    return pack_to_class.get(pack) or _decode(pack[:2])
+
 def parse_country(country):
     return country_to_code.get(country) or _decode(country[:2])
 
@@ -139,32 +149,30 @@ def official_results(name, ss = 0):
     n = name.replace(' ', '_')
     if ss == 0:
         def convert_rally(result):
-            plugin_id, country, name, car, group, cls, time, status = result
-            pack = group + cls
+            plugin_id, country, name, car, pack, time, status = result
             car = _decode(car)
-            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack, car), car,
+            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_official_car_class(pack, car), car,
                           time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time),
                           0, parse_official_status(status))
 
         convert = convert_rally
         url = '%s?rallye=%s&where=&order=%s' % (rally_official_url, n, urllib.quote('temps ASC'))
-        # plugin_id, country/name, car, group, class, time
+        # plugin_id, country/name, car, pack, time
         regex = re.compile( \
-            '<tr >\s*' + \
-            '<td .*</td>\s*' + \
-            '<td .*<b>(\d+)</b></font></td>\s*' + \
-            '<td .*<b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' + \
-            '<td .*>\s*<font .*>\s*<a .*</td>\s*' + \
-            '<td .* size="1">(.*)&nbsp;</font></td>\s*' + \
-            '<td .* size="1">(.+)&nbsp;</font></td>\s*' + \
-            '<td .* size="1">(.+)&nbsp;</font></td>\s*' + \
-            '<td .* size="1"><b>\s*([0-9:\.]+)(?:</b>)?\s*</font></td>\s*' + \
-            '<td .*>\s*<font .*>\s*.*\s*</font></td>\s*' + \
-            '<td .*>\s*.*\s*.*</td>\s*' + \
-            '<td .*</td>\s*' + \
-            '<td .*</td>\s*' + \
-            '<td .*</td>\s*' + \
-            '<td .* size="1">(.+)</font></td>')
+                '<tr .*>\s*' + \
+                '<td .*</td>\s*' + \
+                '<td .*<b>(\d+)</b>&nbsp;</font></td>\s*' + \
+                '<td .*<b><img src=.*/(\w+)\.jpg .*> (.+)</b></font><br><font color="#000000" size="1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(.+)</font></td>\s*' + \
+                '<td .*>\s*.*\s*</font></td>\s*' + \
+                '<td .*>\s*.*\s*</font></td>\s*' + \
+                '<td .* size="1"><b>(.+)</b>\s*.*\\s*</font></td>\s*' + \
+                '<td .*class="blackredlink">([0-9:\.]+)</a>.*</td>\s*' + \
+                '<td .*&nbsp;\s*.*</td>\s*' + \
+                '<td .*&nbsp;\s*.*</td>\s*' + \
+                '<td .*</td>\s*' + \
+                '<td .*</td>\s*' + \
+                '<td .*</td>\s*' + \
+                '<td .* size="1">(.+)<.*</td>')
     else:
         # plugin_id, country/name, mod/pack, car, split1, split2, time
         def convert_stage(result):
@@ -190,7 +198,12 @@ def official_results(name, ss = 0):
             '<td align="center" nowrap class="filets">\s*<font size="1">([\d:\.]+)&nbsp;\s*</font></td>\s*' + \
             '<td align="center" nowrap class="filets"><font size="1"><b>([\d:\.]+)\s*&nbsp;</b></font></td>')
     try:
-        content = urllib2.urlopen(url).read()
+        result = fetch(url)
+        if result.status_code != 200:
+            logging.error('Could not get results: http error ' + str(result.status_code))
+            return ()
+        content = result.content
+#        content = urllib2.urlopen(url).read()
         results = map(convert, regex.findall(content))
         memcache.add(key, len(results) > 0, 300)
         return results

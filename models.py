@@ -130,11 +130,11 @@ class Result(object):
         self.car = car
         self.t3 = t3
         self.session = session
+        self.status = status if 0 <= status < len(RESULT_STATES) else 0
         
         # stage result only
         self.t1 = t1
         self.t2 = t2
-        self.status = status if 0 <= status < len(RESULT_STATES) else 0
         
         # overall result only
         self.presence_bonus = 0
@@ -175,7 +175,9 @@ class Result(object):
         return time_util.format_time_short(self.t3)
     
     def total_points(self):
-        return self.points + self.presence_bonus + self.finish_bonus + self.most_wins_bonus
+        # no points if DNF
+        points = self.points if not self.status else 0
+        return points + self.presence_bonus + self.finish_bonus + self.most_wins_bonus
 
     def team_points(self):
         points = self.total_points()
@@ -197,13 +199,15 @@ class Result(object):
         return time_util.format_diff_time(self.diff_prev)
     
     def __cmp__(self, r):
-        c = self.t3 - r.t3
+        c = r.status - self.status
         if not c:
-            c = self.t2 - r.t2
+            c = self.t3 - r.t3
             if not c:
-                c = self.t1 - r.t1
+                c = self.t2 - r.t2
                 if not c:
-                    return cmp(self.name, r.name)
+                    c = self.t1 - r.t1
+                    if not c:
+                        c = cmp(self.name, r.name)
         return c
 
     def csv_values(self):
@@ -560,6 +564,7 @@ class Champ(MyModel):
             results = self.filter_results_on_registered_drivers(results, date)
         results = self.filter_results_on_blacklisted_drivers(results)
 
+        #results = sorted(list(results)) #, lambda r1, r2: r2.status - r1.status or r1.t3 - r2.t3)
         for result in results:
             driver = self.get_driver(result.plugin_id)
             if driver is not None:
