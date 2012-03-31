@@ -411,10 +411,11 @@ class XMLChampStandingsHandler(webapp.RequestHandler):
         out.write('<champ name="' + champ.name + '">\n')
         out.write('  <standings>\n')
         for standing in standings:
-            pos, name, country, points = standing
+            pos, name, member_name, country, points = standing
             out.write('    <entry>\n')
             out.write('      <pos>' + pos + '</pos>\n')
             out.write('      <name>' + name + '</name>\n')
+            out.write('      <member_name>' + member_name + '</member_name>\n')
             out.write('      <country>' + country + '</country>\n')
             out.write('      <points>' + str(points) + '</points>\n')
             out.write('    </entry>\n')

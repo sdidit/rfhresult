@@ -273,7 +273,7 @@ class Context(object):
                  'points': ds.total} for ds in standings]
         
     def xml_standings(self):
-        return [(ds.pos_str(), ds.name, ds.country, ds.total) for ds in self.cached_standings()]
+        return [(ds.pos_str(), ds.name, ds.member_name, ds.country, ds.total) for ds in self.cached_standings()]
 
     def standings_bar_chart(self):
         items = map(lambda ds: charts.ChartItem(ds.name, (ds.total,)), self.cached_standings()[:10])
