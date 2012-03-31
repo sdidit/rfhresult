@@ -489,12 +489,10 @@ class Context(object):
             pid = result.plugin_id
             dr = driver_map.get(pid)
             if dr:
-                finished_results = filter(lambda r: r.status == 0, dr.values())
+                finished_results = filter(models.Result.is_finished, dr.values())
                 result.finishes = len(finished_results)
                 if result.finishes == self.rally.stage_count:
                     result.finish_bonus = finish_bonus
-                else:
-                    result.status = 1
             driver_wins = most_wins.get(pid)
             if driver_wins is not None:
                 result.wins = driver_wins

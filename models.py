@@ -189,6 +189,9 @@ class Result(object):
     def status_str(self):
         return RESULT_STATES[self.status]
 
+    def is_finished(self):
+        return self.status == 0
+    
     def pos_str(self):
         return '%d%s' % (self.pos, '=' if self.same_as_previous else '.')
 
@@ -199,16 +202,11 @@ class Result(object):
         return time_util.format_diff_time(self.diff_prev)
     
     def __cmp__(self, r):
-        c = r.status - self.status
-        if not c:
-            c = self.t3 - r.t3
-            if not c:
-                c = self.t2 - r.t2
-                if not c:
-                    c = self.t1 - r.t1
-                    if not c:
-                        c = cmp(self.name, r.name)
-        return c
+        return cmp(self.status, r.status) or \
+               cmp(self.t3, r.t3) or \
+               cmp(self.t2, r.t2) or \
+               cmp(self.t1, r.t1) or \
+               cmp(self.name, r.name);
 
     def csv_values(self):
         return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time(), self.diff_first_str(), self.diff_prev_str())
@@ -564,7 +562,7 @@ class Champ(MyModel):
             results = self.filter_results_on_registered_drivers(results, date)
         results = self.filter_results_on_blacklisted_drivers(results)
 
-        #results = sorted(list(results)) #, lambda r1, r2: r2.status - r1.status or r1.t3 - r2.t3)
+        results = sorted(results)
         for result in results:
             driver = self.get_driver(result.plugin_id)
             if driver is not None:
@@ -583,7 +581,7 @@ class Champ(MyModel):
             if not result.car:
                 result.car = self.fixed_car or ''
 
-        return results and self._calc_result_points(list(results))
+        return results and self._calc_result_points(results)
 
     def filter_results_on_car_class(self, results, cls):
         if cls:
