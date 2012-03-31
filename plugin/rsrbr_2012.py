@@ -53,6 +53,7 @@ pack_to_class = {
     'RR1'      : 'R1', # does not exist?
     'RR2'      : 'R2',
     'RR3'      : 'R3',
+    'S2000'    : 'S2000',
     'S20004S'  : 'S2000',
     'N4S'      : 'S2000',
     'VHC0'     : 'VHC',
