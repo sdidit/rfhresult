@@ -143,6 +143,23 @@ class Result(object):
         self.finishes = 0
         self.wins = 0
         
+        # set later
+        self.member_name = ''
+        self.team = ''
+        
+    def from_driver(self, driver):
+        assert driver is None or isinstance(driver, Driver)
+        self.member_name = driver.member.name
+##        # change name to member name
+##        if filtered:
+##            self.name = driver.member.name
+##        elif self.name != driver.member.name:
+##            self.name += ' (%s)' % driver.member.name
+        self.team = driver.get_team_name()
+        # if no car class in result, get a default from driver
+        if not self.car_class:
+            self.car_class = driver.car_class
+        
     def calc_points(self, first, prev, points_system):
         # calculate diff to first, diff to prev, position and points
         # position will be equal to previous if diff to previous is zero
@@ -314,7 +331,7 @@ class Member(MyModel):
     rbrtm_id = db.StringProperty()
     rallysimfans_id = db.StringProperty()
     retired = db.BooleanProperty(default = False)
-
+    
     def delete(self):
         for driver in self.driver_set:
             driver.delete()
@@ -564,19 +581,11 @@ class Champ(MyModel):
 
         results = sorted(results)
         for result in results:
+            assert isinstance(result, Result)
             driver = self.get_driver(result.plugin_id)
             if driver is not None:
-                result.member_name = driver.member.name
-##                # change name to member name
-##                if filtered:
-##                    result.name = driver.member.name
-##                elif result.name != driver.member.name:
-##                    result.name += ' (%s)' % driver.member.name
-                # if no car class in result, get a default from driver
-                if not result.car_class:
-                    result.car_class = driver.car_class
-            else:
-                result.member_name = ''
+                assert isinstance(driver, Driver)
+                result.from_driver(driver)
             # if no car in result, use the fixed car
             if not result.car:
                 result.car = self.fixed_car or ''
@@ -706,6 +715,10 @@ class Driver(MyModel):
     def sdate_short_str(self):
         return time_util.format_date_short(self.start_date)
 
+    def get_team_name(self):
+        team = self.member.team()
+        return team.name if team else ''
+    
     def __unicode__(self):
         if self.member:
             return u'%s (%s)' % (self.plugin_id, unicode(self.member))

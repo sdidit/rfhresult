@@ -7,7 +7,7 @@
   <table class="standings">
   {% for d in standings %}
     <tr>
-      <td>{{ d.pos_str }}</td>
+      <td>{{ d.pos }}</td>
       <td><img src="/images/flags/{{ d.country }}.gif" alt="{{ d.country }}"/></td>
       <td>{% if d.member_name %}{{ d.member_name|escape }}{% else %}{{ d.name|escape }}{% endif %}</td>
       <td>{{ d.points }}</td>

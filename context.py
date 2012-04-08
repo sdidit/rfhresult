@@ -45,6 +45,7 @@ class DriverStandings(object):
         self.name = ''
         self.member_name = ''
         self.country = ''
+        self.team = ''
         self.same_as_previous = False
 
     def pos_str(self):
@@ -266,15 +267,13 @@ class Context(object):
         standings = self.cached_standings()
         if n:
             standings = standings[:n]
-        return [{'pos_str': ds.pos_str(),
+        return [{'pos': ds.pos_str(),
                  'name': ds.name,
                  'member_name': ds.member_name if hasattr(ds, 'member_name') else '',
+                 'team': ds.team,
                  'country': ds.country,
-                 'points': ds.total} for ds in standings]
+                 'points': str(ds.total)} for ds in standings]
         
-    def xml_standings(self):
-        return [(ds.pos_str(), ds.name, ds.member_name, ds.country, ds.total) for ds in self.cached_standings()]
-
     def standings_bar_chart(self):
         items = map(lambda ds: charts.ChartItem(ds.name, (ds.total,)), self.cached_standings()[:10])
         return charts.create_bar_chart(items, tick_round = -1)
@@ -306,10 +305,12 @@ class Context(object):
 
         # calculate driver points for each rally
         for r, rally in enumerate(rallies):
+            assert isinstance(rally, models.Rally)
             if rally.are_results_imported():
                 self.rally = rally
                 results = self.cached_results()
                 for result in results:
+                    assert isinstance(result, models.Result)
                     plugin_id = result.plugin_id
                     ds = standings.get(plugin_id)
                     if ds is None:
@@ -318,6 +319,7 @@ class Context(object):
                         if hasattr(result, 'member_name'): #workaround for cached results without member_name
                             ds.member_name = result.member_name
                         ds.country = result.country
+                        ds.team = result.team
                         standings[plugin_id] = ds
                     rally_points = ds.rally_points[r]
                     rally_points.points = result.total_points()

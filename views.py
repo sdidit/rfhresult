@@ -56,7 +56,20 @@ def make_context(request, champ = None, rally = None):
         ss = 0
     return context.Context(champ, rally, ss, cls, flt)
 
-
+def write_xml(response, title_tag, title, entries_tag, entries, entry_tags):
+    response.headers['Content-Type'] = 'text/xml'
+    out = response.out
+    out.write('<?xml version="1.0" encoding="UTF-8" ?>\n')
+    out.write('<' + title_tag + ' name="' + title + '">\n')
+    out.write('  <' + entries_tag + '>\n')
+    for entry in entries:
+        out.write('    <entry>\n')
+        for entry_tag in entry_tags:
+            out.write('      <' + entry_tag + '>' + entry[entry_tag] + '</' + entry_tag + '>\n')
+        out.write('    </entry>\n')
+    out.write('  </' + entries_tag + '>\n')
+    out.write('</' + title_tag + '>\n')
+    
 class PageNotFoundHandler(webapp.RequestHandler):
     def get(self):
         self.error(404)
@@ -402,22 +415,6 @@ class XMLChampStandingsHandler(webapp.RequestHandler):
             num = int(num) if num else 0
         except ValueError:
             num = 0
-        self.response.headers['Content-Type'] = 'text/xml'
-        standings = ctx.xml_standings()
-        if 0 < num < len(standings):
-            standings = standings[:num]
-        out = self.response.out
-        out.write('<?xml version="1.0" encoding="UTF-8" ?>\n')
-        out.write('<champ name="' + champ.name + '">\n')
-        out.write('  <standings>\n')
-        for standing in standings:
-            pos, name, member_name, country, points = standing
-            out.write('    <entry>\n')
-            out.write('      <pos>' + pos + '</pos>\n')
-            out.write('      <name>' + name + '</name>\n')
-            out.write('      <member_name>' + member_name + '</member_name>\n')
-            out.write('      <country>' + country + '</country>\n')
-            out.write('      <points>' + str(points) + '</points>\n')
-            out.write('    </entry>\n')
-        out.write('  </standings>\n')
-        out.write('</champ>\n')
+        standings = ctx.top_n_standings(num)
+        tags = ('pos', 'name', 'member_name', 'team', 'country', 'points')
+        write_xml(self.response, 'champ', champ.name, 'standings', standings, tags)
