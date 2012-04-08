@@ -51,6 +51,7 @@
       <th>Pos</th>
       <th>ID</th>
       <th colspan="2">Name</th>
+      <th>Team</th>
       {% for rally in rallies %}
         {% if rally.is_finished %}<th class="past">{% else %}<th class="future">{% endif %}
         <a href="/rally/{{ rally.key }}/results/?class={{ class|urlencode }}&amp;filter={{ filter }}">{{ forloop.counter }}{% if rally.short_name %}<br/>{{ rally.short_name }}{% endif %}</a></th>
@@ -73,6 +74,7 @@
           {{ s.name|escape }}
         {% endif %}
         </td>
+        <td>{{ s.team|escape }}</td>
         {% for rp in s.rally_points %}
           {% if rp.relevant %}
             <td class="points">
