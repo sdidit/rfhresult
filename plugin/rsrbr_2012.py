@@ -6,7 +6,7 @@ import datetime
 import time_util
 from google.appengine.api import urlfetch
 from google.appengine.api import memcache
-from models import Result, Roadbook, RoadbookStage
+from models import Result, Roadbook, RoadbookStage, STATE_FINISHED, STATE_RETIRED, STATE_SKIPPED, STATE_IN_PROGRESS
 
 
 TIMEOUT_SECS = 60
@@ -60,6 +60,7 @@ pack_to_class = {
     'F200012'  : 'F2000_12',
     'F200013'  : 'F2000_13',
     'F200014'  : 'F2000_14',
+    'Group_B'  : 'Group_B',
     'Group_H'  : 'Group_H',
     }
 
@@ -131,13 +132,13 @@ def parse_time(s):
         return time_util.INVALID_TIME
     return (int(m.group(1)) * 60 + int(m.group(2))) * 100 + int(m.group(3))
 
-status_dict = { 'finished': 0, 'retired': 1, 'skipped': 2, 'in progress': 3 }
+status_dict = { 'finished': STATE_FINISHED, 'retired': STATE_RETIRED, 'skipped': STATE_SKIPPED, 'in progress': STATE_IN_PROGRESS }
 
 def parse_status(status):
-    return status_dict.get(status.strip().lower()) or 0
+    return status_dict.get(status.strip().lower()) or STATE_FINISHED
 
 def parse_official_status(status):
-    return 0 if not status or status == '-' else 1
+    return STATE_FINISHED if not status or status == '-' else STATE_RETIRED
 
 def official_key(name):
     return 'official_' + name

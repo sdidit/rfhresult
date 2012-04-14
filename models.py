@@ -26,8 +26,13 @@ ALL_CHAMP_TYPES        = ('Official', 'Unofficial', 'Public')
 ALL_CHAMP_VISIBILITIES = ('Hidden', 'Archived', 'Visible')
 ALL_POINTS_SYSTEMS     = ('KNAF2009', 'KNAF2010', 'KNAF2011', 'WRC2011', 'CHALLENGE')
 RESULT_TYPES           = ('Best', 'First', 'Last')
+
 RESULT_STATES          = ('Finished', 'Retired', 'Skipped', 'In progress')
- 
+STATE_FINISHED         = 0
+STATE_RETIRED          = 1
+STATE_SKIPPED          = 2
+STATE_IN_PROGRESS      = 3
+
 FILTER_ALL = {'value': 0, 'name': 'All'}
 FILTER_RFH = {'value': 1, 'name': 'mijnrally.nl'}
 ALL_FILTERS = (FILTER_ALL, FILTER_RFH)
@@ -120,7 +125,7 @@ class NamedKey(object):
     
     
 class Result(object):
-    def __init__(self, plugin_id, name, country, car_class, car, t1, t2, t3, session = 0, status = 0):
+    def __init__(self, plugin_id, name, country, car_class, car, t1, t2, t3, session = 0, status = STATE_FINISHED):
         if not country in ALL_COUNTRIES:
             country = '-'
         self.country = country
@@ -130,7 +135,7 @@ class Result(object):
         self.car = car
         self.t3 = t3
         self.session = session
-        self.status = status if 0 <= status < len(RESULT_STATES) else 0
+        self.status = status if 0 <= status < len(RESULT_STATES) else STATE_FINISHED
         
         # stage result only
         self.t1 = t1
@@ -207,7 +212,7 @@ class Result(object):
         return RESULT_STATES[self.status]
 
     def is_finished(self):
-        return self.status == 0
+        return self.status == STATE_FINISHED
     
     def pos_str(self):
         return '%d%s' % (self.pos, '=' if self.same_as_previous else '.')
@@ -1195,13 +1200,13 @@ class RawResult(MyModel):
         self.put()
 
     def is_finished(self):
-        return self.status == 0
+        return self.status == STATE_FINISHED
     def is_retired(self):
-        return self.status == 1
+        return self.status == STATE_RETIRED
     def is_skipped(self):
-        return self.status == 2
+        return self.status == STATE_SKIPPED
     def is_in_progress(self):
-        return self.status == 3
+        return self.status == STATE_IN_PROGRESS
 
 
 class ResultsCache(MyModel):
