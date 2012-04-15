@@ -18,6 +18,7 @@ def main():
         ('/champ/(.*)/rally/(.*)/results/', views.OldRallyResultsHandler), #redirects
         ('/champ/(.*)/drivers/', views.ChampDriversHandler),
         ('/champ/(.*)/results/', views.ChampResultsHandler),
+        ('/champ/(.*)/results/xml/', views.XMLChampResultsHandler),
         ('/champ/(.*)/raw/', views.RawChampStandingsHandler), #redirects
         ('/champ/(.*)/xml/(.*)', views.XMLChampStandingsHandler),
         ('/champ/(.*)/', views.ChampStandingsHandler),

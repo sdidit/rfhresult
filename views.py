@@ -56,19 +56,19 @@ def make_context(request, champ = None, rally = None):
         ss = 0
     return context.Context(champ, rally, ss, cls, flt)
 
-def write_xml(response, title_tag, title, entries_tag, entries, entry_tags):
+def write_xml(response, root_tag, title, entries_tag, entries, entry_tag, value_tags):
     response.headers['Content-Type'] = 'text/xml'
     out = response.out
     out.write('<?xml version="1.0" encoding="UTF-8" ?>\n')
-    out.write('<' + title_tag + ' name="' + title + '">\n')
+    out.write('<' + root_tag + ' name="' + title + '">\n')
     out.write('  <' + entries_tag + '>\n')
     for entry in entries:
-        out.write('    <entry>\n')
-        for entry_tag in entry_tags:
-            out.write('      <' + entry_tag + '>' + entry[entry_tag] + '</' + entry_tag + '>\n')
-        out.write('    </entry>\n')
+        out.write('    <' + entry_tag + '>\n')
+        for value_tag in value_tags:
+            out.write('      <' + value_tag + '>' + entry[value_tag] + '</' + value_tag + '>\n')
+        out.write('    </' + entry_tag + '>\n')
     out.write('  </' + entries_tag + '>\n')
-    out.write('</' + title_tag + '>\n')
+    out.write('</' + root_tag + '>\n')
     
 class PageNotFoundHandler(webapp.RequestHandler):
     def get(self):
@@ -417,4 +417,13 @@ class XMLChampStandingsHandler(webapp.RequestHandler):
             num = 0
         standings = ctx.top_n_standings(num)
         tags = ('pos', 'name', 'member_name', 'team', 'country', 'points')
-        write_xml(self.response, 'champ', champ.name, 'standings', standings, tags)
+        write_xml(self.response, 'champ', unicode(champ), 'standings', standings, 'entry', tags)
+
+class XMLChampResultsHandler(webapp.RequestHandler):
+    def get(self, champ_id):
+        def xml(rally):
+            return {'id': str(rally.key()), 'name': unicode(rally), 'start': str(rally.start_date), 'end': str(rally.end_date)}
+        champ = models.Champ.get(champ_id)
+        rallies = map(xml, champ.rallies())
+        tags = ('id', 'name', 'start', 'end')
+        write_xml(self.response, 'champ', unicode(champ), 'rallies', rallies, 'rally', tags)
