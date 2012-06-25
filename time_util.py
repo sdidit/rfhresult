@@ -22,11 +22,15 @@ def format_time(t):
     return '%02d:%02d.%02d' % (t / 6000, (t % 6000) / 100, t % 100)
 
 def format_time_short(t):
-    # 123:45
+    # 123:45 for 2h03m45.67s (>= 10m)
+    # 123.45 for    2m03.56s (<  10m)
     if t == INVALID_TIME:
         return '--:--'
-    t += 50
-    return '%02d:%02d' % (t / 6000, (t % 6000) / 100)
+    if t < 100 * SECS_IN_MINUTE * 10:
+        return '%3d.%02d' % (t / 100, t % 100)
+    else:
+        t += 50
+        return '%02d:%02d' % (t / 6000, (t % 6000) / 100)
 
 def format_diff_time(t):
     s = format_time(t)
