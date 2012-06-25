@@ -60,6 +60,8 @@ pack_to_class = {
     'F200012'  : 'F2000_12',
     'F200013'  : 'F2000_13',
     'F200014'  : 'F2000_14',
+    'B'        : 'Group_B',
+    'B0'       : 'Group_B',
     'Group_B'  : 'Group_B',
     'Group_H'  : 'Group_H',
     }
