@@ -565,6 +565,12 @@ class DeleteRallyHandler(AdminFormHandler):
             rally.delete()
         self.redirect(champ_url(champ_id))
 
+class FlushRallyResultsHandler(webapp.RequestHandler):
+    def get(self, champ_id, rally_id):
+        rally = models.Rally.get(rally_id)
+        context.flush_rally_results(rally)
+        self.redirect(rally_url(champ_id, rally_id))
+
 
 class EditStageHandler(webapp.RequestHandler):
     def render_form(self, form):

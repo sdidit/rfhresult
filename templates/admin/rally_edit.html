@@ -47,6 +47,7 @@
   </p>
   
   {% if form.instance.imported_results %}
+    <p><input type="button" value="Flush results cache" onclick="self.location='_flushcache/'"/></p>
     <p>
     <form action="clear_results/" method="post">
       <input type="submit" value="Clear all imported results" name="submit" />
