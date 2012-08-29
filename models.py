@@ -198,7 +198,7 @@ class Result(object):
     
     def total_points(self):
         # no points if DNF
-        points = self.points if not self.status else 0
+        points = self.points if self.status == STATE_FINISHED else 0
         return points + self.presence_bonus + self.finish_bonus + self.most_wins_bonus
 
     def team_points(self):

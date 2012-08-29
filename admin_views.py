@@ -368,9 +368,11 @@ class EditChampHandler(webapp.RequestHandler):
     def get(self, champ_id):
         self.render_form(admin_forms.ChampForm(instance = models.Champ.get(champ_id)))
     def post(self, champ_id):
-        form = admin_forms.ChampForm(self.request.POST, instance = models.Champ.get(champ_id))
+        champ = models.Champ.get(champ_id)
+        form = admin_forms.ChampForm(self.request.POST, instance = champ)
         if form.is_valid():
             form.save()
+            context.flush_standings(champ)
             self.redirect(champ_url())
         else:
             self.render_form(form)
