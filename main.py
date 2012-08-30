@@ -3,7 +3,12 @@
 from wsgiref.handlers import CGIHandler
 from google.appengine.ext import webapp
 from settings import DEBUG
+from google.appengine.dist import use_library
 import views
+import os
+
+os.environ['DJANGO_SETTINGS_MODULE'] = 'settings'
+use_library('django', '0.96')
 
 def main():
     application = webapp.WSGIApplication([

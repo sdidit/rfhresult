@@ -2,8 +2,13 @@
 
 import wsgiref.handlers
 from google.appengine.ext import webapp
+from google.appengine.dist import use_library
 import settings
 import admin_views
+import os
+
+os.environ['DJANGO_SETTINGS_MODULE'] = 'settings'
+use_library('django', '0.96')
 
 def main():
     application = webapp.WSGIApplication([
