@@ -1,10 +1,21 @@
 import datetime
+
+try:
+  # Bypass Django's safe_join for template paths since App Engine sandboxes the
+  # filesystem anyway, and safe_join won't allow relative includes because
+  # webapp.template always sets the template's parent directory as the "root",
+  # rather than the app's real root directory.
+  from django.utils import _os
+  import os
+  _os.safe_join = os.path.join
+except ImportError:
+  pass  # App is using a version of Django that doesn't use safe_join, it's OK.
+
 from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
 from google.appengine.api import users
 from google.appengine.api import mail
 from google.appengine.api import xmpp
-from django.core.paginator import ObjectPaginator, InvalidPage
 from google.appengine.runtime import DeadlineExceededError
 import settings
 import models

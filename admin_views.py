@@ -1,4 +1,16 @@
 import logging
+
+try:
+  # Bypass Django's safe_join for template paths since App Engine sandboxes the
+  # filesystem anyway, and safe_join won't allow relative includes because
+  # webapp.template always sets the template's parent directory as the "root",
+  # rather than the app's real root directory.
+  from django.utils import _os
+  import os
+  _os.safe_join = os.path.join
+except ImportError:
+  pass  # App is using a version of Django that doesn't use safe_join, it's OK.
+
 from google.appengine.ext import webapp
 from google.appengine.api import memcache
 from google.appengine.api import users
@@ -257,7 +269,7 @@ class TeamBannerImportHandler(webapp.RequestHandler):
     def post(self, team_id):
         team = models.Team.get(team_id)
         data = self.request.POST.get('image')
-        if data is not None:
+        if data is not None and data != u'':
             if team.import_banner(data.file.read()):
                 team.put()
         else:
