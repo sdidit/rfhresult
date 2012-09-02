@@ -3,7 +3,7 @@
 {% block champ_sub %}
 {{ block.super }}
 
-<h2>{% if class %}{{ class|escape }} results{% else %}Results{% endif %}</h2>
+<h2>{% if class %}{{ class }} results{% else %}Results{% endif %}</h2>
 {% if rallies.count %}
 <table class="results">
   <tr><th></th><th colspan="2">Rally</th></tr>
@@ -12,7 +12,7 @@
       <td>{{ forloop.counter }}</td>
       <td>{% if rally.image_data %}<a href="/rally/{{ rally.key }}/?class={{ class|urlencode }}&amp;filter={{ filter }}"><img src="/rally/{{ rally.key }}/image/" alt="flyer"/></a>{% endif %}</td>
       <td>
-        <b>{{ rally.name|escape }}</b>
+        <b>{{ rally.name }}</b>
         <p>{{ rally.period_str }}</p>
         <ul>
           {% if rally.show_provisional_results %}
@@ -29,7 +29,7 @@
                 <a href="/rally/{{ rally.key }}/results/?class={{ class|urlencode }}&amp;filter={{ filter }}&amp;stage={{ stage }}">{{ stage }}</a>{% if forloop.last %}){% endif %}{% endfor %}
             </li>
             <li>
-              <a href="/rally/{{ rally.key }}/results/csv/{{ rally.name|escape }}{% if class %} {{ class|escape }}{% endif %}.csv?class={{ class|urlencode }}&amp;filter={{ filter}}">CSV results</a>
+              <a href="/rally/{{ rally.key }}/results/csv/{{ rally.name }}{% if class %} {{ class }}{% endif %}.csv?class={{ class|urlencode }}&amp;filter={{ filter}}">CSV results</a>
             </li>
           {% endif %}
           <li><a href="/rally/{{ rally.key }}/?class={{ class|urlencode }}&amp;filter={{ filter }}">Roadbook</a></li>

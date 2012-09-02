@@ -9,8 +9,8 @@
   {% for member in members %}
     <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
       <td><img src="/images/flags/{{ member.country }}.gif" alt="{{ member.country }}"/></td>
-      <td><a href="{{ member.key }}/?filter=1">{{ member.name|escape }}</a></td>
-      <td>{{ member.team.name|escape }}</td>
+      <td><a href="{{ member.key }}/?filter=1">{{ member.name }}</a></td>
+      <td>{{ member.team.name }}</td>
     </tr>
   {% endfor %}
 </table>

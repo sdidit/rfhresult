@@ -9,8 +9,8 @@ Welcome to the mijnrally.nl Rally Center.
 <h2>Rallies in progress</h2>
 {% if in_progress|length %}
   {% for rally in in_progress %}
-    <h3>{{ rally.period_str }} {{ rally.name|escape }}, {% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</h3>
-    <p><a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name|escape }}</a> hosted on {{ rally.champ.plugin }}.</p>
+    <h3>{{ rally.period_str }} {{ rally.name }}, {% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</h3>
+    <p><a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name }}</a> hosted on {{ rally.champ.plugin }}.</p>
     <p><a href="/rally/{{ rally.key }}/">{% if rally.image_data %}<img src="/rally/{{ rally.key }}/image/" alt="flyer"/>{% else %}Roadbook{% endif %}</a></p>
   {% endfor %}
 {% else %}
@@ -21,8 +21,8 @@ Welcome to the mijnrally.nl Rally Center.
 <h2>Upcoming rallies</h2>
 {% if future|length %}
   {% for rally in future %}
-    <h3>{{ rally.period_str }} {{ rally.name|escape }}, {% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</h3>
-    <p><a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name|escape }}</a> hosted on {{ rally.champ.plugin }}.</p>
+    <h3>{{ rally.period_str }} {{ rally.name }}, {% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</h3>
+    <p><a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name }}</a> hosted on {{ rally.champ.plugin }}.</p>
     <p><a href="/rally/{{ rally.key }}/">{% if rally.image_data %}<img src="/rally/{{ rally.key }}/image/" alt="flyer" height="100"/>{% else %}Roadbook{% endif %}</a></p>
   {% endfor %}
 {% else %}

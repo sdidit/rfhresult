@@ -19,8 +19,8 @@
   {% for rally in rallies %}
     <tr>
       <td><a href="rally/{{ rally.key }}/">{{ rally.key.id }}</a></td>
-      <td>{{ rally.name|escape }}</td>
-      <td>{{ rally.short_name|escape }}</td>
+      <td>{{ rally.name }}</td>
+      <td>{{ rally.short_name }}</td>
       <td>{{ rally.period_str }}</td>
       <td>{{ rally.session_count }}</td>
       <td>{{ rally.leg_count }}</td>
@@ -51,7 +51,7 @@
 <table class="object">
   {% for driver in form.instance.blacklisteddriver_set %}
     <tr>
-      <td>{{ driver.plugin_id|escape }}</td>
+      <td>{{ driver.plugin_id }}</td>
       <td><input type="button" value="Have mercy" onclick="self.location='blacklist/{{ driver.key }}/delete/'" /></td>
     </tr>
   {% endfor %}
@@ -70,11 +70,11 @@
   {% for driver in drivers %}
     <tr>
       <td><a href="driver/{{ driver.key }}/">{{ driver.key.id }}</a></td>
-      <td>{{ driver.member|escape }}</td>
-      <td>{{ driver.plugin_id|escape }}</td>
-      <td>{{ driver.car_class|escape }}</td>
+      <td>{{ driver.member }}</td>
+      <td>{{ driver.plugin_id }}</td>
+      <td>{{ driver.car_class }}</td>
       <td>{{ driver.active }}</td>
-      <td>{{ driver.sdate_str|escape }}</td>
+      <td>{{ driver.sdate_str }}</td>
     </tr>
   {% endfor %}
 </table>

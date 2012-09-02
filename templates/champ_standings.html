@@ -3,7 +3,7 @@
 {% block champ_sub %}
 {{ block.super }}
 
-<h2>{% if champ.closed %}Final {% endif %}{% if class %}{{ class|escape }}{% else %}Overall{% endif %} Standings</h2>
+<h2>{% if champ.closed %}Final {% endif %}{% if class %}{{ class }}{% else %}Overall{% endif %} Standings</h2>
 {% if top3 %}
   <table class="top3">
     <tr>
@@ -18,12 +18,12 @@
         <font size="+1">
         {% if d.member_name %}
           {% if rfh %}
-            {{ d.member_name|escape }}
+            {{ d.member_name }}
           {% else %}
-            <b>{{ d.member_name|escape }}</b>
+            <b>{{ d.member_name }}</b>
           {% endif %}
         {% else %}
-          {{ d.name|escape }}
+          {{ d.name }}
         {% endif %}
         </font><br>
         <b>{{ d.points }}</b> points
@@ -61,20 +61,20 @@
     {% for s in standings %}
       <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
         <td>{{ s.pos_str }}</td>
-        <td>{{ s.plugin_id|escape }}</td>
+        <td>{{ s.plugin_id }}</td>
         <td><img src="/images/flags/{{ s.country }}.gif" alt="{{ s.country }}"/></td>
         <td>
         {% if s.member_name %}
           {% if filter %}
-            {{ s.member_name|escape }}
+            {{ s.member_name }}
           {% else %}
-            <b>{{ s.member_name|escape }}</b>
+            <b>{{ s.member_name }}</b>
           {% endif %}
         {% else %}
-          {{ s.name|escape }}
+          {{ s.name }}
         {% endif %}
         </td>
-        <td>{{ s.team|escape }}</td>
+        <td>{{ s.team }}</td>
         {% for rp in s.rally_points %}
           {% if rp.relevant %}
             <td class="points">

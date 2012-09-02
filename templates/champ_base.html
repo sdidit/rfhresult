@@ -6,9 +6,9 @@
 <tr>
 <td>
   <ul>
-    <li>Plugin: {{ champ.plugin|escape }} {{ champ.plugin_version|escape }}</li>
-    <li>Allowed classes: {% if champ.fixed_car %}{{ champ.car_classes|first|escape }} {{ champ.fixed_car|escape }}{% else %}{{ champ.car_classes|join:", "|escape }}{% endif %}</li>
-    <li>Points: {{ champ.points_system|escape }}. 
+    <li>Plugin: {{ champ.plugin }} {{ champ.plugin_version }}</li>
+    <li>Allowed classes: {% if champ.fixed_car %}{{ champ.car_classes|first }} {{ champ.fixed_car }}{% else %}{{ champ.car_classes|join:", " }}{% endif %}</li>
+    <li>Points: {{ champ.points_system }}. 
       {% if champ.has_any_bonus %}
         Regular points
         {% if champ.bonus_for_start %} + {{ champ.bonus_for_start }} for starting {% endif %}
@@ -28,9 +28,9 @@
       <tr class="rowh">
         <td>
           {% ifequal obj.key champ.key %}
-            {{ obj.name|escape }}
+            {{ obj.name }}
           {% else %}
-            <a href="/champ/{{ obj.key }}/results/?filter={{ filter }}">{{ obj.name|escape }}</a>
+            <a href="/champ/{{ obj.key }}/results/?filter={{ filter }}">{{ obj.name }}</a>
           {% endifequal %}
         </td>
       </tr>

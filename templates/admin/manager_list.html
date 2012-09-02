@@ -7,7 +7,7 @@
   <tr><th>Name</th><th></th></tr>
   {% for object in objects %}
     <tr>
-      <td>{{ object.user|escape }}</td>
+      <td>{{ object.user }}</td>
       <td><form action="{{ object.key }}/delete/" method="post"><input type="submit" name="submit" value="Delete"/></form></td>
     </tr>
   {% endfor %}

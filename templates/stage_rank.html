@@ -25,20 +25,20 @@
       <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
         <td>{{ result.pos_str }}</td>
         <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
-        <td>{{ result.name|escape }}</td>
-        <td>{{ result.plugin_id|escape }}</td>
-        <td>{{ result.car_class|escape }}</td>
-        <td>{{ result.car|escape }}</td>
+        <td>{{ result.name }}</td>
+        <td>{{ result.plugin_id }}</td>
+        <td>{{ result.car_class }}</td>
+        <td>{{ result.car }}</td>
         <td>{{ result.split1 }}</td>
         <td>{{ result.split2 }}</td>
         <td><b>{{ result.time }}</b></td>
         <td>{{ result.diff_first_str }}</td>
         <td>{{ result.diff_prev_str }}</td>
         <td>{{ result.rally.sdate_str }}</td>
-        <td>{{ result.mod|escape }}</td>
-        <td>{{ result.weather|escape }}</td>
-        <td><a href="/rally/{{ result.rally.key }}/">{{ result.rally|escape }}</a></td>
-        <td><a href="/champ/{{ result.rally.champ.key }}/results/">{{ result.rally.champ|escape }}</a></td>
+        <td>{{ result.mod }}</td>
+        <td>{{ result.weather }}</td>
+        <td><a href="/rally/{{ result.rally.key }}/">{{ result.rally }}</a></td>
+        <td><a href="/champ/{{ result.rally.champ.key }}/results/">{{ result.rally.champ }}</a></td>
       </tr>
     {% endfor %}
   </table>

@@ -4,7 +4,7 @@
 <head>
   {% block head %}
     <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
-    {% block title %}<title>{{ title|escape }}</title>{% endblock %}
+    {% block title %}<title>{{ title }}</title>{% endblock %}
   {% endblock %}
   {% block css %}
     <link rel="stylesheet" href="/css/base.css" type="text/css"/>
@@ -17,7 +17,7 @@
     <div id="logo"><a href="/"><img src="/images/banner-rally-center.jpg" alt="mijnrally.nl Rally Center"/></a></div>
     <div id="acc">
     {% block header %}
-      {% if user %}Welcome, <strong>{{ user|escape }}</strong>
+      {% if user %}Welcome, <strong>{{ user }}</strong>
         {% if admin %} | <a href="/admin/">Admin console</a>{% endif %}
         {% if result_manager %} | <a href="/manager/">Enter Results</a>{% endif %}
         | <a href="{{ logout_url }}">Sign out</a>
@@ -42,7 +42,7 @@
   <div id="footer">
     <p>&copy;2009-2012 <a href="mailto:sdidit@gmail.com">SDI</a></p>
     <img src="http://code.google.com/appengine/images/appengine-silver-120x30.gif" alt="Powered by Google App Engine" />
-    {% if now %}<p>Page generated on {{ now|escape }}</p>{% endif %}
+    {% if now %}<p>Page generated on {{ now }}</p>{% endif %}
   </div>
 
 {% endblock %}

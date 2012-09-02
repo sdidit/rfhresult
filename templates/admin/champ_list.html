@@ -6,12 +6,12 @@
   {% for champ in champs %}
     <tr>
       <td><a href="/admin/champ/{{ champ.key }}/">{{ champ.key.id }}</a></td>
-      <td>{{ champ.name|escape }}</td>
-      <td>{{ champ.plugin|escape }} {{ champ.plugin_version|escape }}</td>
-      <td>{{ champ.car_classes|join:", "|escape }}</td>
+      <td>{{ champ.name }}</td>
+      <td>{{ champ.plugin }} {{ champ.plugin_version }}</td>
+      <td>{{ champ.car_classes|join:", " }}</td>
       <td>{{ champ.visibility }}</td>
       <td>{{ champ.closed }}</td>
-      <td>{{ champ.team_cup|escape }}</td>
+      <td>{{ champ.team_cup }}</td>
     </tr>
   {% endfor %}
 </table>
@@ -22,7 +22,7 @@
   <tr><th>Name</th></tr>
   {% for teamcup in teamcups %}
     <tr>
-      <td>{{ teamcup.name|escape }}</td>
+      <td>{{ teamcup.name }}</td>
     </tr>
   {% endfor %}
 </table>

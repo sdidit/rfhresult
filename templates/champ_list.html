@@ -8,9 +8,9 @@
   <tr><th>Name</th><th>Plugin</th><th>Classes</th></tr>
   {% for champ in champs %}
     <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
-      <td><a href="{{ champ.key }}/results/?filter=1">{{ champ.name|escape }}</a></td>
-      <td>{{ champ.plugin|escape }} {{ champ.plugin_version|escape }}</td>
-      <td>{% if champ.fixed_car %}{{ champ.car_classes|first|escape }} {{ champ.fixed_car|escape }}{% else %}{{ champ.car_classes|join:", "|escape }}{% endif %}</td>
+      <td><a href="{{ champ.key }}/results/?filter=1">{{ champ.name }}</a></td>
+      <td>{{ champ.plugin }} {{ champ.plugin_version }}</td>
+      <td>{% if champ.fixed_car %}{{ champ.car_classes|first }} {{ champ.fixed_car }}{% else %}{{ champ.car_classes|join:", " }}{% endif %}</td>
     </tr>
   {% endfor %}
 </table>

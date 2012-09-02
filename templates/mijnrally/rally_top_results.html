@@ -2,7 +2,7 @@
 
 {% block body %}
 {% if rally %}
-  <h4>{{ rally.name|escape }}</h4>
+  <h4>{{ rally.name }}</h4>
   
   {% if not rally.is_finished %}
   <p>
@@ -20,7 +20,7 @@
         <tr>
           <td>{{ result.pos_str }}</td>
           <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
-          <td>{% if result.member_name %}{{ result.member_name|escape }}{% else %}{{ result.name|escape }}{% endif %}</td>
+          <td>{% if result.member_name %}{{ result.member_name }}{% else %}{{ result.name }}{% endif %}</td>
           <td>{{ result.time_short }}</td>
         </tr>
       {% endfor %}

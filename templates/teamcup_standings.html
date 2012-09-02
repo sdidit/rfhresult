@@ -3,11 +3,11 @@
 {% block main_sub %}
 
 {% for teamcup in standings %}
-  <h2>{{ teamcup.name|escape }}</h2>
+  <h2>{{ teamcup.name }}</h2>
   <h3>Championships</h3>
   <ul class="champ">
     {% for champ in teamcup.champ_set %}
-      <li><a href="/champ/{{ champ.key }}/">{{ champ.name|escape }}</a></li>
+      <li><a href="/champ/{{ champ.key }}/">{{ champ.name }}</a></li>
     {% endfor %}
   </ul>
 
@@ -18,16 +18,16 @@
       <th>Pos</th>
       <th colspan="2">Team</th>
       <th>Points</th>
-      {% comment %}{% for rally in teamcup.rallies %}<th>{{ rally.short_name|escape }}</th>{% endfor %}{% endcomment %}
+      {% comment %}{% for rally in teamcup.rallies %}<th>{{ rally.short_name }}</th>{% endfor %}{% endcomment %}
     </tr>
     {% for team_result in teamcup.standings %}
       <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
         <td>{{ team_result.pos_str }}</td>
         <td><img src="/team/{{ team_result.team.key }}/image/" alt="banner"/></td>
         <td>
-          <b>{{ team_result.team.name|escape }}</b><br/>
+          <b>{{ team_result.team.name }}</b><br/>
           {% for member_result in team_result.member_results %}
-            <br/>{{ member_result|escape }}
+            <br/>{{ member_result }}
           {% endfor %}
         </td>
         <td>
@@ -66,7 +66,7 @@
     {% for team_result in teamcup.standings %}
       <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
         <td>{{ team_result.pos_str }}</td>
-        <td><b>{{ team_result.team.name|escape }}</b></td>
+        <td><b>{{ team_result.team.name }}</b></td>
         {% for team_rally_result in team_result.rally_results %}
           <td>
             {% if team_rally_result %}

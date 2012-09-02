@@ -7,7 +7,7 @@
     <tr>
       <td><a href="{{ object.key }}/">{{ object.key.id }}</a></td>
       <td>{% if object.banner %}<img src="{{ object.key }}/image/" alt="banner"/>{% else %}Banner not set.{% endif %}</td>
-      <td>{{ object.name|escape }}</td>
+      <td>{{ object.name }}</td>
     </tr>
   {% endfor %}
 </table>

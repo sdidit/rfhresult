@@ -33,7 +33,7 @@
 </p>
 
 <h2>
-  {{ rally.name|escape }} {% if provisional %}provisional {% endif %}{% if stage %}SS{{ stage }}{% else %}overall{% endif %} results{% if class %} for class {{ class|escape }}{% endif %}
+  {{ rally.name }} {% if provisional %}provisional {% endif %}{% if stage %}SS{{ stage }}{% else %}overall{% endif %} results{% if class %} for class {{ class }}{% endif %}
 </h2>
 
 {% if not rally.is_finished %}
@@ -51,11 +51,11 @@
 {% if rally.is_roadbook_available %}
   {% if stage_obj %}
   <ul>
-    {% if stage_obj.name %}<li>Stage name: {{ stage_obj.name|escape }}</li>{% endif %}
-    {% if stage_obj.rbr_name %}<li>RBR stage: <a href="/rank/stage/{{ stage_obj.key }}/">{{ stage_obj.rbr_name|escape }}</a></li>{% endif %}
-    {% if stage_obj.mod %}<li>Mod: {{ stage_obj.mod|escape }}</li>{% endif %}
-    {% if stage_obj.weather %}<li>Weather: {{ stage_obj.weather|escape }}</li>{% endif %}
-    {% if stage_obj.time_of_day %}<li>Time of day: {{ stage_obj.time_of_day|escape }}</li>{% endif %}
+    {% if stage_obj.name %}<li>Stage name: {{ stage_obj.name }}</li>{% endif %}
+    {% if stage_obj.rbr_name %}<li>RBR stage: <a href="/rank/stage/{{ stage_obj.key }}/">{{ stage_obj.rbr_name }}</a></li>{% endif %}
+    {% if stage_obj.mod %}<li>Mod: {{ stage_obj.mod }}</li>{% endif %}
+    {% if stage_obj.weather %}<li>Weather: {{ stage_obj.weather }}</li>{% endif %}
+    {% if stage_obj.time_of_day %}<li>Time of day: {{ stage_obj.time_of_day }}</li>{% endif %}
   </ul>
   {% else %}
     <p><a href="/rally/{{ rally.key }}/?class={{ class|urlencode }}&amp;filter={{ filter }}">Roadbook</a></p>
@@ -101,23 +101,23 @@
         <td>
         {% if result.member_name %}
           {% if rfh %}
-            {{ result.member_name|escape }}
+            {{ result.member_name }}
           {% else %}
-            <b>{{ result.member_name|escape }}</b>
+            <b>{{ result.member_name }}</b>
           {% endif %}
         {% else %}
-          {{ result.name|escape }}
+          {{ result.name }}
         {% endif %}
         </td>
-        <td>{{ result.plugin_id|escape }}</td>
+        <td>{{ result.plugin_id }}</td>
         {% ifequal stage 0 %}
           {% if not champ.is_public %}
-            <td>{{ result.car_class|escape }}</td>
-            <td>{{ result.car|escape }}</td>
+            <td>{{ result.car_class }}</td>
+            <td>{{ result.car }}</td>
           {% endif %}
         {% else %}
-          <td>{{ result.car_class|escape }}</td>
-          <td>{{ result.car|escape }}</td>
+          <td>{{ result.car_class }}</td>
+          <td>{{ result.car }}</td>
           <td>{{ result.split1 }}</td>
           <td>{{ result.split2 }}</td>
         {% endifequal %}
@@ -146,11 +146,11 @@
   <p>{{ results|length }} driver{{ results|length|pluralize }} accounted for.</p>
   
   {% if full_results_url %}
-  <p><a href="{{ full_results_url }}" target=_blank>Full results</a> on {{ champ.plugin|escape }}.</p>
+  <p><a href="{{ full_results_url }}" target=_blank>Full results</a> on {{ champ.plugin }}.</p>
   {% endif %}
   
   {% if team_results %}
-    <h2>{{ champ.team_cup.name|escape }} results</h2>
+    <h2>{{ champ.team_cup.name }} results</h2>
     <table class="result">
       <tr>
         <th>Pos</th>
@@ -162,9 +162,9 @@
           <td>{{ team_result.pos_str }}</td>
           <td><img src="/team/{{ team_result.team.key }}/image/" alt="banner"/></td>
           <td>
-            <b>{{ team_result.team.name|escape }}</b><br/>
+            <b>{{ team_result.team.name }}</b><br/>
             {% for member_result in team_result.member_results %}
-              <br/>{{ member_result|escape }}
+              <br/>{{ member_result }}
             {% endfor %}
           </td>
           <td>
