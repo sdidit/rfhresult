@@ -1,16 +1,5 @@
 import datetime
 
-try:
-  # Bypass Django's safe_join for template paths since App Engine sandboxes the
-  # filesystem anyway, and safe_join won't allow relative includes because
-  # webapp.template always sets the template's parent directory as the "root",
-  # rather than the app's real root directory.
-  from django.utils import _os
-  import os
-  _os.safe_join = os.path.join
-except ImportError:
-  pass  # App is using a version of Django that doesn't use safe_join, it's OK.
-
 from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
 from google.appengine.api import users
@@ -117,7 +106,7 @@ class UpcomingRalliesHandler(webapp.RequestHandler):
         except ValueError:
             width = 0
         rallies = models.Rally.rallies_in_progress_or_future(num or 1)
-        self.response.out.write(template.render(settings.template_path('mijnrally/upcoming_rallies.html'), create_props(self.request, None, {
+        self.response.out.write(template.render(settings.template_path('mijnrally_upcoming_rallies.html'), create_props(self.request, None, {
             'title': 'Toekomstige rallies',
             'rallies': rallies,
             'width': width,
@@ -126,7 +115,7 @@ class UpcomingRalliesHandler(webapp.RequestHandler):
 class MemberListHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
-        self.response.out.write(template.render(settings.template_path('member_list.html'), create_props(self.request, ctx, {
+        self.response.out.write(template.render(settings.template_path('main_member_list.html'), create_props(self.request, ctx, {
             'title': 'Members',
             'members': models.Member.all().filter('retired', False).order('name'),
         })))
@@ -138,7 +127,7 @@ class MemberHandler(webapp.RequestHandler):
         drivers = filter(lambda d: d.champ.is_non_hidden(), member.driver_set.filter('active', True).order('champ'))
         for driver in drivers:
             driver.pos = ctx.driver_pos_str(driver)
-        self.response.out.write(template.render(settings.template_path('member.html'), create_props(self.request, ctx, {
+        self.response.out.write(template.render(settings.template_path('main_member.html'), create_props(self.request, ctx, {
             'title': unicode(member),
             'member': member,
             'drivers': drivers,
@@ -147,7 +136,7 @@ class MemberHandler(webapp.RequestHandler):
 class TeamListHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
-        self.response.out.write(template.render(settings.template_path('team_list.html'), create_props(self.request, ctx, {
+        self.response.out.write(template.render(settings.template_path('main_team_list.html'), create_props(self.request, ctx, {
             'title': 'Teams',
             'teams': models.Team.all().order('name'),
         })))
@@ -177,7 +166,7 @@ class StageRankHandler(webapp.RequestHandler):
             if car:
                 title += ' with ' + car
             self.response.out.write(template.render(
-                settings.template_path('stage_rank.html'), create_props(self.request, ctx, {
+                settings.template_path('main_stage_rank.html'), create_props(self.request, ctx, {
                     'title': title,
                     'results': rank,
                 })))
@@ -197,7 +186,7 @@ class TeamCupStandingsHandler(webapp.RequestHandler):
 ##                for teamcup in standings:
 ##                    
                 
-        self.response.out.write(template.render(settings.template_path('teamcup_standings.html'), create_props(self.request, ctx, {
+        self.response.out.write(template.render(settings.template_path('main_teamcup_standings.html'), create_props(self.request, ctx, {
             'title': 'Team Cups',
             'standings': standings,
         })))
@@ -213,7 +202,7 @@ class TeamCupTopStandingsHandler(webapp.RequestHandler):
                 num = 0
             standings = ctx.top_n_teamcup_standings(num)
             self.response.out.write(template.render(
-                settings.template_path('mijnrally/teamcup_top_standings.html'), create_props(self.request, ctx, {
+                settings.template_path('mijnrally_teamcup_top_standings.html'), create_props(self.request, ctx, {
                     'title': 'Team Cup Stand',
                     'standings': standings,
                     'top': num,
@@ -225,7 +214,7 @@ class TeamCupTopStandingsHandler(webapp.RequestHandler):
 class ChampListHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
-        self.response.out.write(template.render(settings.template_path('champ_list.html'), create_props(self.request, ctx, {
+        self.response.out.write(template.render(settings.template_path('main_champ_list.html'), create_props(self.request, ctx, {
             'title': 'Championships',
             'champs': models.Champ.non_hidden_champs(),
         })))
@@ -237,7 +226,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
             ctx = make_context(self.request, champ)
             #send_xmpp_message("Someone is looking at the %s (%s) standings: %s" % (champ, ctx, str(self.request.remote_addr)))
             self.response.out.write(template.render(
-                settings.template_path('champ_standings.html'), create_props(self.request, ctx, {
+                settings.template_path('main_champ_standings.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
                     'rallies': champ.rallies(),
                     'standings': ctx.cached_standings(),
@@ -262,7 +251,7 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
                 num = 0
             standings = ctx.top_n_standings(num)
             self.response.out.write(template.render(
-                settings.template_path('mijnrally/champ_top_standings.html'), create_props(self.request, ctx, {
+                settings.template_path('mijnrally_champ_top_standings.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
                     'standings': standings,
                     'top': num,
@@ -283,7 +272,7 @@ class ChampDriversHandler(webapp.RequestHandler):
         ctx = make_context(self.request, champ)
         drivers = champ.participants(cls = ctx.cls)
         self.response.out.write(template.render(
-            settings.template_path('champ_drivers.html'), create_props(self.request, ctx, {
+            settings.template_path('main_champ_drivers.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
                 'filters': (models.FILTER_RFH,), # override with only RFH filter
                 'rallies': champ.rallies(),
@@ -295,7 +284,7 @@ class ChampResultsHandler(webapp.RequestHandler):
         champ = models.Champ.get(obj_id)
         ctx = make_context(self.request, champ)
         self.response.out.write(template.render(
-            settings.template_path('champ_results.html'), create_props(self.request, ctx, {
+            settings.template_path('main_champ_results.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
                 'rallies': champ.rallies(),
             })))
@@ -307,7 +296,7 @@ class RallyHandler(webapp.RequestHandler):
         champ = rally.champ
         ctx = make_context(self.request, champ, rally)
         self.response.out.write(template.render(
-            settings.template_path('rally_roadbook.html'), create_props(self.request, ctx, {
+            settings.template_path('main_rally_roadbook.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
             })))
 
@@ -319,7 +308,7 @@ class RallyResultsHandler(webapp.RequestHandler):
             champ = rally.champ
             ctx = make_context(self.request, champ, rally)
             self.response.out.write(template.render(
-                settings.template_path('rally_results.html'), create_props(self.request, ctx, {
+                settings.template_path('main_rally_results.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
                     'results': ctx.cached_results(),
                     'team_results': ctx.team_results(),
@@ -357,7 +346,7 @@ class RallyTopResultsHandler(webapp.RequestHandler):
                 ctx = make_context(self.request)
                 results = None
             self.response.out.write(template.render(
-                settings.template_path('mijnrally/rally_top_results.html'), create_props(self.request, ctx, {
+                settings.template_path('mijnrally_rally_top_results.html'), create_props(self.request, ctx, {
                     'title': title,
                     'results': results,
                 })))
@@ -374,7 +363,7 @@ class RallyLiveResultsHandler(webapp.RequestHandler):
                 champ = rally.champ
                 ctx = make_context(self.request, champ, rally)
                 self.response.out.write(template.render(
-                    settings.template_path('rally_results.html'), create_props(self.request, ctx, {
+                    settings.template_path('main_rally_results.html'), create_props(self.request, ctx, {
                         'title': unicode(champ),
                         'results': ctx.live_results(),
                         'provisional': True,

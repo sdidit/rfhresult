@@ -43,12 +43,18 @@ import pickle
 import sys
 import traceback
 import types
-import wsgiref.handlers
+
+import os
+os.environ['DJANGO_SETTINGS_MODULE'] = 'settings'
+
+#from google.appengine.dist import use_library
+#use_library('django', '1.2')
 
 from google.appengine.api import users
 from google.appengine.ext import db
 from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
+import webapp2
 
 import settings
 from admin_views import create_props
@@ -186,7 +192,7 @@ class FrontPageHandler(webapp.RequestHandler):
 
     #template_file = os.path.join(os.path.dirname(__file__), 'templates',
                                  #'shell.html')
-    template_file = settings.shell_template_path('shell.html')
+    template_file = settings.shell_template_path('admin_shell.html')
     
     session_url = '/?session=%s' % session_key
     vars = { 'server_software': os.environ['SERVER_SOFTWARE'],
@@ -300,12 +306,6 @@ class StatementHandler(webapp.RequestHandler):
     session.put()
 
 
-def main():
-  application = webapp.WSGIApplication(
+app = webapp2.WSGIApplication(
     [('/shell/', FrontPageHandler),
      ('/shell/shell.do', StatementHandler)], debug=_DEBUG)
-  wsgiref.handlers.CGIHandler().run(application)
-
-
-if __name__ == '__main__':
-  main()

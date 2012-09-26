@@ -4,7 +4,7 @@
 <p>Team: {{ team }}</p>
 <form action="" method="post">
   <table>
-  {{ form.as_table }}
+  {{ form.as_table|safe }}
   </table>
   <p>
   <input type="submit" value="Submit" name="submit" />

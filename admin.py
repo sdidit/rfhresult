@@ -3,18 +3,14 @@
 import os
 os.environ['DJANGO_SETTINGS_MODULE'] = 'settings'
 
-from google.appengine.dist import use_library
-use_library('django', '1.2')
+#from google.appengine.dist import use_library
+#use_library('django', '1.2')
 
-import wsgiref.handlers
-from google.appengine.ext import webapp
+import webapp2
 import settings
 import admin_views
 
-TEMPLATE_DIRS = ('templates', 'templates/admin')
-
-def main():
-    application = webapp.WSGIApplication([
+app = webapp2.WSGIApplication([
         ('/admin/', admin_views.AdminHandler),
         ('/admin/_flushcache/', admin_views.FlushCacheHandler),
         ('/admin/checkraces/', admin_views.CheckRacesHandler),
@@ -64,7 +60,3 @@ def main():
         ('/admin/champ/(.*)/delete/', admin_views.DeleteChampHandler),
         ('/admin/champ/(.*)/', admin_views.EditChampHandler),
         ], debug = settings.DEBUG)
-    wsgiref.handlers.CGIHandler().run(application)
-
-if __name__ == '__main__':
-    main()

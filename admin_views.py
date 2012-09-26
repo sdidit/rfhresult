@@ -1,16 +1,5 @@
 import logging
 
-try:
-  # Bypass Django's safe_join for template paths since App Engine sandboxes the
-  # filesystem anyway, and safe_join won't allow relative includes because
-  # webapp.template always sets the template's parent directory as the "root",
-  # rather than the app's real root directory.
-  from django.utils import _os
-  import os
-  _os.safe_join = os.path.join
-except ImportError:
-  pass  # App is using a version of Django that doesn't use safe_join, it's OK.
-
 from google.appengine.ext import webapp
 from google.appengine.api import memcache
 from google.appengine.api import users
@@ -140,14 +129,14 @@ class CheckRacesHandler(webapp.RequestHandler):
 ##class ResultManagerListHandler(webapp.RequestHandler):
 ##    def get(self):
 ##        self.response.out.write(template.render(
-##            settings.admin_template_path('manager_list.html'), create_props(self.request, {
+##            settings.admin_template_path('admin_manager_list.html'), create_props(self.request, {
 ##                'title': 'Admin Console - Result Manager List',
 ##                'objects': models.ResultManager.all().order('user'),
 ##            })))
 ##
 ##class AddResultManagerHandler(AdminFormHandler):
 ##    def render_form(self, form):
-##        super(AddResultManagerHandler, self).render_form(form, 'manager_add.html', 'Add Result Manager')
+##        super(AddResultManagerHandler, self).render_form(form, 'admin_manager_add.html', 'Add Result Manager')
 ##    def get(self):
 ##        self.render_form(admin_forms.ResultManagerForm())
 ##    def post(self):
@@ -171,14 +160,14 @@ class CheckRacesHandler(webapp.RequestHandler):
 class MemberListHandler(webapp.RequestHandler):
     def get(self):
         self.response.out.write(template.render(
-            settings.admin_template_path('member_list.html'), create_props(self.request, {
+            settings.admin_template_path('admin_member_list.html'), create_props(self.request, {
                 'title': 'Admin Console - Member List',
                 'objects': models.Member.all().order('name'),
             })))
 
 class AddMemberHandler(AdminFormHandler):
     def render_form(self, form):
-        super(AddMemberHandler, self).render_form(form, 'generic_add.html', 'Add Member', 'member/')
+        super(AddMemberHandler, self).render_form(form, 'admin_generic_add.html', 'Add Member', 'member/')
     def get(self):
         self.render_form(admin_forms.MemberForm())
     def post(self):
@@ -191,7 +180,7 @@ class AddMemberHandler(AdminFormHandler):
 
 class EditMemberHandler(AdminFormHandler):
     def render_form(self, form):
-        super(EditMemberHandler, self).render_form(form, 'member_edit.html', 'Edit Member')
+        super(EditMemberHandler, self).render_form(form, 'admin_member_edit.html', 'Edit Member')
     def get(self, member_id):
         self.render_form(admin_forms.MemberForm(instance = models.Member.get(member_id)))
     def post(self, member_id):
@@ -206,7 +195,7 @@ class DeleteMemberHandler(webapp.RequestHandler):
     def get(self, member_id):
         member = models.Member.get(member_id)
         self.response.out.write(template.render(
-            settings.admin_template_path('member_delete.html'), create_props(self.request, {
+            settings.admin_template_path('admin_member_delete.html'), create_props(self.request, {
                 'title': 'Admin Console - Delete Member',
                 'object': member,
             })))
@@ -220,14 +209,14 @@ class DeleteMemberHandler(webapp.RequestHandler):
 class TeamListHandler(webapp.RequestHandler):
     def get(self):
         self.response.out.write(template.render(
-            settings.admin_template_path('team_list.html'), create_props(self.request, {
+            settings.admin_template_path('admin_team_list.html'), create_props(self.request, {
                 'title': 'Admin Console - Team List',
                 'objects': models.Team.all().order('name'),
             })))
 
 class AddTeamHandler(AdminFormHandler):
     def render_form(self, form):
-        super(AddTeamHandler, self).render_form(form, 'generic_add.html', 'Add Team', 'team/')
+        super(AddTeamHandler, self).render_form(form, 'admin_generic_add.html', 'Add Team', 'team/')
     def get(self):
         self.render_form(admin_forms.TeamForm())
     def post(self):
@@ -241,7 +230,7 @@ class AddTeamHandler(AdminFormHandler):
 class EditTeamHandler(webapp.RequestHandler):
     def render_form(self, form):
         self.response.out.write(template.render(
-            settings.admin_template_path('team_edit.html'), create_props(self.request, {
+            settings.admin_template_path('admin_team_edit.html'), create_props(self.request, {
                 'title': 'Edit Team',
                 'form': form,
                 'team_members': form.instance.teammember_set,
@@ -289,7 +278,7 @@ class TeamSubFormHandler(webapp.RequestHandler):
 
 class AddTeamMemberHandler(TeamSubFormHandler):
     def render_form(self, form, team):
-        super(AddTeamMemberHandler, self).render_form(form, team, 'team_member_add.html', 'Add Team Member')
+        super(AddTeamMemberHandler, self).render_form(form, team, 'admin_team_member_add.html', 'Add Team Member')
     def get(self, team_id):
         team = models.Team.get(team_id)
         self.render_form(admin_forms.TeamMemberForm(), team)
@@ -307,7 +296,7 @@ class DeleteTeamMemberHandler(AdminFormHandler):
     def get(self, team_id, team_member_id):
         team_member = models.TeamMember.get(team_member_id)
         self.response.out.write(template.render(
-            settings.admin_template_path('team_member_delete.html'), create_props(self.request, {
+            settings.admin_template_path('admin_team_member_delete.html'), create_props(self.request, {
                 'title': 'Admin Console - Delete Team Member',
                 'object': team_member,
             })))
@@ -320,7 +309,7 @@ class DeleteTeamMemberHandler(AdminFormHandler):
 
 class EditTeamMemberHandler(TeamSubFormHandler):
     def render_form(self, form):
-        super(EditTeamMemberHandler, self).render_form(form, form.instance.team, 'team_member_edit.html', 'Edit Team Member')
+        super(EditTeamMemberHandler, self).render_form(form, form.instance.team, 'admin_team_member_edit.html', 'Edit Team Member')
     def get(self, team_id, team_member_id):
         self.render_form(admin_forms.TeamMemberForm(instance = models.TeamMember.get(team_member_id)))
     def post(self, team_id, team_member_id):
@@ -333,7 +322,7 @@ class EditTeamMemberHandler(TeamSubFormHandler):
 
 class AddTeamCupHandler(AdminFormHandler):
     def render_form(self, form):
-        super(AddTeamCupHandler, self).render_form(form, 'generic_add.html', 'Add Team Cup', 'champ/')
+        super(AddTeamCupHandler, self).render_form(form, 'admin_generic_add.html', 'Add Team Cup', 'champ/')
     def get(self):
         self.render_form(admin_forms.TeamCupForm())
     def post(self):
@@ -347,7 +336,7 @@ class AddTeamCupHandler(AdminFormHandler):
 class ChampListHandler(webapp.RequestHandler):
     def get(self):
         self.response.out.write(template.render(
-            settings.admin_template_path('champ_list.html'), create_props(self.request, {
+            settings.admin_template_path('admin_champ_list.html'), create_props(self.request, {
                 'title': 'Admin Console - Championship List',
                 'champs': models.Champ.all().order('name'),
                 'teamcups': models.TeamCup.all().order('name'),
@@ -355,7 +344,7 @@ class ChampListHandler(webapp.RequestHandler):
 
 class AddChampHandler(AdminFormHandler):
     def render_form(self, form):
-        super(AddChampHandler, self).render_form(form, 'generic_add.html', 'Add Championship', 'champ/')
+        super(AddChampHandler, self).render_form(form, 'admin_generic_add.html', 'Add Championship', 'champ/')
     def get(self):
         self.render_form(admin_forms.ChampForm())
     def post(self):
@@ -371,7 +360,7 @@ class AddChampHandler(AdminFormHandler):
 class EditChampHandler(webapp.RequestHandler):
     def render_form(self, form):
         self.response.out.write(template.render(
-            settings.admin_template_path('champ_edit.html'), create_props(self.request, {
+            settings.admin_template_path('admin_champ_edit.html'), create_props(self.request, {
                 'title': 'Edit Championship',
                 'form': form,
                 'rallies': form.instance.rallies(),
@@ -393,7 +382,7 @@ class DeleteChampHandler(webapp.RequestHandler):
     def get(self, champ_id):
         champ = models.Champ.get(champ_id)
         self.response.out.write(template.render(
-            settings.admin_template_path('champ_delete.html'), create_props(self.request, {
+            settings.admin_template_path('admin_champ_delete.html'), create_props(self.request, {
                 'title': 'Admin Console - Delete Championship',
                 'object': champ,
             })))
@@ -416,7 +405,7 @@ class ChampSubFormHandler(webapp.RequestHandler):
 
 class AddRallyHandler(ChampSubFormHandler):
     def render_form(self, form, champ):
-        super(AddRallyHandler, self).render_form(form, champ, 'rally_add.html', 'Add Rally')
+        super(AddRallyHandler, self).render_form(form, champ, 'admin_rally_add.html', 'Add Rally')
     def get(self, champ_id):
         champ = models.Champ.get(champ_id)
         self.render_form(admin_forms.RallyForm(instance = models.Rally(champ = champ)), champ)
@@ -437,7 +426,7 @@ class AddRallyHandler(ChampSubFormHandler):
 class EditRallyHandler(webapp.RequestHandler):
     def render_form(self, form):
         self.response.out.write(template.render(
-            settings.admin_template_path('rally_edit.html'), create_props(self.request, {
+            settings.admin_template_path('admin_rally_edit.html'), create_props(self.request, {
                 'title': 'Edit Rally',
                 'form': form,
                 'champ': form.instance.champ,
@@ -473,7 +462,7 @@ class ImportFileRallyHandler(webapp.RequestHandler):
 class ImportRallyHandler(webapp.RequestHandler):
     def render_form(self, champ, name = '', error = None):
         self.response.out.write(template.render(
-            settings.admin_template_path('rally_import.html'), create_props(self.request, {
+            settings.admin_template_path('admin_rally_import.html'), create_props(self.request, {
                 'title': 'Import Rally',
                 'champ': champ,
                 'error': error,
@@ -569,7 +558,7 @@ class DeleteRallyHandler(AdminFormHandler):
     def get(self, champ_id, rally_id):
         rally = models.Rally.get(rally_id)
         self.response.out.write(template.render(
-            settings.admin_template_path('rally_delete.html'), create_props(self.request, {
+            settings.admin_template_path('admin_rally_delete.html'), create_props(self.request, {
                 'title': 'Admin Console - Delete Rally',
                 'object': rally,
             })))
@@ -589,7 +578,7 @@ class FlushRallyResultsHandler(webapp.RequestHandler):
 class EditStageHandler(webapp.RequestHandler):
     def render_form(self, form):
         self.response.out.write(template.render(
-            settings.admin_template_path('stage_edit.html'), create_props(self.request, {
+            settings.admin_template_path('admin_stage_edit.html'), create_props(self.request, {
                 'title': 'Edit Stage',
                 'form': form,
                 'rally': form.instance.rally,
@@ -645,7 +634,7 @@ class FlushChampResultsHandler(webapp.RequestHandler):
 
 class AddDriverHandler(ChampSubFormHandler):
     def render_form(self, form, champ):
-        super(AddDriverHandler, self).render_form(form, champ, 'driver_add.html', 'Add Driver')
+        super(AddDriverHandler, self).render_form(form, champ, 'admin_driver_add.html', 'Add Driver')
     def get(self, champ_id):
         champ = models.Champ.get(champ_id)
         self.render_form(admin_forms.DriverForm(), champ)
@@ -667,7 +656,7 @@ class GenerateDriversHandler(webapp.RequestHandler):
 
 class EditDriverHandler(ChampSubFormHandler):
     def render_form(self, form):
-        super(EditDriverHandler, self).render_form(form, form.instance.champ, 'driver_edit.html', 'Edit Driver')
+        super(EditDriverHandler, self).render_form(form, form.instance.champ, 'admin_driver_edit.html', 'Edit Driver')
     def get(self, champ_id, driver_id):
         self.render_form(admin_forms.DriverForm(instance = models.Driver.get(driver_id)))
     def post(self, champ_id, driver_id):
@@ -682,7 +671,7 @@ class DeleteDriverHandler(AdminFormHandler):
     def get(self, champ_id, driver_id):
         driver = models.Driver.get(driver_id)
         self.response.out.write(template.render(
-            settings.admin_template_path('driver_delete.html'), create_props(self.request, {
+            settings.admin_template_path('admin_driver_delete.html'), create_props(self.request, {
                 'title': 'Admin Console - Delete Driver',
                 'object': driver,
             })))

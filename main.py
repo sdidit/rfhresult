@@ -3,16 +3,14 @@
 import os
 os.environ['DJANGO_SETTINGS_MODULE'] = 'settings'
 
-from google.appengine.dist import use_library
-use_library('django', '1.2')
+#from google.appengine.dist import use_library
+#use_library('django', '1.2')
 
-from wsgiref.handlers import CGIHandler
-from google.appengine.ext import webapp
+import webapp2
 from settings import DEBUG
 import views
 
-def main():
-    application = webapp.WSGIApplication([
+app = webapp2.WSGIApplication([
         ('/', views.MainHandler),
         ('/rally/(.*)/results/csv/(.*)', views.CSVRallyResultsHandler),
         ('/rally/(.*)/results/', views.RallyResultsHandler),
@@ -44,7 +42,3 @@ def main():
         ('/logout/', views.LogoutHandler), #unused
         ('/.*', views.PageNotFoundHandler),
         ], debug = DEBUG)
-    CGIHandler().run(application)
-
-if __name__ == '__main__':
-    main()

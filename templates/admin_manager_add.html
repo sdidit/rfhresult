@@ -1,15 +1,15 @@
 {% extends "admin_base.html" %}
 
 {% block sub %}
-<p>Championship: {{ champ }}</p>
+<p>Enter the email address of a Google user who may enter results:</p>
 <form action="" method="post">
   <table>
-  {{ form.as_table }}
+  {{ form.as_table|safe }}
   </table>
   <p>
   <input type="submit" value="Add" name="submit" />
   <input type="reset" value="Reset" name="reset" />
-  <input type="button" value="Cancel" onclick="self.location='/admin/champ/{{ champ.key }}/'" />
+  <input type="button" value="Cancel" onclick="self.location='/admin/manager/'" />
   </p>
 </form>
 {% endblock %}
