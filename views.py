@@ -8,7 +8,7 @@ from google.appengine.api import xmpp
 from google.appengine.runtime import DeadlineExceededError
 import settings
 import models
-import forms
+#import forms
 import context
 import time_util
 import logging

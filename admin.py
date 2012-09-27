@@ -1,13 +1,7 @@
 #!/usr/bin/env python
 
-import os
-os.environ['DJANGO_SETTINGS_MODULE'] = 'settings'
-
-#from google.appengine.dist import use_library
-#use_library('django', '1.2')
-
 import webapp2
-import settings
+from settings import DEBUG
 import admin_views
 
 app = webapp2.WSGIApplication([
@@ -59,4 +53,4 @@ app = webapp2.WSGIApplication([
         ('/admin/champ/(.*)/_flushcache/', admin_views.FlushChampResultsHandler),
         ('/admin/champ/(.*)/delete/', admin_views.DeleteChampHandler),
         ('/admin/champ/(.*)/', admin_views.EditChampHandler),
-        ], debug = settings.DEBUG)
+        ], debug = DEBUG)

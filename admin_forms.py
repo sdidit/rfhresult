@@ -1,4 +1,5 @@
-from google.appengine.ext.db import djangoforms
+#from google.appengine.ext.db import djangoforms
+import djangoforms
 from django.forms.util import ValidationError
 import models
 
