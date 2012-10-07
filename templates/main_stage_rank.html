@@ -22,7 +22,7 @@
       <th>Championship</th>
     </tr>
     {% for result in results %}
-      <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+      <tr class="{% cycle 'row1' 'row2' %}">
         <td>{{ result.pos_str }}</td>
         <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
         <td>{{ result.name }}</td>

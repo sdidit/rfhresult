@@ -95,7 +95,7 @@
       <th>Status</th>
     </tr>
     {% for result in results %}
-      <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+      <tr class="{% cycle 'row1' 'row2' %}">
         <td>{{ result.pos_str }}</td>
         <td><img src="/images/flags/{{ result.country }}.gif" alt="{{ result.country }}"/></td>
         <td>
@@ -158,7 +158,7 @@
         <th>Points</th>
       </tr>
       {% for team_result in team_results %}
-        <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+        <tr class="{% cycle 'row1' 'row2' %}">
           <td>{{ team_result.pos_str }}</td>
           <td><img src="/team/{{ team_result.team.key }}/image/" alt="banner"/></td>
           <td>

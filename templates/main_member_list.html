@@ -7,7 +7,7 @@
 <table class="member">
   <tr><th colspan="2">Name</th><th>Team</th></tr>
   {% for member in members %}
-    <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+    <tr class="{% cycle 'row1' 'row2' %}">
       <td><img src="/images/flags/{{ member.country }}.gif" alt="{{ member.country }}"/></td>
       <td><a href="{{ member.key }}/?filter=1">{{ member.name }}</a></td>
       <td>{{ member.team.name }}</td>

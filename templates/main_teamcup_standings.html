@@ -21,7 +21,7 @@
       {% comment %}{% for rally in teamcup.rallies %}<th>{{ rally.short_name }}</th>{% endfor %}{% endcomment %}
     </tr>
     {% for team_result in teamcup.standings %}
-      <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+      <tr class="{% cycle 'row1' 'row2' %}">
         <td>{{ team_result.pos_str }}</td>
         <td><img src="/team/{{ team_result.team.key }}/image/" alt="banner"/></td>
         <td>
@@ -64,7 +64,7 @@
       <th>Total</th>
     </tr>
     {% for team_result in teamcup.standings %}
-      <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+      <tr class="{% cycle 'row1' 'row2' %}">
         <td>{{ team_result.pos_str }}</td>
         <td><b>{{ team_result.team.name }}</b></td>
         {% for team_rally_result in team_result.rally_results %}

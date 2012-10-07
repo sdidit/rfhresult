@@ -8,7 +8,7 @@
   <table class="top3">
     <tr>
     {% for d in top3 %}
-      <td class="trophy">{% if forloop.counter|divisibleby:3 %}<img src="/images/third.png"/>{% else %}{% if forloop.counter|divisibleby:2 %}<img src="/images/second.png"/>{% else %}<img src="/images/first.png"/>{% endif %}{% endif %}</td>
+      <td class="trophy"><img src="/images/{% cycle 'first' 'second' 'third' %}.png"/></td>
     {% endfor %}
     </tr>
     <tr>
@@ -59,7 +59,7 @@
       <th>Total</th>
     </tr>
     {% for s in standings %}
-      <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+      <tr class="{% cycle 'row1' 'row2' %}">
         <td>{{ s.pos_str }}</td>
         <td>{{ s.plugin_id }}</td>
         <td><img src="/images/flags/{{ s.country }}.gif" alt="{{ s.country }}"/></td>

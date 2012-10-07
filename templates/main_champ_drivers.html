@@ -8,7 +8,7 @@
 <table class="participants">
   <tr><th></th><th>ID</th><th colspan="2">Name</th><th>Class</th><th>Since</th></tr>
   {% for driver in drivers %}
-    <tr class="{% if forloop.counter|divisibleby:2 %}row1{% else %}row2{% endif %}">
+    <tr class="{% cycle 'row1' 'row2' %}">
       <td>{{ forloop.counter }}</td>
       <td>{{ driver.plugin_id }}</td>
       <td><img src="/images/flags/{{ driver.member.country }}.gif" alt="{{ driver.member.country }}"/></td>

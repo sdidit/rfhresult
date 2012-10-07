@@ -1,8 +1,8 @@
 #from google.appengine.ext.db import djangoforms
 import djangoforms
-#from django.forms.util import ValidationError
-from wtforms.ext.appengine.db import model_form
-from wtforms.validators import ValidationError
+from django.forms.util import ValidationError
+#from wtforms.ext.appengine.db import model_form
+#from wtforms.validators import ValidationError
 import models
 
 
@@ -22,25 +22,25 @@ def already_exists(found_obj, edit_obj):
 ##        return self.cleaned_data
 
 
-class MemberForm(model_form(models.Member)):
-    def validate_name(form, field):
-        name = field.data
-        if name:
-            obj = models.Member.all().filter('name = ', name).get()
-            if already_exists(obj, self.instance):
-                raise ValidationError('A member with this name already exists')
-
-#class MemberForm(djangoforms.ModelForm):
-    #class Meta:
-        #model = models.Member
-
-    #def clean(self):
-        #name = self.cleaned_data.get('name')
+#class MemberForm(model_form(models.Member)):
+    #def validate_name(form, field):
+        #name = field.data
         #if name:
             #obj = models.Member.all().filter('name = ', name).get()
             #if already_exists(obj, self.instance):
                 #raise ValidationError('A member with this name already exists')
-        #return self.cleaned_data
+
+class MemberForm(djangoforms.ModelForm):
+    class Meta:
+        model = models.Member
+
+    def clean(self):
+        name = self.cleaned_data.get('name')
+        if name:
+            obj = models.Member.all().filter('name = ', name).get()
+            if already_exists(obj, self.instance):
+                raise ValidationError('A member with this name already exists')
+        return self.cleaned_data
 
 class TeamForm(djangoforms.ModelForm):
     class Meta:
