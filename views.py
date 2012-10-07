@@ -20,6 +20,9 @@ def create_props(request, ctx = None, more_props = None):
         p.update(ctx.props())
     if more_props:
         p.update(more_props)
+    css_url = request.get('css_url')
+    if css_url:
+        p['css_url'] = css_url
     return p
 
 
@@ -349,7 +352,7 @@ class RallyTopResultsHandler(webapp.RequestHandler):
                 settings.template_path('mijnrally_rally_top_results.html'), create_props(self.request, ctx, {
                     'title': title,
                     'results': results,
-                })))
+               })))
         except DeadlineExceededError:
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")

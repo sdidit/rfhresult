@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 
 {% block css %}
-<link rel="stylesheet" href="/css/mr.css" type="text/css"/>
+{% if css_url %}
+  <link rel="stylesheet" href="{{ css_url }}" type="text/css"/>
+{% else %}
+  <link rel="stylesheet" href="/css/mr.css" type="text/css"/>
+{% endif %}
 {% endblock %}
