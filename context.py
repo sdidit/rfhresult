@@ -495,8 +495,8 @@ class Context(object):
                 result.finishes = len(finished_results)
                 if result.finishes == self.rally.stage_count:
                     result.finish_bonus = finish_bonus
-##                elif self.champ.is_public(): # for public sessions driver is retired if not all stages are finished
-##                    result.status = modes.STATE_RETIRED
+                elif self.champ.is_public(): # for public sessions driver is retired if not all stages are finished
+                    result.status = models.STATE_RETIRED # doesn't affect rank, only points!
             driver_wins = most_wins.get(pid)
             if driver_wins is not None:
                 result.wins = driver_wins
