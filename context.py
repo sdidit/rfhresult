@@ -90,7 +90,10 @@ def flush_rally_results(rally):
     ctx = Context(rally.champ, rally)
     ctx.flush_cache(True)
 
-    
+def import_rally_csv(champ, f):
+    roadbook = PLUGINS[champ.get_plugin_name()].parse_roadbook_csv(f)
+    return roadbook and champ.import_roadbook(roadbook)
+
 def import_rally(rally):
     name = rally.get_import_name()
     if rally.champ.is_public():

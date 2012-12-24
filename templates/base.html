@@ -19,7 +19,7 @@
     {% block header %}
       {% if user %}Welcome, <strong>{{ user }}</strong>
         {% if admin %} | <a href="/admin/">Admin console</a>{% endif %}
-        {% if result_manager %} | <a href="/manager/">Enter Results</a>{% endif %}
+        {% if result_manager %} | <a href="/manager/">Manage Results</a>{% endif %}
         | <a href="{{ logout_url }}">Sign out</a>
       {% else %}
         <a href="{{ login_url }}">Sign in</a>

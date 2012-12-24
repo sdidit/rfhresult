@@ -643,58 +643,14 @@ class Champ(MyModel):
         reduce(lambda prev, result: result.calc_points(first, prev, ps), results, first)
         return results
 
-    def import_roadbook_csv(self, f):
-        import datetime
-        def parse_date(s):
-            day, month, year = s.split('-')
-            return datetime.date(int(year) + 2000, int(month), int(day))
-        text = f.read().decode('iso-8859-1')
-        lines = text.split('\n')
-        lines = map(lambda line: line.split(';'), lines)
-        rally_name = None
-        sdate = None
-        edate = None
-        leg = 0
-        tyres = False
-        ss = 0
-        ss_in_leg = 0
-        stages = []
-        for line in lines:
-            if len(line) > 0:
-                t = line[0]
-                if t == 'MJN domein DUTCH OPEN':
-                    rally_name = line[5].strip()
-                elif t == 'Week of race':
-                    sdate = parse_date(line[2])
-                elif t == '' and sdate and not edate:
-                    edate = parse_date(line[2])
-                elif t == 'LEG':
-                    leg += 1
-                    tyres = True
-                    ss_in_leg = 0
-                elif t == 'TOOK PARK':
-                    tyres = True
-                elif t == 'ESS':
-                    ss += 1
-                    ss_in_leg += 1
-                    track = line[2].strip()
-                    name = track + ' ' + line[4]
-                    mod = line[7]
-                    weather = line[10]
-                    daytime = line[13]
-                    stages.append(RoadbookStage(name, track, mod, weather, tyres, daytime, ss_in_leg))
-                    tyres = False
-                    
-        if rally_name:
-            roadbook = Roadbook(rally_name, sdate, edate, None, stages)
-            rallies = [rally for rally in self.rally_set.filter('name', rally_name).fetch(1)]
-            if rallies:
-                rally = rallies[0]
-            else:
-                rally = Rally(champ = self)
-            rally.import_roadbook(roadbook)
-            return rally
-        return None
+    def import_roadbook(self, roadbook):
+        rallies = [rally for rally in self.rally_set.filter('name', roadbook.name).fetch(1)]
+        if rallies:
+            rally = rallies[0]
+        else:
+            rally = Rally(champ = self)
+        rally.import_roadbook(roadbook)
+        return rally
 
     def __unicode__(self):
         return self.name

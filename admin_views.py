@@ -1,8 +1,5 @@
-import logging
-
 from google.appengine.ext import webapp
 from google.appengine.api import memcache
-from google.appengine.api import users
 from google.appengine.api import mail
 from google.appengine.ext.webapp import template
 
@@ -10,7 +7,6 @@ import settings
 import models
 import admin_forms
 import context
-import time_util
 
 ADMIN_URL = '/admin/'
 
@@ -453,7 +449,7 @@ class ImportFileRallyHandler(webapp.RequestHandler):
         data = self.request.POST.get('roadbook')
         rally = None
         if data is not None and data != '':
-            rally = champ.import_roadbook_csv(data.file)
+            rally = context.import_rally_csv(champ, data.file)
         if rally:
             self.redirect(rally_url(champ_id, str(rally.key())))
         else:
