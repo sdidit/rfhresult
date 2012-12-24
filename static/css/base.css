@@ -2,27 +2,27 @@ body { margin:5px; padding:0; font-size:0.7em; font-family:"Lucida Grande","Deja
 table { border-collapse:collapse; border-color:#ccc; background-color:#999; }
 table th { background-color:#444; color:#fff; border:1px solid #ccc; vertical-align:top; padding:5px; font-size:1em; }
 table td { border:1px solid #ccc; color:#000; vertical-align:top; padding:3px; font-family:"Lucida Grande", Verdana, Arial, sans-serif; white-space:nowrap; }
-table.hdr { border:1px solid #ccc; width:100%; margin:2px; }
-table.hdr td { background-color:#ddd; border:0px; vertical-align:top; text-align:left; padding:1px; }
-table.empty { border:1px solid #ccc; margin:0px; }
-table.empty td { background-color:#777; border:0px; vertical-align:top; text-align:left; padding:2px; }
-#header { position:relative; margin:2px; padding:0px; white-space:nowrap; background-color:#000; color:#fff; }
-#header a:link { color: #ccc; text-decoration:none; }
-#header a:visited { color: #ccc; text-decoration:none; }
-#header a:hover { color: #ccc; text-decoration:underline; }
+table.hdr { border:1px solid #fff; width:100%; margin:2px; }
+table.hdr td { background-color:#aaa; border:0; vertical-align:top; text-align:left; padding:1px; }
+table.hdr a { color: #44f; }
+table.empty { border:1px solid #ccc; margin:0; }
+table.empty td { background-color:#777; border:0; vertical-align:top; text-align:left; padding:2px; }
+#header { position:relative; margin:2px; padding:0; white-space:nowrap; background-color:#000; color:#fff; }
+#header a:link { color: #fd9; text-decoration:none; }
+#header a:visited { color: #fd9; text-decoration:none; }
+#header a:hover { color: #fd9; text-decoration:underline; }
 #logo { position:relative; left:0; text-align:left; }
-#logo img { border-width:0px; }
+#logo img { border-width:0; }
 #acc { position:absolute; top:0; right:0; width:100%; text-align:right; vertical-align:top; }
-#topnav { position:relative; top:2px; background-color:#888; color:#000; border-top:1px solid #ccc; font-size:1em; margin-top:5; padding:0.1em 0; white-space:nowrap; width:100%; }
+#topnav { position:relative; top:2px; background-color:#888; color:#000; border-top:1px solid #ccc; font-size:1em; margin-top:5px; padding:0.1em 0; white-space:nowrap; width:100%; }
 #topnav h1 { background-color:transparent; border:0 none; float:left; font-size:1.5em; font-weight:bold; line-height:1.3em; margin:0; padding:0 0 0 0.3em; }
-#topnav ul { line-height:1em; list-style-image:none; list-style-position:outside; list-style-type:none; margin:0; padding:0.47em 0; text-align:right; }
+#topnav ul { line-height:1em; list-style: none outside none; margin:0; padding:0.47em 0; text-align:right; }
 #topnav ul li { display:inline; float:none; margin:0; padding:5px; }
-#topnav a:link { color: #222; text-decoration:none; }
-#topnav a:visited { color: #222; text-decoration:none; }
-#topnav a:hover { color: #222; text-decoration:underline; }
-#topnav a:hover { color: #222; text-decoration:underline; }
+#topnav a:link { color: #220; text-decoration:none; }
+#topnav a:visited { color: #220; text-decoration:none; }
+#topnav a:hover { color: #220; text-decoration:underline; }
 #footer { text-align:center; font-size:7pt; color:#888; margin-top:50px; }
-a:link { color: #666; background-colortext-decoration:none; }
-a:visited { color: #666; text-decoration:none; }
-a:hover { color: #666; text-decoration:underline; }
+a:link { color: #ccf; text-decoration:none; }
+a:visited { color: #ccf; text-decoration:none; }
+a:hover { color: #ccf; text-decoration:underline; }
 .error { color:#c00; }

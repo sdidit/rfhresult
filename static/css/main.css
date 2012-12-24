@@ -3,11 +3,11 @@
 .row3 { background-color:#888; }
 .rowh { text-align:center; background-color:#444; color:#fff; font-size:13pt; }
 .rowl { text-align:center; background-color:#777; color:#000; font-size:13pt; height:30px; }
-.navsub { font-size:13pt; white-space:nowrap; background-color:#444; border-top:solid 1px #ccc; padding:6px; }
-.navfilter { font-size:11pt; white-space:nowrap; background-color:#444; border-top:solid 1px #ccc; padding:2px; }
-.navclass { font-size:11pt; white-space:nowrap; background-color:#333; border-top:solid 1px #ccc; padding:2px; }
+.navsub { font-size:13pt; white-space:nowrap; background-color:#555; border-top:solid 1px #ccc; padding:6px; }
+.navfilter { font-size:11pt; white-space:nowrap; background-color:#555; border-top:solid 1px #ccc; padding:2px; }
+.navclass { font-size:11pt; white-space:nowrap; background-color:#444; border-top:solid 1px #ccc; padding:2px; }
 .navstage { font-size:11pt; white-space:nowrap; background-color:#222; border-top:solid 1px #ccc; padding:2px; }
-.navcur { color:#c00; }
+.navcur { color:#f66; }
 table.navchamp { width:100%; }
 table.navchamp td { font-size:12px; }
 table.standings th.past { background-color:#6e6; }
