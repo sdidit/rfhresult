@@ -21,7 +21,7 @@ ALL_COUNTRIES = ('-', 'ad', 'ar', 'au', 'bb', 'be', 'bg', 'br', 'ca', 'ch', 'co'
                  'mg', 'mq', 'mx', 'nl', 'no', 'ph', 'pl', 'pt', 'py', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
 
 ALL_PLUGINS            = ('RSRBR', 'RBRTM', 'RSFHU')
-ALL_PLUGIN_VERSIONS    = ('2010', '2011', '2012')
+ALL_PLUGIN_VERSIONS    = ('2010', '2011', '2012', '2013')
 ALL_CHAMP_TYPES        = ('Official', 'Unofficial', 'Public')
 ALL_CHAMP_VISIBILITIES = ('Hidden', 'Archived', 'Visible')
 ALL_POINTS_SYSTEMS     = ('KNAF2009', 'KNAF2010', 'KNAF2011', 'WRC2011', 'CHALLENGE')
@@ -454,7 +454,7 @@ class TeamCup(MyModel):
 class Champ(MyModel):
     name = db.StringProperty(required = True)
     plugin = db.StringProperty(required = True, choices = ALL_PLUGINS, default = 'RSRBR')
-    plugin_version = db.StringProperty(required = True, choices = ALL_PLUGIN_VERSIONS, default = '2012')
+    plugin_version = db.StringProperty(required = True, choices = ALL_PLUGIN_VERSIONS, default = '2013')
     championship_type = db.StringProperty(required = True, choices = ALL_CHAMP_TYPES, default = 'Official')
     car_classes = db.StringListProperty(default = ALL_CLASSES)
     result_classes = db.StringListProperty(default = ('Criterium', 'A8W-11', 'A8W+A8', 'S2000', 'R3', 'N4', 'A7', 'A6'))
