@@ -3,11 +3,11 @@
 {% block sub %}
 <table class="object">
   <tr><th>id</th><th>Banner</th><th>Name</th></tr>
-  {% for object in objects %}
+  {% for team in teams %}
     <tr>
-      <td><a href="{{ object.key }}/">{{ object.key.id }}</a></td>
-      <td>{% if object.banner %}<img src="{{ object.key }}/image/" alt="banner"/>{% else %}Banner not set.{% endif %}</td>
-      <td>{{ object.name }}</td>
+      <td><a href="{{ team.key }}/">{{ team.key.id }}</a></td>
+      <td>{% if team.banner %}<img src="{{ team.key }}/image/" alt="banner"/>{% else %}Banner not set.{% endif %}</td>
+      <td>{{ team.name }}</td>
     </tr>
   {% endfor %}
 </table>

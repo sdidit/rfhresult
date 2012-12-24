@@ -1,11 +1,11 @@
 {% extends "admin_base.html" %}
 
 {% block sub %}
-<p>Are you sure you want to delete {{ object.name}}?</p>
+<p>Are you sure you want to delete {{ rally.name}}?</p>
 <form action="" method="post">
   <p>
   <input type="submit" value="Yes" name="submit" />
-  <input type="button" value="No" onclick="self.location='/admin/champ/{{ object.champ.key }}/rally/{{ object.key }}/'" />
+  <input type="button" value="No" onclick="self.location='/admin/rally/{{ rally.key }}/'" />
   </p>
 </form>
 {% endblock %}

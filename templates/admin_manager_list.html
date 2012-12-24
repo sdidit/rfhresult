@@ -1,14 +1,13 @@
 {% extends "admin_base.html" %}
 
 {% block sub %}
-<p>Result managers are allowed to enter rally results. They are identified by their Google login account.</p>
-<p><strong>This feature is currently not used, because all results are imported automatically!</strong></p>
+<p>Result managers are allowed to import rally results. They are identified by an Open ID login account.</p>
 <table class="object">
   <tr><th>Name</th><th></th></tr>
-  {% for object in objects %}
+  {% for result_manager in result_manager %}
     <tr>
-      <td>{{ object.user }}</td>
-      <td><form action="{{ object.key }}/delete/" method="post"><input type="submit" name="submit" value="Delete"/></form></td>
+      <td>{{ result_manager.user }}</td>
+      <td><form action="{{ result_manager.key }}/delete/" method="post"><input type="submit" name="submit" value="Delete"/></form></td>
     </tr>
   {% endfor %}
 </table>

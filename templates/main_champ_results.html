@@ -33,7 +33,7 @@
             </li>
           {% endif %}
           <li><a href="/rally/{{ rally.key }}/?class={{ class|urlencode }}&amp;filter={{ filter }}">Roadbook</a></li>
-          {% if admin %}<li><a href="/admin/champ/{{ champ.key }}/rally/{{ rally.key }}/">Administrate rally</li></p>{% endif %}
+          {% if admin %}<li><a href="/admin/rally/{{ rally.key }}/">Administrate rally</a></li>{% endif %}
         </ul>
       </td>
     </tr>
