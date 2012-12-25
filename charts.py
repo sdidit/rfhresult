@@ -1,6 +1,7 @@
 
+background_color = '000000'
 sub_colors = ('3042fb', '76a4fb', '881be0', 'e0601b')
-legenda_colors = ('000000', 'ff0000', '00ff00', '0000ff', 'c0c000', '00ffff', 'ff00ff', '8000ff', 'ff8000', '808080')
+legenda_colors = ('ffeebb', 'ff0000', '00ff00', '0000ff', 'c0c000', '00ffff', 'ff00ff', '8000ff', 'ff8000', '808080')
                   
 class ChartItem(object):
     def __init__(self, name, values):
@@ -18,8 +19,9 @@ def create_bar_chart(items, width = 600, tick_round = -2):
     params = []
     params.append(('chxt', 'x,y'))
     params.append(('cht', 'bhs')) # bar, horizontal, stacked 
-    params.append(('chf', 'bg,s,ffeebb')) #solid background fill
+    params.append(('chf', 'bg,s,' + background_color)) #solid background fill
     params.append(('chm', 'N,000000,-1,-1,11')) #data label
+    params.append(('chxs', '0,C0C0C0,11.5,0,l,C0C0C0|1,C0C0C0,11.5,0,lt,C0C0C0')) # style
     sub_count = len(items[0].values) if items else 0
     if sub_count:
         data = '|'.join((','.join(str(item.values[i]) for item in items)) for i in range(sub_count))
@@ -27,7 +29,6 @@ def create_bar_chart(items, width = 600, tick_round = -2):
         end_val = str(round(sum(items[0].values) + (10 ** (-tick_round)), tick_round))
         params.append(('chxr', '0,0,' + end_val)) #range
         params.append(('chds', '0,' + end_val)) #scale
-        params.append(('chxs', '1,N,503010')) # style
         params.append(('chco', ','.join(sub_colors[:sub_count])))
     params.append(('chls', '2.0'))
     params.append(('chs', str(width) + 'x' + str(30 + 27 * len(items)))) # size in pixels, bar is 24px, spacing is 3px
@@ -39,9 +40,10 @@ def create_line_chart(items, labels = None, width = 800, height = 375, tick_roun
     #https://chart.googleapis.com/chart?&cht=ls&chd=t:0,30,60,70,90,95,100|20,30,40,50,60,70,80|10,30,40,45,52&chco=ff0000,00ff00,0000ff&chs=250x150&chdl=NASDAQ|FTSE100|DOW
     params = []
     params.append(('chxt', 'x,y'))
-    params.append(('cht', 'ls')) # line
-    params.append(('chf', 'bg,s,ffeebb')) #solid background fill
+    params.append(('cht', 'lc')) # line
+    params.append(('chf', 'bg,s,' + background_color)) #solid background fill
     params.append(('chdlp', 't')) # legend at top
+    params.append(('chxs', '0,C0C0C0,11.5,0,l,C0C0C0|1,C0C0C0,11.5,0,lt,C0C0C0')) # style
     if labels:
         params.append(('chxl', '0:|' + '|'.join(label.encode('utf-8', 'ignore') for label in labels)))
     if items:
