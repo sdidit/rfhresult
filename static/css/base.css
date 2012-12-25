@@ -9,9 +9,6 @@ table.object a { color: #228; }
 table.empty { border:1px solid #ccc; margin:0; }
 table.empty td { background-color:#777; border:0; vertical-align:top; text-align:left; padding:2px; }
 #header { position:relative; margin:2px; padding:0; white-space:nowrap; background-color:#000; color:#fff; }
-#header a:link { color: #fd9; text-decoration:none; }
-#header a:visited { color: #fd9; text-decoration:none; }
-#header a:hover { color: #fd9; text-decoration:underline; }
 #logo { position:relative; left:0; text-align:left; }
 #logo img { border-width:0; }
 #acc { position:absolute; top:0; right:0; width:100%; text-align:right; vertical-align:top; }
@@ -23,7 +20,7 @@ table.empty td { background-color:#777; border:0; vertical-align:top; text-align
 #topnav a:visited { color: #220; text-decoration:none; }
 #topnav a:hover { color: #220; text-decoration:underline; }
 #footer { text-align:center; font-size:7pt; color:#888; margin-top:50px; }
-a { color: #aaf; }
+a { color: #fcd15c; }
 a:link, a:visited { text-decoration:none; }
 a:hover { text-decoration:underline; }
 .error { color:#c00; }

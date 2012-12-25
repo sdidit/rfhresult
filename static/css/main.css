@@ -8,11 +8,12 @@
 .navclass { font-size:11pt; white-space:nowrap; background-color:#444; border-top:solid 1px #ccc; padding:2px; }
 .navstage { font-size:11pt; white-space:nowrap; background-color:#222; border-top:solid 1px #ccc; padding:2px; }
 .navcur { color:#f66; }
-table.member a { color: #228; }
-table.result a { color: #228; }
-table.results a { color: #228; }
-table.standings a { color: #228; }
-table.participants a { color: #228; }
+table.champ a { color: #330; }
+table.member a { color: #330; }
+table.result a { color: #330; }
+table.results a { color: #330; }
+table.standings a { color: #330; }
+table.participants a { color: #330; }
 table.navchamp { width:100%; }
 table.navchamp td { font-size:12px; }
 table.standings th.past { background-color:#6e6; }
