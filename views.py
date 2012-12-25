@@ -152,7 +152,6 @@ class TeamBannerHandler(webapp.RequestHandler):
 class StageRankHandler(webapp.RequestHandler):
     def get(self, stage_id):
         try:
-            rbr_name = ''
             car = None
             try:
                 stage = models.Stage.get(stage_id)
@@ -263,12 +262,6 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
         except DeadlineExceededError:
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
-
-# redirects to new url
-class RawChampStandingsHandler(webapp.RequestHandler):
-    def get(self, obj_id):
-        cls = self.request.get('class') or ''
-        self.redirect('/champ/%s/?class=%s?filter=0' % (obj_id, cls))
 
 class ChampDriversHandler(webapp.RequestHandler):
     def get(self, obj_id):
@@ -389,20 +382,6 @@ class RallyImageHandler(webapp.RequestHandler):
             self.response.headers['Content-Type'] = models.RALLY_IMAGE_CONTENT_TYPE
             self.response.headers['max-age'] = str(3 * time_util.SECS_IN_DAY)
             self.response.out.write(rally.image_data)
-
-# redirects to new url
-class OldRallyResultsHandler(webapp.RequestHandler):
-    def get(self, champ_id, rally_id):
-        cls = self.request.get('class') or ''
-        stage = self.request.get('stage') or ''
-        self.redirect('/rally/%s/results/?class=%s&filter=1&stage=%s' % (rally_id , cls, stage))
-
-# redirects to new url
-class RawRallyResultsHandler(webapp.RequestHandler):
-    def get(self, champ_id, rally_id):
-        cls = self.request.get('class') or ''
-        stage = self.request.get('stage') or ''
-        self.redirect('/rally/%s/results/?class=%s&filter=0&stage=%s' % (rally_id , cls, stage))
 
 class CSVRallyResultsHandler(webapp.RequestHandler):
     def get(self, rally_id, name):

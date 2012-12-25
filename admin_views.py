@@ -166,30 +166,30 @@ class MemberListHandler(webapp.RequestHandler):
             })))
 
 class AddMemberHandler(AdminFormHandler):
-    def render_form(self, form):
+    def render_member_form(self, form):
         super(AddMemberHandler, self).render_form(form, 'admin_generic_add.html', 'Add Member', 'member/')
     def get(self):
-        self.render_form(admin_forms.MemberForm())
+        self.render_member_form(admin_forms.MemberForm())
     def post(self):
         form = admin_forms.MemberForm(self.request.POST)
         if form.is_valid():
             form.save()
             self.redirect(member_url())
         else:
-            self.render_form(form)
+            self.render_member_form(form)
 
 class EditMemberHandler(AdminFormHandler):
-    def render_form(self, form):
+    def render_member_form(self, form):
         super(EditMemberHandler, self).render_form(form, 'admin_member_edit.html', 'Edit Member')
     def get(self, member_id):
-        self.render_form(admin_forms.MemberForm(instance = models.Member.get(member_id)))
+        self.render_member_form(admin_forms.MemberForm(instance = models.Member.get(member_id)))
     def post(self, member_id):
         form = admin_forms.MemberForm(self.request.POST, instance = models.Member.get(member_id))
         if form.is_valid():
             form.save()
             self.redirect(member_url())
         else:
-            self.render_form(form)
+            self.render_member_form(form)
 
 class DeleteMemberHandler(webapp.RequestHandler):
     def get(self, member_id):
@@ -215,17 +215,17 @@ class TeamListHandler(webapp.RequestHandler):
             })))
 
 class AddTeamHandler(AdminFormHandler):
-    def render_form(self, form):
+    def render_team_form(self, form):
         super(AddTeamHandler, self).render_form(form, 'admin_generic_add.html', 'Add Team', 'team/')
     def get(self):
-        self.render_form(admin_forms.TeamForm())
+        self.render_team_form(admin_forms.TeamForm())
     def post(self):
         form = admin_forms.TeamForm(self.request.POST)
         if form.is_valid():
             form.save()
             self.redirect(team_url())
         else:
-            self.render_form(form)
+            self.render_team_form(form)
 
 class EditTeamHandler(webapp.RequestHandler):
     def render_form(self, form):
@@ -277,11 +277,11 @@ class TeamSubFormHandler(webapp.RequestHandler):
             })))
 
 class AddTeamMemberHandler(TeamSubFormHandler):
-    def render_form(self, form, team):
+    def render_teammember_form(self, form, team):
         super(AddTeamMemberHandler, self).render_form(form, team, 'admin_team_member_add.html', 'Add Team Member')
     def get(self, team_id):
         team = models.Team.get(team_id)
-        self.render_form(admin_forms.TeamMemberForm(), team)
+        self.render_teammember_form(admin_forms.TeamMemberForm(), team)
     def post(self, team_id):
         team = models.Team.get(team_id)
         form = admin_forms.TeamMemberForm(self.request.POST, instance = models.TeamMember(team = team))
@@ -290,10 +290,10 @@ class AddTeamMemberHandler(TeamSubFormHandler):
             context.flush_team_standings(team)
             self.redirect(team_url(team_id))
         else:
-            self.render_form(form, team)
+            self.render_teammember_form(form, team)
 
 class DeleteTeamMemberHandler(AdminFormHandler):
-    def get(self, team_id, team_member_id):
+    def get(self, team_member_id):
         team_member = models.TeamMember.get(team_member_id)
         self.response.out.write(template.render(
             settings.admin_template_path('admin_team_member_delete.html'), create_props(self.request, {
@@ -308,30 +308,32 @@ class DeleteTeamMemberHandler(AdminFormHandler):
         self.redirect(team_url(team_id))
 
 class EditTeamMemberHandler(TeamSubFormHandler):
-    def render_form(self, form):
+    def render_teammember_form(self, form):
         super(EditTeamMemberHandler, self).render_form(form, form.instance.team, 'admin_team_member_edit.html', 'Edit Team Member')
-    def get(self, team_id, team_member_id):
-        self.render_form(admin_forms.TeamMemberForm(instance = models.TeamMember.get(team_member_id)))
-    def post(self, team_id, team_member_id):
-        form = admin_forms.TeamMemberForm(self.request.POST, instance = models.TeamMember.get(team_member_id))
+    def get(self, team_member_id):
+        self.render_teammember_form(admin_forms.TeamMemberForm(instance = models.TeamMember.get(team_member_id)))
+    def post(self, team_member_id):
+        team_member = models.TeamMember.get(team_member_id)
+        form = admin_forms.TeamMemberForm(self.request.POST, instance = team_member)
         if form.is_valid():
             form.save()
+            team_id = str(team_member.team.key())
             self.redirect(team_url(team_id))
         else:
-            self.render_form(form)
+            self.render_teammember_form(form)
 
 class AddTeamCupHandler(AdminFormHandler):
-    def render_form(self, form):
+    def render_teamcup_form(self, form):
         super(AddTeamCupHandler, self).render_form(form, 'admin_generic_add.html', 'Add Team Cup', 'champ/')
     def get(self):
-        self.render_form(admin_forms.TeamCupForm())
+        self.render_teamcup_form(admin_forms.TeamCupForm())
     def post(self):
         form = admin_forms.TeamCupForm(self.request.POST)
         if form.is_valid():
             form.save()
             self.redirect(champ_url())
         else:
-            self.render_form(form)
+            self.render_teamcup_form(form)
 
 class ChampListHandler(webapp.RequestHandler):
     def get(self):
@@ -343,10 +345,10 @@ class ChampListHandler(webapp.RequestHandler):
             })))
 
 class AddChampHandler(AdminFormHandler):
-    def render_form(self, form):
+    def render_champ_form(self, form):
         super(AddChampHandler, self).render_form(form, 'admin_generic_add.html', 'Add Championship', 'champ/')
     def get(self):
-        self.render_form(admin_forms.ChampForm())
+        self.render_champ_form(admin_forms.ChampForm())
     def post(self):
         form = admin_forms.ChampForm(self.request.POST)
         if form.is_valid():
@@ -355,7 +357,7 @@ class AddChampHandler(AdminFormHandler):
             champ_id = str(champ.key())
             self.redirect(champ_url(champ_id))
         else:
-            self.render_form(form)
+            self.render_champ_form(form)
 
 class EditChampHandler(webapp.RequestHandler):
     def render_form(self, form):
@@ -404,11 +406,11 @@ class ChampSubFormHandler(webapp.RequestHandler):
             })))
 
 class AddRallyHandler(ChampSubFormHandler):
-    def render_form(self, form, champ):
+    def render_rally_form(self, form, champ):
         super(AddRallyHandler, self).render_form(form, champ, 'admin_rally_add.html', 'Add Rally')
     def get(self, champ_id):
         champ = models.Champ.get(champ_id)
-        self.render_form(admin_forms.RallyForm(instance = models.Rally(champ = champ)), champ)
+        self.render_rally_form(admin_forms.RallyForm(instance = models.Rally(champ = champ)), champ)
     def post(self, champ_id):
         champ = models.Champ.get(champ_id)
         form = admin_forms.RallyForm(self.request.POST, instance = models.Rally(champ = champ))
@@ -421,7 +423,7 @@ class AddRallyHandler(ChampSubFormHandler):
             rally_id = str(rally.key())
             self.redirect(rally_url(rally_id))
         else:
-            self.render_form(form, champ)
+            self.render_rally_form(form, champ)
 
 class EditRallyHandler(webapp.RequestHandler):
     def render_form(self, form):
@@ -639,11 +641,11 @@ class FlushChampResultsHandler(webapp.RequestHandler):
         self.redirect(champ_url(champ_id))
 
 class AddDriverHandler(ChampSubFormHandler):
-    def render_form(self, form, champ):
+    def render_driver_form(self, form, champ):
         super(AddDriverHandler, self).render_form(form, champ, 'admin_driver_add.html', 'Add Driver')
     def get(self, champ_id):
         champ = models.Champ.get(champ_id)
-        self.render_form(admin_forms.DriverForm(), champ)
+        self.render_driver_form(admin_forms.DriverForm(), champ)
     def post(self, champ_id):
         champ = models.Champ.get(champ_id)
         form = admin_forms.DriverForm(self.request.POST, instance = models.Driver(champ = champ))
@@ -652,7 +654,7 @@ class AddDriverHandler(ChampSubFormHandler):
             context.flush_champ_results(champ, form.instance.start_date)
             self.redirect(champ_url(champ_id))
         else:
-            self.render_form(form, champ)
+            self.render_driver_form(form, champ)
 
 class GenerateDriversHandler(webapp.RequestHandler):
     def post(self, champ_id):
@@ -661,10 +663,10 @@ class GenerateDriversHandler(webapp.RequestHandler):
         self.redirect(champ_url(champ_id))
 
 class EditDriverHandler(ChampSubFormHandler):
-    def render_form(self, form):
+    def render_driver_form(self, form):
         super(EditDriverHandler, self).render_form(form, form.instance.champ, 'admin_driver_edit.html', 'Edit Driver')
     def get(self, driver_id):
-        self.render_form(admin_forms.DriverForm(instance = models.Driver.get(driver_id)))
+        self.render_driver_form(admin_forms.DriverForm(instance = models.Driver.get(driver_id)))
     def post(self, driver_id):
         driver = models.Driver.get(driver_id)
         form = admin_forms.DriverForm(self.request.POST, instance =driver)
@@ -672,7 +674,7 @@ class EditDriverHandler(ChampSubFormHandler):
             form.save()
             self.redirect(champ_url(str(driver.champ.key())))
         else:
-            self.render_form(form)
+            self.render_driver_form(form)
 
 class DeleteDriverHandler(AdminFormHandler):
     def get(self, driver_id):

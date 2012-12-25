@@ -42,7 +42,7 @@
   <tr><th>id</th><th>Member</th><th>Period</th></tr>
   {% for team_member in team_members %}
     <tr>
-      <td><a href="member/{{ team_member.key }}/">{{ team_member.key.id }}</a></td>
+      <td><a href="/admin/teammember/{{ team_member.key }}/">{{ team_member.key.id }}</a></td>
       <td>{{ team_member.member }}</td>
       <td>{{ team_member.period_str }}</td>
     </tr>

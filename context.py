@@ -1,5 +1,4 @@
 from google.appengine.api import memcache
-import datetime
 import plugin.rsrbr_2010
 import plugin.rsrbr_2011
 import plugin.rsrbr_2012
@@ -301,7 +300,6 @@ class Context(object):
         return value
 
     def standings(self):
-        today = time_util.today()
         rallies = self.champ.rallies()
         count = rallies.count()
         standings = {}
@@ -438,7 +436,7 @@ class Context(object):
         return models.TeamResult(key, driver_results, driver_map)
 
     def process_team_results(self, raw_team_results):
-        filtered_team_results = filter(models.TeamResult.has_points, raw_team_results);
+        filtered_team_results = filter(models.TeamResult.has_points, raw_team_results)
         sorted_team_results = sorted(filtered_team_results)
         for i, v in enumerate(sorted_team_results):
             v.pos_str = "%d." % (i + 1)
@@ -535,7 +533,7 @@ class Context(object):
                     
         self.stage = 0
         most_wins = sorted(wins.values(), lambda a, b: b[1] - a[1])
-        return (driver_map, most_wins)
+        return driver_map, most_wins
             
 
     def _process_results(self, raw_results):

@@ -11,13 +11,9 @@ app = webapp2.WSGIApplication([
         ('/rally/(.*)/prov_results/', views.RallyLiveResultsHandler),
         ('/rally/(.*)/image/', views.RallyImageHandler),
         ('/rally/(.*)/', views.RallyHandler),
-        ('/champ/(.*)/raw/rally/(.*)/results/', views.RawRallyResultsHandler), #redirects
-        ('/champ/(.*)/rally/(.*)/results/raw/', views.RawRallyResultsHandler), #redirects
-        ('/champ/(.*)/rally/(.*)/results/', views.OldRallyResultsHandler), #redirects
         ('/champ/(.*)/drivers/', views.ChampDriversHandler),
         ('/champ/(.*)/results/', views.ChampResultsHandler),
         ('/champ/(.*)/results/xml/', views.XMLChampResultsHandler),
-        ('/champ/(.*)/raw/', views.RawChampStandingsHandler), #redirects
         ('/champ/(.*)/xml/(.*)', views.XMLChampStandingsHandler),
         ('/champ/(.*)/', views.ChampStandingsHandler),
         ('/champ/', views.ChampListHandler),

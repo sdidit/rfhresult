@@ -2,7 +2,6 @@ from google.appengine.ext import db
 from google.appengine.api import users
 from google.appengine.api import images
 from django.conf import settings
-import urllib
 import urllib2
 import logging
 import cPickle
@@ -107,11 +106,11 @@ PointsSystemMap = {
 
 
 def to_blob(obj):
-    '''Turn an object into a compressed pickled blob'''
+    """Turn an object into a compressed pickled blob"""
     return db.Blob(zlib.compress(cPickle.dumps(obj)))
     
 def from_blob(obj):
-    '''Turn a compressed pickled blob into an object'''
+    """Turn a compressed pickled blob into an object"""
     return cPickle.loads(zlib.decompress(obj))
 
 
@@ -228,10 +227,10 @@ class Result(object):
                cmp(self.t3, r.t3) or \
                cmp(self.t2, r.t2) or \
                cmp(self.t1, r.t1) or \
-               cmp(self.name, r.name);
+               cmp(self.name, r.name)
 
     def csv_values(self):
-        return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time(), self.diff_first_str(), self.diff_prev_str())
+        return self.name, self.plugin_id, self.country, self.car_class, self.car, self.time(), self.diff_first_str(), self.diff_prev_str()
 
 class MemberResult(object):
     def __init__(self, member, points):
@@ -256,7 +255,7 @@ class TeamResult(object):
         def make_entry(r):
             member = plugin_ids[r.plugin_id].member
             member_result = MemberResult(member.namedKey(), r.team_points())
-            return (member.key(), member_result)
+            return member.key(), member_result
         self.member_result_dict = dict(make_entry(r) for r in driver_results)
         self.points = sum(mr.points for mr in self.member_result_dict.values())
     
@@ -379,7 +378,7 @@ class Team(MyModel):
         return filter(lambda d: d.member.key() in member_keys, all_drivers)
 
     def driver_map(self, rally):
-        '''dict of plugin id to Driver'''
+        """dict of plugin id to Driver"""
         drivers = self.drivers(rally)
         return dict((d.plugin_id, d) for d in drivers)
         
@@ -540,7 +539,7 @@ class Champ(MyModel):
         if self.plugin_id_driver is None:
             # lazy init
             self.plugin_id_driver = dict([(driver.plugin_id, driver) for driver in self.participants()])
-        return self.plugin_id_driver;
+        return self.plugin_id_driver
 
     def get_driver(self, plugin_id):
         return self.plugin_id_driver_map().get(plugin_id)
@@ -704,7 +703,7 @@ class StandingsCache(MyModel):
     def get_standings(self):
         try:
             return cPickle.loads(zlib.decompress(self.standings))
-        except Exception, e:
+        except:
             self.delete()
             return None
 
@@ -795,7 +794,7 @@ class Rally(MyModel):
         return self.result_type == 'Last'
     
     def is_visible(self):
-        return self.champ.is_non_hidden
+        return self.champ.is_non_hidden()
 
     def is_roadbook_available(self):
         days = self.champ.roadbook_publication_days
@@ -901,7 +900,7 @@ class Rally(MyModel):
             self.leg_count = 1
         self.stage_count = len(roadbook.stages)
         self.put()
-        if (roadbook.stages):
+        if roadbook.stages:
             self.import_stages(roadbook.stages)
 
     def import_stages(self, stages):
@@ -1078,7 +1077,7 @@ class Stage(MyModel):
         if not self.name:
             self.name = (u'SS%s' % self.nr)
         if not self.mod:
-            mod = u'Normal'
+            self.mod = u'Normal'
         if not self.weather:
             self.weather = u'Good'
         if not self.time_of_day:
@@ -1132,6 +1131,7 @@ class RawResult(MyModel):
                 self.split1 or time_util.INVALID_TIME, self.split2 or time_util.INVALID_TIME, self.time or time_util.INVALID_TIME,
                 self.session, self.status)
 
+    #noinspection PyUnresolvedReferences
     def get_result2(self):
         result = self.get_result()
         result.rally = self.rally
@@ -1177,7 +1177,7 @@ class ResultsCache(MyModel):
     def get_results(self):
         try:
             return from_blob(self.results)
-        except Exception, e:
+        except:
             self.delete()
             return None
 

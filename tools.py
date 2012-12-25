@@ -2,13 +2,13 @@ import itertools
 import math
 
 def first(predicate, seq):
-    '''Get first element from seq that meets predicate, or None if no element meets the predicate'''
+    """Get first element from seq that meets predicate, or None if no element meets the predicate"""
     for e in itertools.ifilter(predicate, seq):
         return e
     return None
 
 def round_up(f):
-    '''round up and return integer'''
+    """round up and return integer"""
     return int(round(math.ceil(f)))
 
 def signum(n):
