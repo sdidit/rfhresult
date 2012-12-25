@@ -4,7 +4,8 @@ table th { background-color:#444; color:#fff; border:1px solid #ccc; vertical-al
 table td { border:1px solid #ccc; color:#000; vertical-align:top; padding:3px; font-family:"Lucida Grande", Verdana, Arial, sans-serif; white-space:nowrap; }
 table.hdr { border:1px solid #fff; width:100%; margin:2px; }
 table.hdr td { background-color:#aaa; border:0; vertical-align:top; text-align:left; padding:1px; }
-table.hdr a { color: #44f; }
+table.hdr a { color: #228; }
+table.object a { color: #228; }
 table.empty { border:1px solid #ccc; margin:0; }
 table.empty td { background-color:#777; border:0; vertical-align:top; text-align:left; padding:2px; }
 #header { position:relative; margin:2px; padding:0; white-space:nowrap; background-color:#000; color:#fff; }
@@ -22,7 +23,7 @@ table.empty td { background-color:#777; border:0; vertical-align:top; text-align
 #topnav a:visited { color: #220; text-decoration:none; }
 #topnav a:hover { color: #220; text-decoration:underline; }
 #footer { text-align:center; font-size:7pt; color:#888; margin-top:50px; }
-a:link { color: #ccf; text-decoration:none; }
-a:visited { color: #ccf; text-decoration:none; }
-a:hover { color: #ccf; text-decoration:underline; }
+a { color: #aaf; }
+a:link, a:visited { text-decoration:none; }
+a:hover { text-decoration:underline; }
 .error { color:#c00; }

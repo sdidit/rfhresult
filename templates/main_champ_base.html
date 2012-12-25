@@ -24,13 +24,13 @@
 </td>
 <td>
   <table class="navchamp">
-    {% for obj in champs %}
+    {% for c in champs %}
       <tr class="rowh">
         <td>
-          {% ifequal obj.key champ.key %}
-            {{ obj.name }}
+          {% ifequal c.key champ.key %}
+            {{ c.name }}
           {% else %}
-            <a href="/champ/{{ obj.key }}/results/?filter={{ filter }}">{{ obj.name }}</a>
+            <a href="/champ/{{ c.key }}/results/?filter={{ filter }}">{{ c.name }}</a>
           {% endifequal %}
         </td>
       </tr>
