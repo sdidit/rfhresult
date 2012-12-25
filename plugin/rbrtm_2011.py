@@ -1,7 +1,3 @@
-import urllib
-import urllib2
-import re
-
 #.csv:
 #http://rbr.onlineracing.cz/tools.php?act=tour_stages_res_csv&torid=64fecbcbc69d628cc942bc5690bb1e22
 #
