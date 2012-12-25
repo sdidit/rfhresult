@@ -799,7 +799,14 @@ class Rally(MyModel):
     def is_roadbook_available(self):
         days = self.champ.roadbook_publication_days
         return days <= 0 or time_util.occurred(self.start_date, days)
-    
+
+    def roadbook_publish_date(self):
+        days = self.champ.roadbook_publication_days
+        return time_util.today() if days <= 0 else time_util.date_offset(self.start_date, -days)
+
+    def roadbook_publish_date_str(self):
+        return time_util.format_date(self.roadbook_publish_date())
+
     def is_weather_forecast_available(self):
         days = self.champ.weather_forecast_days
         return days < 0 or time_util.occurred(self.start_date, days)

@@ -70,6 +70,9 @@ def now_str():
 def occurred(date, offset_days):
     return date <= today() + timedelta(days = offset_days) 
 
+def date_offset(date, offset_days):
+    return date + timedelta(days = offset_days)
+
 def iso_year_start(iso_year):
     """The gregorian calendar date of the first day of the given ISO year"""
     fourth_jan = date(iso_year, 1, 4)
