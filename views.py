@@ -1,9 +1,6 @@
-import datetime
-
 from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
 from google.appengine.api import users
-from google.appengine.api import mail
 from google.appengine.api import xmpp
 from google.appengine.runtime import DeadlineExceededError
 import settings
@@ -253,12 +250,16 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
             except ValueError:
                 num = 0
             standings = ctx.top_n_standings(num)
-            self.response.out.write(template.render(
-                settings.template_path('mijnrally_champ_top_standings.html'), create_props(self.request, ctx, {
-                    'title': unicode(champ),
-                    'standings': standings,
-                    'top': num,
-                })))
+            # until first race, show standings of last year
+            if not standings and 'mdo' in champ.name.lower():
+                self.redirect("http://rfh2012.appspot.com/mijnrally/champ/aglzfnJmaDIwMTJyDAsSBUNoYW1wGNEPDA/top/?filter=1")
+            else:
+                self.response.out.write(template.render(
+                    settings.template_path('mijnrally_champ_top_standings.html'), create_props(self.request, ctx, {
+                        'title': unicode(champ),
+                        'standings': standings,
+                        'top': num,
+                    })))
         except DeadlineExceededError:
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
@@ -330,6 +331,10 @@ class RallyTopResultsHandler(webapp.RequestHandler):
             else:
                 rallies = models.Rally.rallies_in_past(1)
                 rally = rallies[0] if rallies else None
+                if not rally:
+                    # before first rally show last rally of last year
+                    self.redirect('http://rfh2012.appspot.com/mijnrally/rally/results/top/')
+                    return
             if rally:
                 champ = rally.champ
                 title = unicode(champ)
