@@ -36,6 +36,11 @@ handlers:
 - url: /.*
   script: main.app
 
+error_handlers:
+- error_code: over_quota
+  file: static/over_quota.html
+
+
 skip_files: |
  ^(.*/)?(
  (app\.yaml)|
