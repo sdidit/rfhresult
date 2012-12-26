@@ -251,7 +251,7 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
             standings = ctx.top_n_standings(num)
             # until first race, show standings of last year
             if not standings and 'mdo' in champ.name.lower():
-                self.redirect("http://rfh2012.appspot.com/mijnrally/champ/aglzfnJmaDIwMTJyDAsSBUNoYW1wGNEPDA/top/?filter=1")
+                self.redirect("http://rfh2012.appspot.com/mijnrally/champ/aglzfnJmaDIwMTJyDAsSBUNoYW1wGNEPDA/top/?filter=1&num=%d" % num)
             else:
                 self.response.out.write(template.render(
                     settings.template_path('mijnrally_champ_top_standings.html'), create_props(self.request, ctx, {
@@ -319,6 +319,11 @@ class RallyResultsHandler(webapp.RequestHandler):
 class RallyTopResultsHandler(webapp.RequestHandler):
     def get(self, rally_id = None):
         try:
+            num = self.request.get('num')
+            try:
+                num = int(num) if num else 0
+            except ValueError:
+                num = 0
             if rally_id is not None:
                 rally = models.Rally.get(rally_id)
             else:
@@ -326,7 +331,7 @@ class RallyTopResultsHandler(webapp.RequestHandler):
                 rally = rallies[0] if rallies else None
                 if not rally:
                     # before first rally show last rally of last year
-                    self.redirect('http://rfh2012.appspot.com/mijnrally/rally/results/top/')
+                    self.redirect('http://rfh2012.appspot.com/mijnrally/rally/results/top/?num=%d' % num)
                     return
             if rally:
                 champ = rally.champ
@@ -334,11 +339,6 @@ class RallyTopResultsHandler(webapp.RequestHandler):
                 ctx = make_context(self.request, champ, rally)
                 ctx.flt = 1
                 ctx.cls = None
-                num = self.request.get('num')
-                try:
-                    num = int(num) if num else 0
-                except ValueError:
-                    num = 0
                 results = ctx.cached_results()
                 if num and num < len(results):
                     results = results[:num]
