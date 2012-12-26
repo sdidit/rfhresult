@@ -58,3 +58,8 @@ libraries:
   
 env_variables:
   DJANGO_SETTINGS_MODULE: 'settings'
+
+admin_console:
+  pages:
+  - name: Admin Console
+    url: /admin/
