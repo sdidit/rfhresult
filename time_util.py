@@ -87,4 +87,4 @@ def iso_to_gregorian(iso_year, iso_week, iso_day):
 def week_boundaries(iso_year, iso_week):
     mon = iso_to_gregorian(iso_year, iso_week, 1)
     sun = mon + timedelta(days = 6)
-    return (mon, sun)
+    return mon, sun

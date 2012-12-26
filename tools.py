@@ -1,6 +1,12 @@
 import itertools
 import math
 
+def grouper(n, iterable, fillvalue = None):
+    """Collect data into fixed-length chunks or blocks
+    grouper(3, 'ABCDEFG', 'x') --> ABC DEF Gxx"""
+    args = [iter(iterable)] * n
+    return itertools.izip_longest(fillvalue = fillvalue, *args)
+
 def first(predicate, seq):
     """Get first element from seq that meets predicate, or None if no element meets the predicate"""
     for e in itertools.ifilter(predicate, seq):

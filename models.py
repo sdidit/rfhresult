@@ -294,7 +294,7 @@ class TeamStanding(TeamResult):
                 mr.add(omr)
 
 class RoadbookStage(object):
-    def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg, wear = 'New', grip = 'Dry'):
+    def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg, wear = u'New', grip = u'Dry'):
         self.stage_name = stage_name
         self.rbr_stage_name = rbr_stage_name
         self.mod = mod

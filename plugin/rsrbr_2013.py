@@ -2,8 +2,9 @@ import urllib
 import urllib2
 import logging
 import re
-import datetime
+import lxml.html
 import time_util
+import tools
 from google.appengine.api import urlfetch
 from google.appengine.api import memcache
 from models import Result, Roadbook, RoadbookStage, STATE_FINISHED, STATE_RETIRED, STATE_SKIPPED, STATE_IN_PROGRESS
@@ -23,9 +24,7 @@ rally_official_stage_url = url_base + 'classement_es.asp' #http://xiii.rallyesim
 rally_live_url           = url_base + 'classement_live.asp'
 rally_live_stage_url     = url_base + 'live.asp'
 rally_live_index_url     = url_base + 'index_live.asp'
-roadbook_list_url        = url_base + 'roadbook_view.asp'
-roadbook_url             = url_base + 'mod_select_roadbook.asp'
-roadbook2_url            = url_base + 'roadbook.asp'
+roadbook_url             = url_base + 'roadbook.asp'
 public_roadbook_url      = url_base + 'public_index_live.asp'
 public_rally_url         = url_base + 'public_classement_live.asp'
 public_stage_url         = url_base + 'public_live.asp'
@@ -500,118 +499,86 @@ def live_results(rally, ss = 0):
         return ()
 
 
+def parse_roadbook(html):
+    doc = lxml.html.fromstring(html)
+
+    img_elems = doc.cssselect('table:nth-child(3) img')
+    img_link = img_elems[0].get('src') if img_elems else None
+
+    sdate = None
+    edate = None
+    week_elems = doc.cssselect('table:nth-child(7) b')
+    if week_elems:
+        week = int(week_elems[-1].text)
+        year = 2012 if week >= 51 else 2013
+        sdate, edate = time_util.week_boundaries(year, week)
+
+    stage_elems = tools.grouper(9, doc.cssselect('.filets .filets font'))
+    def convert_stage(e):
+        v = [i.text_content().strip(u' \xa0') for i in e]
+        stage_name = u'%s %s' % (v[2], v[4])
+        rbr_stage_name = v[2]
+        mod = v[3]
+        weather = v[5]
+        wear = v[6]
+        grip = v[7]
+        time_of_day = v[8]
+        nr_in_leg = None
+        tyre_change = None
+        return RoadbookStage(stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day.capitalize(), nr_in_leg, wear, grip)
+    stages = [convert_stage(e) for e in stage_elems]
+
+    leg_elems = doc.cssselect('tr:nth-child(3) .filets b')
+    leg_stages = {int(i.text_content()) - 1 for i in leg_elems}
+    li = 1
+    for i, stage in enumerate(stages):
+        if i in leg_stages:
+            li = 1
+        stage.nr_in_leg = li
+        li += 1
+
+    service_elems = doc.cssselect("tr:contains('SERVICE PARK') + tr .filets b")
+    tyre_stages = leg_stages | {int(i.text_content()) - 1 for i in service_elems}
+    for i, stage in enumerate(stages):
+        stage.tyre_change = i in tyre_stages
+
+    return Roadbook(None, sdate, edate, img_link, stages)
+
+
 def roadbook(name):
-    roadbook = ()
+    roadbook = None
     if name:
         try:
-            def convert_stage(stage):
-                stage_name, rbr_stage_name, mod, weather, time_of_day = stage
-                # todo: wear and grip
-                return RoadbookStage(_decode(stage_name), _decode(rbr_stage_name), _decode(mod), _decode(weather), None, _decode(time_of_day).capitalize(), None)
-
-            # find id
-            content = urllib2.urlopen(roadbook_list_url).read()
-            rallies = re.findall('<option value="([1-9]\d*)">(.*) \(.*\) .*</option>', content)
-            for nr, rally in rallies:
-                if _decode(rally) == name:
-                    # now nr is the roadbook id
-                    content = urllib2.urlopen(roadbook_url + '?id=' + nr).read()
-                    m = re.search('<img src=\'\s*(.+)\s*\' border=\'0\'>', content)
-                    img_link = m.group(1) if m else ''
-                    sdate = None
-                    edate = None
-                    m = re.search('<br>From\s+(\d\d)-(\d\d)\s+to\s+(\d\d)-(\d\d)\s*-\s*(\d\d\d\d)\s*<br>', content)
-                    if m:
-                        sday, smon, eday, emon, year = m.groups()
-                        sdate = datetime.date(int(year), int(smon), int(sday))
-                        edate = datetime.date(int(year), int(emon), int(eday))
-                        if sdate > edate:
-                            sdate = datetime.date(int(year) + 1, int(smon), int(sday))
-                    else:
-                        m = re.search('<br>\s*from\s+(\d\d)/(\d\d)/(\d\d\d\d)\s+to\s+(\d\d)/(\d\d)/(\d\d\d\d)\s*<br>', content)
-                        if m:
-                            sday, smon, syear, eday, emon, eyear = m.groups()
-                            sdate = datetime.date(int(syear), int(smon), int(sday))
-                            edate = datetime.date(int(eyear), int(emon), int(eday))
-                    stages = re.findall('<br>\s*ES\s*:\s*\d+\s*<span style=" font-style: italic;">\s*([^\t<]+)\s*</span> /\s*([^\t]+)\t /\t(\w+)\t Mod / \t(\w+)\s*(?:/\s*(\w+)\s*)?', content)
-                    roadbook = Roadbook(None, sdate, edate, img_link, map(convert_stage, stages))
-                    break
+            content = urllib2.urlopen(roadbook_url + '?rallye=' + urllib.quote(name)).read()
+            roadbook = parse_roadbook(content)
         except:
             logging.exception('Could not get roadbook')
-            pass
     return roadbook
 
 
 def roadbook2(name, legs):
-    roadbook = ()
-    if name:
-        try:
-            def convert_stage(stage):
-                # rally nr, rbr stage name, mod, weather, tyre change, night
-                nr, rbr_stage_name, mod, weather, tyre_change, night = stage
-                # todo: wear and grip
-                return RoadbookStage(None, _decode(rbr_stage_name), _decode(mod), _decode(weather), tyre_change == 'True', 'Night' if night == 'True' else 'Day', int(nr))
-
-            all_stages = []
-            if legs <= 0:
-                legs = 1
-            # rally nr, rbr stage name, mod, weather, tyre change, night
-            regex = re.compile(
-                '<tr bgcolor="#700000" class="filets">\s*' +
-                '<td align="right" class="boutonclass"><font size="1">(\d+)&nbsp;&nbsp;</font></td>\s*' +
-                '<td class="filets"><font size="1"><[^<>]+>&nbsp;[^<>]+</font></td>\s*' +
-                '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' +
-                '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' +
-                '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' +
-                '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' +
-                '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' +
-                '</tr>')
-            for leg in range(legs):
-                n = name if legs == 1 else name + ' Leg ' + str(leg + 1)
-                content = urllib2.urlopen(roadbook2_url + '?rallye=' + urllib.quote(n)).read()
-                stages = re.findall(regex, content)
-                if stages:
-                    all_stages += stages
-            roadbook = Roadbook(None, None, None, None, map(convert_stage, all_stages))
-        except:
-            logging.exception('Could not get roadbook')
-            pass
+    roadbook = None
     return roadbook
 
 def roadbook_public(name, session_count):
-    roadbook = ()
+    roadbook = None
     if name:
-        def convert_stage(stage):
-            # rally nr, rbr stage name, mod, weather, tyre change, night
-            nr, rbr_stage_name, mod, weather, tyre_change, night, day, month, year = stage
-            # todo: wear and grip
-            return RoadbookStage(None, _decode(rbr_stage_name), _decode(mod), _decode(weather), tyre_change == 'True', 'Night' if night == 'True' else 'Day', int(nr))
-
-        # rally nr, rbr stage name, mod, weather, tyre change, night, date/time start
-        regex = re.compile(
-            '<tr class="filets">\s*' +
-            '<td align="right" nowrap class="boutonclass"><b><font size="1">(\d+)&nbsp;&nbsp;</font></b></td>\s*' +
-            '<td class="filets"><font size="1"><img [^<>]+>&nbsp;[^<>]+</font></td>\s*' +
-            '<td class="filets"><font size="1"><a [^<>]+>([^<>]+)</a></font></td>\s*' +
-            '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' +
-            '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' +
-            '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' +
-            '<td class="filets"><font size="1">([^<>]+)</font></td>\s*' +
-            '<td colspan="2" class="filets"><font size="1">(\d\d)/(\d\d)/(\d\d\d\d)\s+\d\d?:\d\d:\d\d</font></td>\s*' +
-            '</tr>')
         for s in range(0, session_count + 1):
             try:
                 n = s and name + str(s) or name
                 content = urllib2.urlopen(public_roadbook_url + '?rallye=' + urllib.quote(n)).read()
-                stages = re.findall(regex, content)
-                if stages:
-                    first_stage = stages[0]
-                    sdate = datetime.date(int(first_stage[-1]), int(first_stage[-2]), int(first_stage[-3]))
-                    last_stage = stages[-1]
-                    edate = datetime.date(int(last_stage[-1]), int(last_stage[-2]), int(last_stage[-3]))
-                    roadbook = Roadbook(None, sdate, edate, None, map(convert_stage, stages))
-                    if roadbook:
-                        break
+                # todo: public session uses different roadbook format
+                rb = parse_roadbook(content)
+                roadbook = rb
+                if roadbook:
+                    # todo: parse start/end date: (\d\d)/(\d\d)/(\d\d\d\d)\s+\d\d?:\d\d:\d\d
+#                    if roadbook.sdate is None:
+#                        first_stage = roadbook.stages[0]
+#                        roadbook.sdate = datetime.date(int(first_stage[-1]), int(first_stage[-2]), int(first_stage[-3]))
+#                    if roadbook.edate is None:
+#                        last_stage = roadbook.stages[-1]
+#                        roadbook.edate = datetime.date(int(last_stage[-1]), int(last_stage[-2]), int(last_stage[-3]))
+                    break
             except:
                 logging.exception('Could not get roadbook')
                 pass
@@ -643,45 +610,4 @@ def race_checks():
 
 
 def parse_roadbook_csv(f):
-    def parse_date(s):
-        day, month, year = s.split('-')
-        return datetime.date(int(year) + 2000, int(month), int(day))
-    text = f.read().decode('iso-8859-1')
-    lines = text.split('\n')
-    lines = map(lambda line: line.split(';'), lines)
-    rally_name = None
-    sdate = None
-    edate = None
-    leg = 0
-    tyres = False
-    ss = 0
-    ss_in_leg = 0
-    stages = []
-    for line in lines:
-        if len(line) > 0:
-            t = line[0]
-            if t == 'MJN domein DUTCH OPEN':
-                rally_name = line[5].strip()
-            elif t == 'Week of race':
-                sdate = parse_date(line[2])
-            elif t == '' and sdate and not edate:
-                edate = parse_date(line[2])
-            elif t == 'LEG':
-                leg += 1
-                tyres = True
-                ss_in_leg = 0
-            elif t == 'TOOK PARK':
-                tyres = True
-            elif t == 'ESS':
-                ss += 1
-                ss_in_leg += 1
-                track = line[2].strip()
-                name = track + ' ' + line[4]
-                mod = line[7]
-                weather = line[10]
-                daytime = line[13]
-                # todo: wear and grip
-                stages.append(RoadbookStage(name, track, mod, weather, tyres, daytime, ss_in_leg))
-                tyres = False
-
-    return Roadbook(rally_name, sdate, edate, None, stages) if rally_name else None
+    return None
