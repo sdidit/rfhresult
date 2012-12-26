@@ -81,7 +81,7 @@
 <h2 id="stages">Stages</h2>
 {% if stages.count %}
 <table class="object">
-<tr><th>ID</th><th>Nr.</th><th>Nr. in leg</th><th>Name</th><th>RBR name</th><th>Mod</th><th>Weather</th><th>Tyre change</th><th>Time of day</th><th>Results</th></tr>
+<tr><th>ID</th><th>Nr.</th><th>Nr. in leg</th><th>Name</th><th>RBR name</th><th>Mod</th><th>Weather</th><th>Wear</th><th>Grip</th><th>Tyre change</th><th>Time of day</th><th>Results</th></tr>
 {% for stage in stages %}
   <tr>
     <td><a href="/admin/stage/{{ stage.key }}/">{{ stage.key.id }}</a></td>
@@ -91,6 +91,8 @@
     <td>{{ stage.rbr_name }}</td>
     <td>{{ stage.mod }}</td>
     <td>{{ stage.weather }}</td>
+    <td>{{ stage.wear }}</td>
+    <td>{{ stage.grip }}</td>
     <td>{{ stage.tyre_change }}</td>
     <td>{{ stage.time_of_day }}</td>
     <td>

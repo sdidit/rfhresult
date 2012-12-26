@@ -55,6 +55,8 @@
     {% if stage_obj.rbr_name %}<li>RBR stage: <a href="/rank/stage/{{ stage_obj.key }}/">{{ stage_obj.rbr_name }}</a></li>{% endif %}
     {% if stage_obj.mod %}<li>Mod: {{ stage_obj.mod }}</li>{% endif %}
     {% if stage_obj.weather %}<li>Weather: {{ stage_obj.weather }}</li>{% endif %}
+    {% if stage_obj.wear %}<li>Wear: {{ stage_obj.wear }}</li>{% endif %}
+    {% if stage_obj.grip %}<li>Grip: {{ stage_obj.grip }}</li>{% endif %}
     {% if stage_obj.time_of_day %}<li>Time of day: {{ stage_obj.time_of_day }}</li>{% endif %}
   </ul>
   {% else %}

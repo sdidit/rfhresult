@@ -14,6 +14,7 @@ table.result a { color: #330; }
 table.results a { color: #330; }
 table.standings a { color: #330; }
 table.participants a { color: #330; }
+table.stages a { color: #330; }
 table.navchamp { width:100%; }
 table.navchamp td { font-size:12px; }
 table.standings th.past { background-color:#6e6; }

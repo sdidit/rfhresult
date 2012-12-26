@@ -292,13 +292,15 @@ class TeamStanding(TeamResult):
                 self.member_result_dict[k] = MemberResult(omr.member, omr.points)
             else:
                 mr.add(omr)
-            
+
 class RoadbookStage(object):
-    def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg):
+    def __init__(self, stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day, nr_in_leg, wear = 'New', grip = 'Dry'):
         self.stage_name = stage_name
         self.rbr_stage_name = rbr_stage_name
         self.mod = mod
         self.weather = weather
+        self.wear = wear
+        self.grip = grip
         self.tyre_change = tyre_change
         self.time_of_day = time_of_day
         self.nr_in_leg = nr_in_leg
@@ -931,6 +933,10 @@ class Rally(MyModel):
                 stage.mod = rs.mod
             if rs.weather:
                 stage.weather = rs.weather
+            if rs.wear:
+                stage.wear = rs.wear
+            if rs.grip:
+                stage.grip = rs.grip
             if rs.nr_in_leg:
                 stage.nr_in_leg = rs.nr_in_leg
             if rs.tyre_change is not None:
@@ -1077,6 +1083,8 @@ class Stage(MyModel):
     rally = db.ReferenceProperty(Rally, required = True)
     mod = db.StringProperty()
     weather = db.StringProperty()
+    wear = db.StringProperty()
+    grip = db.StringProperty()
     tyre_change = db.BooleanProperty(default = False)
     time_of_day = db.StringProperty()
 
@@ -1087,6 +1095,10 @@ class Stage(MyModel):
             self.mod = u'Normal'
         if not self.weather:
             self.weather = u'Good'
+        if not self.wear:
+            self.wear = u'New'
+        if not self.grip:
+            self.grip = u'Dry'
         if not self.time_of_day:
             self.time_of_day = u'Day'
         if not self.nr_in_leg:
@@ -1111,6 +1123,8 @@ class Stage(MyModel):
         def extend(result):
             result.mod = self.mod
             result.weather = self.weather
+            result.wear = self.wear
+            result.grip = self.grip
             return result
         return map(extend, results)
     
@@ -1144,6 +1158,8 @@ class RawResult(MyModel):
         result.rally = self.rally
         result.mod = self.mod
         result.weather = self.weather
+        result.wear = self.wear
+        result.grip = self.grip
         return result
 
     def import_result(self, result):

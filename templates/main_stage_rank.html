@@ -18,6 +18,8 @@
       <th>Date</th>
       <th>Mod</th>
       <th>Weather</th>
+      <th>Wear</th>
+      <th>Grip</th>
       <th>Rally</th>
       <th>Championship</th>
     </tr>
@@ -37,6 +39,8 @@
         <td>{{ result.rally.sdate_str }}</td>
         <td>{{ result.mod }}</td>
         <td>{{ result.weather }}</td>
+        <td>{{ result.wear }}</td>
+        <td>{{ result.grip }}</td>
         <td><a href="/rally/{{ result.rally.key }}/">{{ result.rally }}</a></td>
         <td><a href="/champ/{{ result.rally.champ.key }}/results/">{{ result.rally.champ }}</a></td>
       </tr>

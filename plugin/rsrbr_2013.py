@@ -506,6 +506,7 @@ def roadbook(name):
         try:
             def convert_stage(stage):
                 stage_name, rbr_stage_name, mod, weather, time_of_day = stage
+                # todo: wear and grip
                 return RoadbookStage(_decode(stage_name), _decode(rbr_stage_name), _decode(mod), _decode(weather), None, _decode(time_of_day).capitalize(), None)
 
             # find id
@@ -548,6 +549,7 @@ def roadbook2(name, legs):
             def convert_stage(stage):
                 # rally nr, rbr stage name, mod, weather, tyre change, night
                 nr, rbr_stage_name, mod, weather, tyre_change, night = stage
+                # todo: wear and grip
                 return RoadbookStage(None, _decode(rbr_stage_name), _decode(mod), _decode(weather), tyre_change == 'True', 'Night' if night == 'True' else 'Day', int(nr))
 
             all_stages = []
@@ -582,6 +584,7 @@ def roadbook_public(name, session_count):
         def convert_stage(stage):
             # rally nr, rbr stage name, mod, weather, tyre change, night
             nr, rbr_stage_name, mod, weather, tyre_change, night, day, month, year = stage
+            # todo: wear and grip
             return RoadbookStage(None, _decode(rbr_stage_name), _decode(mod), _decode(weather), tyre_change == 'True', 'Night' if night == 'True' else 'Day', int(nr))
 
         # rally nr, rbr stage name, mod, weather, tyre change, night, date/time start
@@ -677,6 +680,7 @@ def parse_roadbook_csv(f):
                 mod = line[7]
                 weather = line[10]
                 daytime = line[13]
+                # todo: wear and grip
                 stages.append(RoadbookStage(name, track, mod, weather, tyres, daytime, ss_in_leg))
                 tyres = False
 

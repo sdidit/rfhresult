@@ -29,7 +29,7 @@
   {% for stage in rally.stages %}
     {% if stage.is_first_in_leg %}
       {% if not forloop.first %}<tr class="rowl"></tr>{% endif %}
-      <tr><th>SS</th><th>Name</th><th>RBR stage</th><th>Mod</th><th>New tyres</th><th>Weather</th><th>Time</th></tr>
+      <tr><th>SS</th><th>Name</th><th>RBR stage</th><th>Mod</th><th>New tyres</th><th>Weather</th><th>Wear</th><th>Grip</th><th>Time</th></tr>
     {% else %}
       {% if stage.tyre_change %}
           <tr><td class="rowh" colspan="7">Service</td></tr>
@@ -43,6 +43,8 @@
       <td>{{ stage.mod }}</td>
       <td>{{ stage.tyre_change }}</td>
       <td>{% if rally.is_weather_forecast_available %}{{ stage.weather }}{% else %}TBA{% endif %}</td>
+      <td>{% if rally.is_weather_forecast_available %}{{ stage.wear }}{% else %}TBA{% endif %}</td>
+      <td>{% if rally.is_weather_forecast_available %}{{ stage.grip }}{% else %}TBA{% endif %}</td>
       <td>{{ stage.time_of_day }}</td>
     </tr>
   {% endfor %}
