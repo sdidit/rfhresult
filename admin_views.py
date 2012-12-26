@@ -1,8 +1,5 @@
-import logging
-
 from google.appengine.ext import webapp
 from google.appengine.api import memcache
-from google.appengine.api import users
 from google.appengine.api import mail
 from google.appengine.ext.webapp import template
 
@@ -10,7 +7,6 @@ import settings
 import models
 import admin_forms
 import context
-import time_util
 
 ADMIN_URL = '/admin/'
 

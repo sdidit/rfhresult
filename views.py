@@ -1,9 +1,6 @@
-import datetime
-
 from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
 from google.appengine.api import users
-from google.appengine.api import mail
 from google.appengine.api import xmpp
 from google.appengine.runtime import DeadlineExceededError
 import settings

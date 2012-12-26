@@ -4,6 +4,7 @@
 {% comment %}<h4>{% if top %}Top {{ top }} {% endif %}{{ champ.name }}</h4>{% endcomment %}
 
 {% if standings %}
+  <h4>{% if champ.closed %}Eindstand{% else %}Stand{% endif %}{{ champ.name }}</h4>
   <table class="standings">
   {% for d in standings %}
     <tr>

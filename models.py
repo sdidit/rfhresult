@@ -2,7 +2,6 @@ from google.appengine.ext import db
 from google.appengine.api import users
 from google.appengine.api import images
 from django.conf import settings
-import urllib
 import urllib2
 import logging
 import cPickle
@@ -228,7 +227,7 @@ class Result(object):
                cmp(self.t3, r.t3) or \
                cmp(self.t2, r.t2) or \
                cmp(self.t1, r.t1) or \
-               cmp(self.name, r.name);
+               cmp(self.name, r.name)
 
     def csv_values(self):
         return (self.name, self.plugin_id, self.country, self.car_class, self.car, self.time(), self.diff_first_str(), self.diff_prev_str())
@@ -540,7 +539,7 @@ class Champ(MyModel):
         if self.plugin_id_driver is None:
             # lazy init
             self.plugin_id_driver = dict([(driver.plugin_id, driver) for driver in self.participants()])
-        return self.plugin_id_driver;
+        return self.plugin_id_driver
 
     def get_driver(self, plugin_id):
         return self.plugin_id_driver_map().get(plugin_id)
@@ -839,7 +838,7 @@ class Rally(MyModel):
         return self.result_type == 'Last'
     
     def is_visible(self):
-        return self.champ.is_non_hidden
+        return self.champ.is_non_hidden()
 
     def is_roadbook_available(self):
         days = self.champ.roadbook_publication_days
@@ -1122,7 +1121,7 @@ class Stage(MyModel):
         if not self.name:
             self.name = (u'SS%s' % self.nr)
         if not self.mod:
-            mod = u'Normal'
+            self.mod = u'Normal'
         if not self.weather:
             self.weather = u'Good'
         if not self.time_of_day:
