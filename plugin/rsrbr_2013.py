@@ -519,6 +519,8 @@ def parse_roadbook(html):
         stage_name = u'%s %s' % (v[2], v[4])
         rbr_stage_name = v[2]
         mod = v[3]
+        if mod.lower().endswith(' mod'):
+            mod = mod[:-4]
         weather = v[5]
         wear = v[6]
         grip = v[7]
