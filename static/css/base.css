@@ -7,7 +7,7 @@ table.hdr td { background-color:#aaa; border:0; vertical-align:top; text-align:l
 table.hdr a { color: #228; }
 table.object a { color: #228; }
 table.empty { border:1px solid #ccc; margin:0; }
-table.empty td { background-color:#777; border:0; vertical-align:top; text-align:left; padding:2px; }
+table.empty td { background-color:#bbb; border:0; vertical-align:top; text-align:left; padding:2px; }
 #header { position:relative; margin:2px; padding:0; white-space:nowrap; background-color:#000; color:#fff; }
 #logo { position:relative; left:0; text-align:left; }
 #logo img { border-width:0; }

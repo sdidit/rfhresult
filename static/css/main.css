@@ -1,8 +1,8 @@
 .row1 { background-color:#bbb; }
 .row2 { background-color:#999; }
 .row3 { background-color:#ddd; }
-.rowh { text-align:center; background-color:#fff; color:#844; font-size:13pt; }
-.rowl { text-align:center; background-color:#999; color:#000; font-size:13pt; height:30px; }
+.rowh { text-align:center; background-color:#555; color:#afa; font-size:13pt; }
+tr.rowl td { background-color:#111; color:#fff; text-align:center; vertical-align: middle; font-size:13pt; height:40px; }
 .navsub { font-size:13pt; white-space:nowrap; background-color:#555; border-top:solid 1px #ccc; padding:6px; }
 .navfilter { font-size:11pt; white-space:nowrap; background-color:#555; border-top:solid 1px #ccc; padding:2px; }
 .navclass { font-size:11pt; white-space:nowrap; background-color:#444; border-top:solid 1px #ccc; padding:2px; }
