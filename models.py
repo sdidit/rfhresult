@@ -998,7 +998,7 @@ class Rally(MyModel):
         return self.is_visible() and 0 in self.imported_results
 
     def show_provisional_results(self):
-        return not self.are_results_imported() and self.are_live_results_available()
+        return not self.are_results_imported() and self.champ.is_public() and self.are_live_results_available()
 
     def process_results(self, results, flt, cls = None):
         return self.champ.process_results(results, flt, cls, self.end_date)

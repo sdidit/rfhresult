@@ -26,7 +26,9 @@
   {% endif %}
   {% if rally.is_roadbook_available %}
     <table class="stages">
-    <tr class="rowl"><td colspan=8>Official Team Presentation</td></tr>
+    {% if rally.champ.team_cup %}
+      <tr class="rowl"><td colspan=8>Official Team Presentation</td></tr>
+    {% endif %}
     <tr class="rowl"><td colspan=8>Pre-start Party</td></tr>
     <tr class="rowl"><td colspan=8>Start of Rally</td></tr>
       {% for stage in rally.stages %}
@@ -66,8 +68,10 @@
         </tr>
       {% endfor %}
       <tr class="rowl"><td colspan=8>End of Rally</td></tr>
-      <tr class="rowl"><td colspan=8>Publication of the Provisional Final Classification</td></tr>
-      <tr class="rowl"><td colspan=8>Final Scrutineering</td></tr>
+      {% if not rally.champ.is_public %}
+        <tr class="rowl"><td colspan=8>Publication of the Provisional Final Classification</td></tr>
+        <tr class="rowl"><td colspan=8>Final Scrutineering</td></tr>
+      {% endif %}
       <tr class="rowl"><td colspan=8>Publication of the Final Official Classification</td></tr>
     </table>
   {% else %}
