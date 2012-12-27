@@ -1,3 +1,4 @@
+import re
 from google.appengine.ext import db
 from google.appengine.api import users
 from google.appengine.api import images
@@ -925,7 +926,7 @@ class Rally(MyModel):
                 stage = Stage(nr = nr, rally = self)
                 stage_map[nr] = stage
 
-            if rs.stage_name and not stage.name:
+            if rs.stage_name and stage.has_default_name():
                 stage.name = rs.stage_name
             if rs.rbr_stage_name:
                 stage.rbr_name = rs.rbr_stage_name
@@ -1105,6 +1106,9 @@ class Stage(MyModel):
             self.nr_in_leg = self.nr
         if self.tyre_change is None:
             self.tyre_change = self.nr_in_leg == 1
+
+    def has_default_name(self):
+        return not self.name or re.match('^\s*\w\w\s*\d+\s*$', self.name) is not None
 
     def is_first_in_leg(self):
         return self.nr == 1 or self.nr_in_leg == 1
