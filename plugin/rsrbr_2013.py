@@ -507,7 +507,7 @@ def parse_roadbook(html):
 
     sdate = None
     edate = None
-    week_elems = doc.cssselect('table:nth-child(7) b')
+    week_elems = doc.cssselect("i:contains('Week :') b")
     if week_elems:
         week = int(week_elems[-1].text)
         year = 2012 if week >= 51 else 2013

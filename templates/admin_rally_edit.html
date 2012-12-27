@@ -122,13 +122,13 @@
         <th>ID</th>
         <th>Nr.</th>
         <th>Nr. in leg</th>
+        <th>Start boucle</th>
         <th>Name</th>
         <th>RBR name</th>
         <th>Mod</th>
         <th>Weather</th>
         <th>Wear</th>
         <th>Grip</th>
-        <th>Tyre change</th>
         <th>Time of day</th>
         <th>Results</th>
       </tr>
@@ -137,13 +137,13 @@
           <td><a href="/admin/stage/{{ stage.key }}/">{{ stage.key.id }}</a></td>
           <td>{{ stage.nr }}</td>
           <td>{{ stage.nr_in_leg }}</td>
+          <td>{{ stage.tyre_change }}</td>
           <td>{{ stage.name }}</td>
           <td>{{ stage.rbr_name }}</td>
           <td>{{ stage.mod }}</td>
           <td>{{ stage.weather }}</td>
           <td>{{ stage.wear }}</td>
           <td>{{ stage.grip }}</td>
-          <td>{{ stage.tyre_change }}</td>
           <td>{{ stage.time_of_day }}</td>
           <td>
             {% if stage.are_results_imported %}
