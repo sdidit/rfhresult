@@ -50,6 +50,12 @@ RALLY_IMAGE_CONTENT_TYPE = "image/png"
 DEFAULT_ROADBOOK_PUBLICATION_DAYS = 10
 DEFAULT_WEATHER_FORECAST_DAYS = 0
 
+class MyStringListProperty(db.StringListProperty):
+    def __init__ (self, *args, **kwargs):
+        super(MyStringListProperty, self).__init__(*args, **kwargs)
+        # allow an empty list: djangoforms.StringListProperty's make_value_from_form() can handle an
+        # empty value, returning an empty list; leaving as-is is rejected in CharField's clean()
+        self.required = False
 
 class PointsSystem(object):
     def points(self, pos):
@@ -722,7 +728,7 @@ class Rally(MyModel):
     end_date = db.DateProperty()
     leg_count = db.IntegerProperty(default = 1)
     session_count = db.IntegerProperty(default = 1)
-    session_import_names = db.StringListProperty()
+    session_import_names = MyStringListProperty()
     result_type = db.StringProperty(required = True, choices = RESULT_TYPES, default = 'Best')
     stage_count = db.IntegerProperty(default = 6)
     stage_names = db.StringListProperty(default = ['SS' + str(n) for n in range(1, 7)])
