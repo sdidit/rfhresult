@@ -458,6 +458,8 @@ class TeamCup(MyModel):
                         b = float(b) if '.' in b else int(b)
                 except:
                     b = 0
+            else:
+                b = 0
             return b
         #noinspection PyTypeChecker
         return map(parse_bonus, self.bonus_for_member_count)
