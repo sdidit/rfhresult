@@ -71,7 +71,7 @@ class DriverStandings(object):
                 return c
         return 0
 
-def flush_team_standings(team):
+def flush_team_standings(team = None):
     ctx = Context()
     ctx.flush_team_cache()
 
@@ -445,9 +445,11 @@ class Context(object):
             key = self.make_team_results_key()
             value = memcache.get(key)
             if value is None:
-                if self.champ.team_cup and self.rally.is_finished():
+                team_cup = self.champ.team_cup
+                if team_cup and self.rally.is_finished():
+                    bonus = team_cup.get_bonus()
                     teams = models.Team.all()
-                    raw_team_results = map(lambda team: self.calc_team_result(team), teams)
+                    raw_team_results = map(lambda team: self.calc_team_result(team, bonus), teams)
                     value = self.process_team_results(raw_team_results)
                 else:
                     value = []
@@ -456,14 +458,14 @@ class Context(object):
             value = []
         return value
 
-    def calc_team_result(self, team):
+    def calc_team_result(self, team, bonus = None):
         results = self.cached_results()
-        key = team.namedKey()
+        key = team.named_key()
         if not results:
             return models.TeamResult(key)
         driver_map = team.driver_map(self.rally)
         driver_results = filter(lambda r: r.plugin_id in driver_map, results)
-        return models.TeamResult(key, driver_results, driver_map)
+        return models.TeamResult(key, driver_results, driver_map, bonus)
 
     def process_team_results(self, raw_team_results):
         filtered_team_results = filter(models.TeamResult.has_points, raw_team_results)

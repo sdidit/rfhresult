@@ -209,8 +209,8 @@ class Result(object):
 
     def team_points(self):
         points = self.total_points()
-        cls = self.car_class[:2]
-        factor = CLASS_FACTORS.get(cls)
+        cls = self.car_class
+        factor = CLASS_FACTORS.get(cls[:2])
         #return tools.round_up(factor * points) if factor else points
         return round(factor * points, 2) if factor else points
                                
@@ -257,15 +257,23 @@ class MemberResult(object):
         return c
     
 class TeamResult(object):
-    def __init__(self, team, driver_results = [], plugin_ids = {}):
+    def __init__(self, team, driver_results = [], plugin_ids = {}, bonus = None):
         self.team = team
         def make_entry(r):
             member = plugin_ids[r.plugin_id].member
-            member_result = MemberResult(member.namedKey(), r.team_points())
+            member_result = MemberResult(member.named_key(), r.team_points())
             return member.key(), member_result
         self.member_result_dict = dict(make_entry(r) for r in driver_results)
         self.points = sum(mr.points for mr in self.member_result_dict.values())
-    
+        if bonus:
+            bonus_index = len(plugin_ids) - 1
+            if 0 <= bonus_index < len(bonus):
+                bonus_points = bonus[bonus_index]
+                if isinstance(bonus_points, float):
+                    self.points += tools.round_up(float(self.points) * bonus_points)
+                else:
+                    self.points += bonus_points
+
     def member_results(self):
         return sorted(self.member_result_dict.values())
 
@@ -323,7 +331,7 @@ class Roadbook(object):
 ################################################################################################
 
 class MyModel(db.Model):
-    def namedKey(self):
+    def named_key(self):
         return NamedKey(self.key(), str(self))
         
     def __str__(self):
@@ -428,9 +436,31 @@ class TeamMember(MyModel):
     
 class TeamCup(MyModel):
     name = db.StringProperty()
+    bonus_for_member_count = MyStringListProperty()
 
     def __unicode__(self):
         return self.name
+
+    def delete(self):
+        for champ in self.champ_set:
+            champ.team_cup = None
+            champ.put()
+        super(TeamCup, self).delete()
+
+    def get_bonus(self):
+        def parse_bonus(b):
+            if b:
+                try:
+                    if b.endswith('%'):
+                        b = float(b[:-1]) / 100.0
+                    else:
+                        b = b.replace(',', '.')
+                        b = float(b) if '.' in b else int(b)
+                except:
+                    b = 0
+            return b
+        #noinspection PyTypeChecker
+        return map(parse_bonus, self.bonus_for_member_count)
 
     def init_standings(self, standings, rallies):
         self.standings = standings
@@ -484,6 +514,7 @@ class Champ(MyModel):
     bonus_for_most_wins = db.IntegerProperty()
 
     plugin_id_driver = None
+    driver_cache = None
 
     @staticmethod
     def non_hidden_champs():
@@ -495,11 +526,6 @@ class Champ(MyModel):
 
     @staticmethod
     def rallies_to_be_imported(advance_days = 3):
-    #import models
-    #
-    #for r in models.Rally.all():
-    #    r.imported_roadbook = False
-    #    r.put()
         result = []
         champs = Champ.all().filter('closed', False).filter('roadbook_publication_days >', 0)
         for champ in champs:
@@ -551,10 +577,14 @@ class Champ(MyModel):
             return CRITERIUM_CLASSES
         return cls.split('+')
 
+    def active_drivers(self):
+        if self.driver_cache is None:
+            # lazy init
+            self.driver_cache = self.driver_set.filter('active', True).order('plugin_id')
+        return self.driver_cache
+
     def participants(self, date = None, cls = None):
-        drivers = self.driver_set.filter('active', True).order('plugin_id')
-        # todo: use filter and update database with non-None dates
-        # drivers.filter('start_date <=', date)
+        drivers = self.active_drivers()
         if cls:
             c = set(self.result_class_to_classes(cls))
             drivers = filter(lambda d: d.car_class in c, drivers)
@@ -589,7 +619,7 @@ class Champ(MyModel):
 
     def generate_participants(self):
         pidname = self.plugin.lower() + '_id'
-        curmemberkeys = [d.member.key() for d in self.driver_set.filter('active', True)]
+        curmemberkeys = [d.member.key() for d in self.active_drivers()]
         memberdict = dict([(d.key(), d) for d in Member.all().filter('retired', False).filter(pidname + ' != ', '')])
         for k in curmemberkeys:
             if memberdict.has_key(k):
