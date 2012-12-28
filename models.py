@@ -493,6 +493,24 @@ class Champ(MyModel):
     def visible_champs():
         return Champ.all().filter('visibility', 'Visible').order('closed').order('name')
 
+    @staticmethod
+    def rallies_to_be_imported(advance_days = 3):
+    #import models
+    #
+    #for r in models.Rally.all():
+    #    r.imported_roadbook = False
+    #    r.put()
+        result = []
+        champs = Champ.all().filter('closed', False).filter('roadbook_publication_days >', 0)
+        for champ in champs:
+            offset = champ.roadbook_publication_days + advance_days
+            today = time_util.today()
+            sdate = time_util.date_offset(today, offset)
+            rallies = champ.rally_set.filter('imported_roadbook', False)
+            rallies = rallies.filter('start_date >', today).filter('start_date <=', sdate)
+            result += [rally for rally in rallies]
+        return result
+
     def get_plugin_name(self):
         return '%s_%s' % (self.plugin, self.plugin_version)
     
@@ -734,6 +752,7 @@ class Rally(MyModel):
     stage_names = db.StringListProperty(default = ['SS' + str(n) for n in range(1, 7)])
     image_link = db.LinkProperty()
     image_data = db.BlobProperty()
+    imported_roadbook = db.BooleanProperty()
     imported_results = db.ListProperty(int)
 
     @staticmethod
@@ -915,6 +934,7 @@ class Rally(MyModel):
         if self.champ.is_public():
             self.leg_count = 1
         self.stage_count = len(roadbook.stages)
+        self.imported_roadbook = True
         self.put()
         if roadbook.stages:
             self.import_stages(roadbook.stages)

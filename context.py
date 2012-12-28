@@ -1,4 +1,5 @@
 from google.appengine.api import memcache
+from google.appengine.api import mail
 import plugin.rsrbr_2010
 import plugin.rsrbr_2011
 import plugin.rsrbr_2012
@@ -105,6 +106,10 @@ def import_rally(rally):
     rally.import_roadbook(roadbook)
     return True
 
+def import_rallies():
+    for rally in models.Champ.rallies_to_be_imported():
+        import_rally(rally)
+
 def reimport_rally(rally):
     if not rally.champ.is_public():
         roadbook = PLUGINS[rally.get_plugin_name()].roadbook2(rally.get_import_name(), rally.leg_count)
@@ -112,6 +117,31 @@ def reimport_rally(rally):
             return False
         rally.import_stages(roadbook.stages)
     return True
+
+def perform_race_checks(sender, mail_body):
+    """
+    Send a mail to member who have to send in their replays.
+
+    Args:
+        sender: email address of sender
+        mail_body: will be formatted with (member name, rally name, url to plugin site)
+    """
+    race_checks = plugin.rsrbr_2013.race_checks()
+    url, checks = race_checks
+    #testing: checks.append(('Hellendoorn', ['1972']))
+    if checks:
+        members = models.Member.all().filter('rsrbr_id !=', '')
+        if members:
+            member_map = dict([(member.rsrbr_id, member) for member in members])
+            for check in checks:
+                rally, nrs = check
+                for nr in nrs:
+                    member = member_map.get(nr)
+                    if member and not member.retired and member.email_address:
+                        mail.send_mail(sender = sender,
+                            to = "%s <%s>" % (member.name, member.email_address),
+                            subject = "Replays opsturen voor %s" % rally,
+                            body = mail_body % (member.name, rally.name, url))
 
 def reimport_overall_results(rally):
     results = PLUGINS[rally.get_plugin_name()].official_results(rally.get_import_name())
