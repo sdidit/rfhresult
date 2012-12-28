@@ -4,6 +4,14 @@
 
 {% for teamcup in standings %}
   <h2>{{ teamcup.name }}</h2>
+  {% if teamcup.bonus_for_member_count %}
+    Teams will receive bonus points based on the number of team members during a rally:
+    <ol>
+    {% for bonus in teamcup.bonus_for_member_count %}
+      <li>{{ bonus }}</li>
+    {% endfor %}
+    </ol>
+  {% endif %}
   <h3>Championships</h3>
   <ul class="champ">
     {% for champ in teamcup.champ_set %}
