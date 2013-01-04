@@ -148,14 +148,14 @@
           <td>
             {% if stage.are_results_imported %}
               {% if not champ.is_public %}
-                <form action="stage/{{ stage.key }}/clear_results/" method="post">
+                <form action="/admin/stage/{{ stage.key }}/clear_results/" method="post">
                   <input type="submit" value="Clear" name="submit"/>
                 </form>
               {% else %}
                 Imported
               {% endif %}
             {% else %}
-              <form action="stage/{{ stage.key }}/import_results/" method="post">
+              <form action="/admin/stage/{{ stage.key }}/import_results/" method="post">
                 <input type="submit" value="Import" name="submit"/>
               </form>
             {% endif %}
