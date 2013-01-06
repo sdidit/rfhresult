@@ -7,7 +7,6 @@ from lxml.cssselect import CSSSelector
 import time_util
 import tools
 from google.appengine.api import urlfetch
-from google.appengine.api import memcache
 from models import Result, Roadbook, RoadbookStage, STATE_FINISHED, STATE_RETIRED, STATE_SKIPPED, STATE_IN_PROGRESS
 
 
@@ -20,8 +19,8 @@ url_base = 'http://' + domain + '/'
 news_url                 = url_base + 'mod_view.asp' # pass id for specific news item, no id for latest, id=0 for empty (news selector combobox only)
 
 rally_express_url        = url_base + 'results_express.asp'
-rally_official_url       = url_base + 'results_rank_rally.asp'    #http://xiii.rallyesim.com/results_rank_rally.asp?rallye=Tank_S_Rally&order=temps%20ASC
-rally_official_stage_url = url_base + 'classement_es.asp' #http://xiii.rallyesim.com/classement_es.asp?rallye=Tank_S_Rally&stage=1&order=
+rally_official_url       = url_base + 'results_rank_rally.asp'    #http://xiii.rallyesim.com/results_rank_rally.asp?rallye=Rally_of_the_1000_Lakes&order=Time
+rally_official_stage_url = url_base + 'results_stage.asp' #http://xiii.rallyesim.com/results_stage.asp?rallye=Rally_of_the_1000_Lakes&stage=1&Rank_View=0&order=Time
 rally_live_url           = url_base + 'classement_live.asp'
 rally_live_stage_url     = url_base + 'live.asp'
 rally_live_index_url     = url_base + 'index_live.asp'
@@ -40,25 +39,27 @@ public_stage_url         = url_base + 'public_live.asp'
 # mmm:ss.hh (hours are not included)
 time_regex = re.compile('(\d+):(\d\d)\.(\d\d)')
 
-wrc2012_cars = {'Mini WRC', 'VW Polo WRC Concept'}
+wrc2012_cars = {'Mini WRC', 'VW Polo WRC Concept', 'Ford Fiesta RS WRC 2012'}
 
 # all packs not in this dict will have a class equal to first 2 characters of pack
 pack_to_class = {
-    'A8W'      : 'A8W',
-    'RR1'      : 'R1', # does not exist?
-    'RR2'      : 'R2',
-    'RR3'      : 'R3',
-    'S2000'    : 'S2000',
-    'S20004S'  : 'S2000',
-    'N4S'      : 'S2000',
-    'VHC0'     : 'VHC',
-    'F200012'  : 'F2000_12',
-    'F200013'  : 'F2000_13',
-    'F200014'  : 'F2000_14',
-    'B'        : 'Group_B',
-    'B0'       : 'Group_B',
-    'Group_B'  : 'Group_B',
-    'Group_H'  : 'Group_H',
+    'A8W'        : 'A8W',
+    'RR1'        : 'R1', # does not exist?
+    'RR2'        : 'R2',
+    'RR3'        : 'R3',
+    'S2000'      : 'S2000',
+    'S20004S'    : 'S2000',
+    'N4S'        : 'S2000',
+    'N4_S2000_1' : 'S2000',
+    'N4_S2000_2' : 'S2000',
+    'VHC0'       : 'VHC',
+    'F200012'    : 'F2000_12',
+    'F200013'    : 'F2000_13',
+    'F200014'    : 'F2000_14',
+    'B'          : 'Group_B',
+    'B0'         : 'Group_B',
+    'Group_B'    : 'Group_B',
+    'Group_H'    : 'Group_H',
     }
 
 country_to_code = {
@@ -105,6 +106,7 @@ def text(e):
     return ' '.join(s.text_content() for s in e).strip()
 
 def parse_car_class(pack, car):
+    # todo: RRC as separate class? (car ends with RRC)
     if pack == 'A8W' and car:
         if car.endswith('2011'):
             return pack + '-11'
@@ -112,7 +114,7 @@ def parse_car_class(pack, car):
             return pack + '-12'
         if car.endswith('2013'):
             return pack + '-13'
-    return pack_to_class.get(pack) or _decode(pack[:2])
+    return pack_to_class.get(pack) or pack[:2]
 
 def parse_official_car_class(pack, car):
     if pack == 'A8W-11' or pack == 'A8W-12':
@@ -124,10 +126,10 @@ def parse_official_car_class(pack, car):
             return 'A8W-13'
         if 'WRC' in car:
             return 'A8W'
-    return pack_to_class.get(pack) or _decode(pack[:2])
+    return pack_to_class.get(pack) or pack[:2]
 
 def parse_country(country):
-    return country_to_code.get(country) or _decode(country[:2])
+    return country_to_code.get(country) or country[:2]
 
 def parse_time(s):
     m = time_regex.match(s)
@@ -143,79 +145,16 @@ def parse_status(status):
 def parse_official_status(status):
     return STATE_FINISHED if not status or status == '-' else STATE_RETIRED
 
-def official_key(name):
-    return 'official_' + name
+def official_url(name, ss = 0):
+    n = name.replace(' ', '_')
+    if ss:
+        return '%s?rallye=%s&stage=%d&Rank_View=0&order=Time' % (rally_official_url, ss, n)
+    return '%s?rallye=%s&order=Time' % (rally_official_url, n)
 
 def official_results(name, ss = 0):
-    # todo: use lxml
-    key = official_key(name)
-    official = memcache.get(key)
-    if official is not None and not official:
-        return
-    n = name.replace(' ', '_')
-    if ss == 0:
-        def convert_rally(result):
-            plugin_id, country, name, car, pack, time, status = result
-            car = _decode(car)
-            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_official_car_class(pack, car), car,
-                          time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time),
-                          0, parse_official_status(status))
+    # not supported anymore, use express results
+    return express_results(name, ss)
 
-        convert = convert_rally
-        url = '%s?rallye=%s&where=&order=%s' % (rally_official_url, n, urllib.quote('temps ASC'))
-        # plugin_id, country/name, car, pack, time
-        regex = re.compile(
-            '<tr .*>\s*' +
-            '<td .*</td>\s*' +
-            '<td .*<b>(\d+)</b>&nbsp;</font></td>\s*' +
-            '<td .*<b><img src=.*/(\w+)\.jpg .*> (.+)</b></font><br><font color="#000000" size="1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(.+)</font></td>\s*' +
-            '<td .*>\s*.*\s*</font></td>\s*' +
-            '<td .*>\s*.*\s*</font></td>\s*' +
-            '<td .* size="1"><b>(.+)</b>\s*.*\\s*</font></td>\s*' +
-            '<td .*class="blackredlink">([0-9:\.]+)</a>.*</td>\s*' +
-            '<td .*&nbsp;\s*.*</td>\s*' +
-            '<td .*&nbsp;\s*.*</td>\s*' +
-            '<td .*</td>\s*' +
-            '<td .*</td>\s*' +
-            '<td .*</td>\s*' +
-            '<td .* size="1">(.+)<.*</td>')
-    else:
-        # plugin_id, country/name, mod/pack, car, split1, split2, time
-        def convert_stage(result):
-            plugin_id, country, name, mod, pack, car, split1, split2, time = result
-            status = 'finished' # todo
-            car = _decode(car)
-            return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack, car), car,
-                          parse_time(split1), parse_time(split2), parse_time(time),
-                          0, parse_status(status))
-
-        convert = convert_stage
-        stage = str(ss)
-        url = '%s?rallye=%s&stage=%s&order=' % (rally_official_stage_url, n, stage)
-        # plugin_id, country/name, mod/pack, car, split1, split2, time
-        regex = re.compile(
-            '<tr>\s*' +
-            '<td align="center" nowrap class="filets"><font size="1"><b>\d+</b></font></td>\s*' +
-            '<td align="right" nowrap class="filets"><font size="1"><b>(\d+)</b></font></td>\s*' +
-            '<td align="left" nowrap class="filets"><font size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)</b></font></td>\s*' +
-            '<td align="center" nowrap class="filets"><font size="1">(.+) - (.+)&nbsp;\s*</font></td>\s*' +
-            '<td align="center" nowrap class="filets"><font size="1">(.+)&nbsp;\s*</font></td>\s*' +
-            '<td align="center" nowrap class="filets">\s*<font size="1">([\d:\.]+)&nbsp;\s*</font></td>\s*' +
-            '<td align="center" nowrap class="filets">\s*<font size="1">([\d:\.]+)&nbsp;\s*</font></td>\s*' +
-            '<td align="center" nowrap class="filets"><font size="1"><b>([\d:\.]+)\s*&nbsp;</b></font></td>')
-    try:
-        result = fetch(url)
-        if result.status_code != 200:
-            logging.error('Could not get results: http error ' + str(result.status_code))
-            return ()
-        content = result.content
-#        content = urllib2.urlopen(url).read()
-        results = map(convert, regex.findall(content))
-        memcache.add(key, len(results) > 0, 300)
-        return results
-    except:
-        logging.exception('Could not get results')
-        return ()
 
 def full_results_url(name, ss = 0):
     return express_url(name, ss)
@@ -267,75 +206,64 @@ def express_results(name, ss = 0):
         logging.exception('Could not get results: ' + str(e))
     return ()
 
-def single_public_rally_result(rally, session):
-    # todo: use lxml
-    car = rally.champ.fixed_car
-    pack = car and rally.champ.car_classes[0]
-
-    def convert(result):
-        plugin_id, country, name, time = result
-        return Result(_decode(plugin_id), _decode(name), parse_country(country), pack, car,
-                      time_util.INVALID_TIME, time_util.INVALID_TIME, parse_time(time),
-                      session)
-
-    # plugin_id, country/name, time, diff_leader, diff_prev
-    regex = re.compile(
-        '<tr .*>\s*' +
-        '<td .*>.+ size="1">\d+&nbsp;&nbsp;</font></b></td>\s*' +
-        '<td .*>.+ size="1"><b>(\d+)</b></font></td>\s*' +
-        '<td .*>.+ size="1"><b><img src=.*/(\w+)\.jpg .*> (.+)&nbsp;</b></font></td>\s*' +
-        '<td .*>.+ size="1">([0-9:\.]+)</font></td>\s*')
-    rally_name = rally.get_import_name(session)
-    url = '%s?rallye=%s' % (public_rally_url, urllib.quote(rally_name))
-
-    try:
-        content = urllib2.urlopen(url).read()
-        return map(convert, regex.findall(content))
-
-    except:
-        logging.exception('Could not get results')
-        return ()
-
-def single_public_stage_result(rally, session, ss):
-    # todo: use lxml
-    def convert(result):
-        plugin_id, country, name, mod, pack, car, split1, split2, time, status = result
-        car = _decode(car)
-        return Result(_decode(plugin_id), _decode(name), parse_country(country), parse_car_class(pack, car), car,
-                      parse_time(split1), parse_time(split2), parse_time(time),
-                      session, parse_status(status))
-
-    # plugin_id, country/name, mod/pack, car, split1, split2, time, diff leader, diff prev, status
-    regex = re.compile(
-        '<tr .*>\s*' +
-        '<td .*>.+</td>\s*' +
-        '<td .*>.+<b>(\d+)</b>.+</td>\s*' +
-        '<td .*>.+<b><img src=.*/(\w+)\.jpg .*> (.+)</b>.+</td>\s*' +
-        '<td .*>.+ size="1">(.*) ?- ?(.*)&nbsp;\s*</font></td>\s*' +
-        '<td .*>.+ size="1">(.+)&nbsp;\s*</font></td>\s*' +
-        '<td .*>.+ size="1">\s*([\d:\.]*)&nbsp;</font></td>\s*' +
-        '<td .*>.+ size="1">\s*([\d:\.]*)&nbsp;</font></td>\s*' +
-        '<td .*>.+ size="1"><b>\s*([\d:\.]+)\s*&nbsp;</b></font></td>\s*' +
-        '<td .*>.+ size="1">\s*[\d:\.\+\-]+\s*</font></td>\s*' +
-        '<td .*>.+ size="1">\s*[\d:\.\+\-]+\s*</font></td>\s*' +
-        '<td .*>.+ size="1">\s*([\w ]+)\s*</font></td>')
-    rally_name = rally.get_import_name(session)
-    url = '%s?rallye=%s&ES=%s' % (public_stage_url, urllib.quote(rally_name), ss)
-
-    try:
-        content = urllib2.urlopen(url).read()
-        results = regex.findall(content)
-        return map(convert, results)
-
-    except:
-        logging.exception('Could not get results')
-        return ()
 
 def single_public_result(rally, session, ss):
+    # plugin_id, country/name, time, diff_leader, diff_prev
+    name = rally.get_import_name(session)
     if ss == 0:
-        return single_public_rally_result(rally, session)
+        url = '%s?rallye=%s' % (public_rally_url, urllib.quote(name))
     else:
-        return single_public_stage_result(rally, session, ss)
+        url = '%s?rallye=%s&ES=%d' % (public_stage_url, urllib.quote(name), ss)
+    try:
+        content = urllib2.urlopen(url).read()
+        doc = lxml.html.fromstring(content)
+        if ss == 0:
+            items = doc.cssselect('tr[bgcolor="#FFFFFF"]')[3:]
+        else:
+            items = doc.cssselect('tr[bgcolor="FFFFFF"]')   # bug in stage results: no '#'
+            if not items:
+                # bug might have been fixed
+                items = doc.cssselect('tr[bgcolor="#FFFFFF"]')[3:]
+        selcolumns = CSSSelector('td')
+        selflag = CSSSelector('img')
+        flagre = re.compile(r'/(\w+)\.jpg')
+        modpackre = ss != 0 and re.compile(r'.*\s-\s(.*)')
+        default_car = rally.champ.fixed_car
+        default_pack = default_car and rally.champ.car_classes[0]
+
+        def convert(e):
+            columns = selcolumns(e)
+            it = iter(columns)
+            it.next() # skip pos
+            plugin_id = text(it.next())
+            name_elem = it.next()
+            country = flagre.search(selflag(name_elem[0])[0].get('src'))
+            country = parse_country(country.group(1)) if country else ''
+            name = text(name_elem)
+            if ss == 0:
+                pack = default_pack
+                car = default_car
+                split1 = time_util.INVALID_TIME
+                split2 = time_util.INVALID_TIME
+            else:
+                modpack = modpackre.search(text(it.next()))
+                car = text(it.next()) or default_car
+                pack = parse_car_class(modpack.group(1), car) if modpack else default_pack
+                split1 = parse_time(text(it.next()))
+                split2 = parse_time(text(it.next()))
+            time = parse_time(text(it.next()))
+            if ss == 0:
+                status = STATE_FINISHED
+            else:
+                it.next() # skip diff to leader
+                it.next() # skip diff to prev
+                status = parse_status(text(it.next()))
+            return Result(plugin_id, name, parse_country(country), pack, car, split1, split2, time, session, status)
+
+        return map(convert, items)
+    except:
+        logging.exception('Could not get results')
+        return ()
 
 def merge_first_result(final_result, result):
     for r in result:
@@ -358,20 +286,17 @@ def merge_best_result(final_result, result):
         if old_result is None or old_result.t3 > r.t3:
             final_result[pid] = r
 
-def public_results(rally, ss = 0):
-    if rally.session_count <= 1:
-        return single_public_result(rally, 0, ss)
-    final_result = {}
+
+def determine_merge(rally):
     if rally.is_use_first_result():
         merge = merge_first_result
     elif rally.is_use_last_result():
         merge = merge_last_result
     else:
         merge = merge_best_result
-    for session in range(1, rally.session_count + 1):
-        result = single_public_result(rally, session, ss)
-        merge(final_result, result)
+    return merge
 
+def fix_car(final_result, rally, ss):
     # public overall result lacks pack and car (unless there's a fixed car), get it from first stage result
     if ss == 0 and not rally.champ.fixed_car:
         session_ss1_results = {} # cache
@@ -379,7 +304,7 @@ def public_results(rally, ss = 0):
             if not r.car:
                 ss1_result = session_ss1_results.get(r.session)
                 if ss1_result is None:
-                    raw_ss1_result = single_public_stage_result(rally, r.session, 1)
+                    raw_ss1_result = single_public_result(rally, r.session, 1)
                     ss1_result = {}
                     for ss1_r in raw_ss1_result:
                         ss1_result[ss1_r.plugin_id] = ss1_r
@@ -389,6 +314,13 @@ def public_results(rally, ss = 0):
                     r.car = ss1_driver_result.car
                     r.car_class = ss1_driver_result.car_class
 
+def public_results(rally, ss = 0):
+    final_result = {}
+    merge = determine_merge(rally)
+    for session in range(1, rally.session_count + 1):
+        result = single_public_result(rally, session, ss)
+        merge(final_result, result)
+    fix_car(final_result, rally, ss)
     return sorted(final_result.values())
 
 
@@ -522,4 +454,5 @@ def race_checks():
 
 
 def parse_roadbook_csv(f):
+    # it was decided to import the roadbook from RSRBR directly
     return None

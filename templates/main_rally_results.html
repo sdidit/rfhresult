@@ -71,10 +71,8 @@
       <th colspan="2">Name</th>
       <th>ID</th>
       {% ifequal stage 0 %}
-        {% if not champ.is_public %}
-          <th>Class</th>
-          <th>Car</th>
-        {% endif %}
+        <th>Class</th>
+        <th>Car</th>
       {% else %}
         <th>Class</th>
         <th>Car</th>
@@ -112,17 +110,14 @@
         {% endif %}
         </td>
         <td>{{ result.plugin_id }}</td>
-        {% ifequal stage 0 %}
-          {% if not champ.is_public %}
-            <td>{{ result.car_class }}</td>
-            <td>{{ result.car }}</td>
-          {% endif %}
-        {% else %}
+        <td>{{ result.car_class }}</td>
+        <td>{{ result.car }}</td>
+        {% ifnotequal stage 0 %}
           <td>{{ result.car_class }}</td>
           <td>{{ result.car }}</td>
           <td>{{ result.split1 }}</td>
           <td>{{ result.split2 }}</td>
-        {% endifequal %}
+        {% endifnotequal %}
         <td><b>{{ result.time }}</b></td>
         <td>{{ result.diff_first_str }}</td>
         <td>{{ result.diff_prev_str }}</td>

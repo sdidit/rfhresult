@@ -880,7 +880,7 @@ class Rally(MyModel):
             count = len(self.session_import_names)
             if count > 1 and count >= session:
                 name = self.session_import_names[session - 1]
-            else:
+            elif self.session_count > 1:
                 name += str(session)
         return name
 
