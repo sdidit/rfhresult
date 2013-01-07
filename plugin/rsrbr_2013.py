@@ -47,6 +47,7 @@ pack_to_class = {
     'RR1'        : 'R1', # does not exist?
     'RR2'        : 'R2',
     'RR3'        : 'R3',
+    'RRC'        : 'RRC',
     'S2000'      : 'S2000',
     'S20004S'    : 'S2000',
     'N4S'        : 'S2000',
@@ -106,14 +107,17 @@ def text(e):
     return ' '.join(s.text_content() for s in e).strip()
 
 def parse_car_class(pack, car):
-    # todo: RRC as separate class? (car ends with RRC)
-    if pack == 'A8W' and car:
-        if car.endswith('2011'):
-            return pack + '-11'
-        if car in wrc2012_cars or car.endswith('2012'):
-            return pack + '-12'
-        if car.endswith('2013'):
-            return pack + '-13'
+    if car:
+        if pack == 'A8W':
+            if car.endswith('2011'):
+                return pack + '-11'
+            if car in wrc2012_cars or car.endswith('2012'):
+                return pack + '-12'
+            if car.endswith('2013'):
+                return pack + '-13'
+        elif pack == 'N4_S2000_2':
+            if car.endswith('RRC'):
+                return 'RRC'
     return pack_to_class.get(pack) or pack[:2]
 
 def parse_official_car_class(pack, car):
