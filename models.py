@@ -496,7 +496,7 @@ class Champ(MyModel):
     plugin_version = db.StringProperty(required = True, choices = ALL_PLUGIN_VERSIONS, default = '2013')
     championship_type = db.StringProperty(required = True, choices = ALL_CHAMP_TYPES, default = 'Official')
     car_classes = db.StringListProperty(default = ALL_CLASSES)
-    result_classes = db.StringListProperty(default = ('Criterium', 'A8W-12', 'A8W+A8', 'S2000', 'RRC', 'R3', 'N4', 'A7', 'A6'))
+    result_classes = db.StringListProperty(default = ('A8W-12', 'A8W+A8=A8W+A8W-11+A8', 'RRC', 'S2000', 'R3', 'N4', 'A7', 'A6'))
     points_system = db.StringProperty(required = True, choices = ALL_POINTS_SYSTEMS, default = 'WRC2011')
     fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
