@@ -4,7 +4,7 @@
 
 {% if not champ.registered_drivers_only %}
   <p class="navfilter">
-  <b>filter:</b>
+  <b>filter</b>:
   {% for flt in filters %}
     {% ifequal flt.value filter %}
       <span class="navcur">{{ flt.name }}</span>
@@ -26,7 +26,7 @@
   {% else %}
     <span class="navcur">All</span>
   {% endif %}
-  {% for cls in champ.result_classes %}
+  {% for cls in champ.result_class_names %}
     {% if forloop.first %}&nbsp;-&nbsp;{% else %}|{% endif %}
     {% ifequal cls class %}
       <span class="navcur">{{ cls }}</span>

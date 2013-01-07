@@ -236,7 +236,7 @@ class Context(object):
     def flush_cache(self, all_stages = False):
         keys = [self.make_teamcup_standings_key()]
         if self.champ:
-            classes = [cls for cls in self.champ.car_classes]
+            classes = [cls for cls in self.champ.result_class_names()]
             classes.append('')
             for cls in classes:
                 for f in models.ALL_FILTERS:

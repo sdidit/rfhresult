@@ -12,7 +12,6 @@ import tools
 import charts
 
 ALL_CLASSES = ('A8W-12', 'A8W-11', 'A8W', 'A8', 'S2000', 'R3', 'A7', 'R2', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1', 'GT', 'VH', 'Group_H', 'Group_B')
-CRITERIUM_CLASSES = ['A8', 'R3', 'A7', 'R2', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1']
 
 CLASS_FACTORS = {} #'A8': 0.75, 'A7': 0.9, 'S2': 0.9, 'N4': 0.9}
 
@@ -497,7 +496,7 @@ class Champ(MyModel):
     plugin_version = db.StringProperty(required = True, choices = ALL_PLUGIN_VERSIONS, default = '2013')
     championship_type = db.StringProperty(required = True, choices = ALL_CHAMP_TYPES, default = 'Official')
     car_classes = db.StringListProperty(default = ALL_CLASSES)
-    result_classes = db.StringListProperty(default = ('Criterium', 'A8W-11', 'A8W+A8', 'S2000', 'R3', 'N4', 'A7', 'A6'))
+    result_classes = db.StringListProperty(default = ('Criterium', 'A8W-12', 'A8W+A8', 'S2000', 'RRC', 'R3', 'N4', 'A7', 'A6'))
     points_system = db.StringProperty(required = True, choices = ALL_POINTS_SYSTEMS, default = 'WRC2011')
     fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
@@ -515,8 +514,11 @@ class Champ(MyModel):
     bonus_for_finish = db.IntegerProperty()
     bonus_for_most_wins = db.IntegerProperty()
 
-    plugin_id_driver = None
-    driver_cache = None
+    def __init__(self, parent=None, key_name=None, _app=None, _from_entity=False, **kwds):
+        super(Champ, self).__init__(parent, key_name, _app, _from_entity, **kwds)
+        self.plugin_id_driver = None
+        self.driver_cache = None
+        self.result_class_dict = None
 
     @staticmethod
     def non_hidden_champs():
@@ -571,13 +573,22 @@ class Champ(MyModel):
     def is_car_class_allowed(self, cls):
         return cls in self.car_classes
 
-    def is_valid_result_class(self, cls):
-        return cls in self.result_classes
+    def result_class_entries(self):
+        def create_entry(cls):
+            entry = cls.split('=', 1)
+            return entry[0], entry[-1].split('+')
+        return [create_entry(cls) for cls in self.result_classes]
+
+    def result_class_names(self):
+        return [cls.split('=')[0] for cls in self.result_classes]
 
     def result_class_to_classes(self, cls):
-        if cls == 'Criterium':
-            return CRITERIUM_CLASSES
-        return cls.split('+')
+        if (self.result_class_dict is None):
+            self.result_class_dict = dict(self.result_class_entries())
+        return self.result_class_dict.get(cls) or []
+
+    def is_valid_result_class_name(self, cls):
+        return cls in self.result_class_names()
 
     def active_drivers(self):
         if self.driver_cache is None:
