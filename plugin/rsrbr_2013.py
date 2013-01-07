@@ -44,7 +44,7 @@ wrc2012_cars = {'Mini WRC', 'VW Polo WRC Concept', 'Ford Fiesta RS WRC 2012'}
 # all packs not in this dict will have a class equal to first 2 characters of pack
 pack_to_class = {
     'A8W'        : 'A8W',
-    'RR1'        : 'R1', # does not exist?
+    'RR1'        : 'R1',
     'RR2'        : 'R2',
     'RR3'        : 'R3',
     'RRC'        : 'RRC',
@@ -54,12 +54,16 @@ pack_to_class = {
     'N4_S2000_1' : 'S2000',
     'N4_S2000_2' : 'S2000',
     'VHC0'       : 'VHC',
+    'VHC1'       : 'VHC',
+    'VHC2'       : 'VHC',
     'F200012'    : 'F2000_12',
     'F200013'    : 'F2000_13',
     'F200014'    : 'F2000_14',
     'B'          : 'Group_B',
     'B0'         : 'Group_B',
     'Group_B'    : 'Group_B',
+    'H'          : 'Group_H',
+    'H0'         : 'Group_H',
     'Group_H'    : 'Group_H',
     }
 
