@@ -366,10 +366,10 @@ def parse_roadbook(html, name):
         sdate, edate = time_util.week_boundaries(year, week)
 
     leg1_table = doc.cssselect("table.trtxtblack")[1]
-    leg1_table_header = leg1_table.cssselect("tr:nth-child(2) .filets font b")
+    leg1_table_header = leg1_table.cssselect("tr:nth-child(2) .filets")
     column_count = len(leg1_table_header)
     has_weather = column_count == 9
-    stage_elems = tools.grouper(column_count, doc.cssselect('.filets .filets font'))
+    stage_elems = tools.grouper(column_count, doc.cssselect('.filets .filets'))
     def convert_stage(e):
         columns = [i.text_content().strip(u' \xa0') for i in e]
         it = iter(columns)
