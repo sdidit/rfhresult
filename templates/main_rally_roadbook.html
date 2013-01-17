@@ -11,7 +11,7 @@
     <li>Date: {{ rally.period_str }}</li>
     <li>Number of legs: {{ rally.leg_count }}</li>
     {% if rally.is_roadbook_available %}
-      <li><a href="/tools/roadbook/csv/{{ rally.name|urlencode }}.txt">Download as CSV</a></li>
+      <li><a href="/tools/roadbook/csv/{{ rally.get_import_name|urlencode }}.txt">Download as CSV</a></li>
     {% endif %}
     {% if admin %}
       <li><a href="/admin/rally/{{ rally.key }}/">Administrate rally</a></li>{% endif %}

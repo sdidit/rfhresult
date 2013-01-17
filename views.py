@@ -391,8 +391,9 @@ class CSVRallyResultsHandler(webapp.RequestHandler):
         ctx = make_context(self.request, champ, rally)
         self.response.headers['Content-Type'] = 'text/csv'
         results = ctx.csv_results()
+        sep = '\t'
         for result in results:
-            self.response.out.write(', '.join(result) + '\r\n')
+            self.response.out.write(sep.join(result) + '\r\n')
 
 class XMLChampStandingsHandler(webapp.RequestHandler):
     def get(self, champ_id, name):
@@ -430,19 +431,22 @@ class ToolsHandler(webapp.RequestHandler):
 class ToolsRoadbookCSVHandler(ToolsHandler):
     def post(self, name):
         name = self.request.POST.get('name')
-        self.redirect('/tools/roadbook/csv/' + urllib.quote(name + '.txt'))
+        # use .csv to make it a download because rendering of .txt is very browser specific
+        self.redirect('/tools/roadbook/csv/' + urllib.quote(name + '.csv'))
     def get(self, name):
         if name:
-            if name.endswith('.txt'):
+            name = name.strip()
+            if name.endswith('.csv') or name.endswith('.txt'):
                 name = name[:-4]
             roadbook = context.csv_roadbook(name)
             if roadbook:
                 self.response.headers['Content-Type'] = 'text/csv'
+                sep = '\t'
                 comment, headers, stages = roadbook
                 self.response.out.write(comment + '\r\n')
-                self.response.out.write(', '.join(headers) + '\r\n')
+                self.response.out.write(sep.join(headers) + '\r\n')
                 for stage in stages:
-                    self.response.out.write(', '.join(stage) + '\r\n')
+                    self.response.out.write(sep.join(stage) + '\r\n')
             else:
                 self.render_form(name = name, error = 'Roadbook not found')
         else:

@@ -29,7 +29,7 @@
                 <a href="/rally/{{ rally.key }}/results/?class={{ class|urlencode }}&amp;filter={{ filter }}&amp;stage={{ stage }}">{{ stage }}</a>{% if forloop.last %}){% endif %}{% endfor %}
             </li>
             <li>
-              <a href="/rally/{{ rally.key }}/results/csv/{{ rally.name|urlencode }}{% if class %} {{ class }}{% endif %}.txt?class={{ class|urlencode }}&amp;filter={{ filter|urlencode }}">CSV results</a>
+              <a href="/rally/{{ rally.key }}/results/csv/{{ rally.name|urlencode }}{% if class %} {{ class }}{% endif %}.csv?class={{ class|urlencode }}&amp;filter={{ filter|urlencode }}">CSV results</a>
             </li>
           {% endif %}
           <li><a href="/rally/{{ rally.key }}/?class={{ class|urlencode }}&amp;filter={{ filter }}">Roadbook</a></li>
