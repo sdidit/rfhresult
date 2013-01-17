@@ -370,6 +370,9 @@ def parse_roadbook(html, name):
     column_count = len(leg1_table_header)
     has_weather = column_count == 9
     stage_elems = tools.grouper(column_count, doc.cssselect('.filets .filets'))
+    if len(stage_elems) == 0:
+        return None
+
     def convert_stage(e):
         columns = [i.text_content().strip(u' \xa0') for i in e]
         it = iter(columns)
