@@ -1,3 +1,4 @@
+import urllib
 from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
 from google.appengine.api import users
@@ -414,3 +415,35 @@ class XMLChampResultsHandler(webapp.RequestHandler):
         rallies = map(xml, champ.rallies())
         tags = ('id', 'name', 'start', 'end')
         write_xml(self.response, 'champ', unicode(champ), 'rallies', rallies, 'rally', tags)
+
+class ToolsHandler(webapp.RequestHandler):
+    def render_form(self, name = '', error = None):
+        self.response.out.write(template.render(
+            settings.template_path('main_tools.html'), create_props(self.request, None, {
+                'title': 'Tools',
+                'error': error,
+                'name': name,
+                })))
+    def get(self):
+        self.render_form()
+
+class ToolsRoadbookCSVHandler(ToolsHandler):
+    def post(self, name):
+        name = self.request.POST.get('name')
+        self.redirect('/tools/roadbook/csv/' + urllib.quote(name + '.txt'))
+    def get(self, name):
+        if name:
+            if name.endswith('.txt'):
+                name = name[:-4]
+            roadbook = context.csv_roadbook(name)
+            if roadbook:
+                self.response.headers['Content-Type'] = 'text/csv'
+                comment, headers, stages = roadbook
+                self.response.out.write(comment + '\r\n')
+                self.response.out.write(', '.join(headers) + '\r\n')
+                for stage in stages:
+                    self.response.out.write(', '.join(stage) + '\r\n')
+            else:
+                self.render_form(name = name, error = 'Roadbook not found')
+        else:
+            self.render_form(error = 'Please enter a rally name')

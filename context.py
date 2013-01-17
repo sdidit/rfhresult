@@ -95,6 +95,15 @@ def import_rally_csv(champ, f):
     roadbook = PLUGINS[champ.get_plugin_name()].parse_roadbook_csv(f)
     return roadbook and champ.import_roadbook(roadbook)
 
+def get_roadbook(rally):
+    if isinstance(rally, models.Rally):
+        return rally.get_roadbook() if rally.is_roadbook_available() else None
+    return plugin.rsrbr_2013.roadbook(rally)
+
+def csv_roadbook(rally):
+    roadbook = get_roadbook(rally)
+    return roadbook and roadbook.csv_values()
+
 def import_rally(rally):
     name = rally.get_import_name()
     if rally.champ.is_public():

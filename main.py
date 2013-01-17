@@ -23,6 +23,8 @@ app = webapp2.WSGIApplication([
         ('/team/', views.TeamListHandler),
         ('/team/(.*)/image/', views.TeamBannerHandler),
         ('/rank/stage/(.*)/', views.StageRankHandler),
+        ('/tools/', views.ToolsHandler),
+        ('/tools/roadbook/csv/(.*)', views.ToolsRoadbookCSVHandler),
         ('/mijnrally/upcoming/', views.UpcomingRalliesHandler),
         ('/mijnrally/rally/results/top/', views.RallyTopResultsHandler),
         ('/mijnrally/rally/(.*)/results/top/', views.RallyTopResultsHandler),

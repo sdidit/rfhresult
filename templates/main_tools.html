@@ -1,0 +1,15 @@
+{% extends "main_base.html" %}
+
+{% block main_sub %}
+  <h2 id="csv">Roadbook as CSV</h2>
+  <p>Enter a rally name and press the Download button. This will open a roadbook in CSV format.</p>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  <form action="roadbook/csv/" method="post">
+    <input type="text" id="name" name="name" value="{{ name }}"/>
+    <input type="submit" value="Download" name="submit"/>
+  </form>
+{% endblock %}

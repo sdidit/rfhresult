@@ -3,13 +3,16 @@
 {% block champ_sub %}
   {{ block.super }}
 
-  <h2>
+  <h2 xmlns="http://www.w3.org/1999/html">
     {{ rally.name }} roadbook
   </h2>
 
   <ul>
     <li>Date: {{ rally.period_str }}</li>
     <li>Number of legs: {{ rally.leg_count }}</li>
+    {% if rally.is_roadbook_available %}
+      <li><a href="/tools/roadbook/csv/{{ rally.name|urlencode }}.txt">Download as CSV</a></li>
+    {% endif %}
     {% if admin %}
       <li><a href="/admin/rally/{{ rally.key }}/">Administrate rally</a></li>{% endif %}
     {% if rally.show_provisional_results %}

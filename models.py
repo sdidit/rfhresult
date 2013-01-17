@@ -319,6 +319,9 @@ class RoadbookStage(object):
         self.time_of_day = time_of_day
         self.nr_in_leg = nr_in_leg
 
+    def csv_values(self):
+        return [str(self.nr_in_leg), str(self.tyre_change), self.stage_name, self.rbr_stage_name, self.mod, self.weather, self.wear, self.grip, self.time_of_day]
+
 class Roadbook(object):
     def __init__(self, name, sdate, edate, img_link, stages):
         self.name = name
@@ -326,7 +329,17 @@ class Roadbook(object):
         self.edate = edate
         self.img_link = img_link
         self.stages = stages
-        
+
+    def csv_values(self):
+        sdate = time_util.format_date(self.sdate)
+        edate = time_util.format_date(self.edate)
+        stages = map(RoadbookStage.csv_values, self.stages)
+        for i, stage in enumerate(stages):
+            stage.insert(0, str(i + 1))
+        comment = '; Roadbook of %s from %s to %s' % (self.name, sdate, edate)
+        header = ['nr', 'in_leg', 'repair', 'stage_name', 'rbr_name', 'mod', 'weather', 'wear', 'grip', 'time_of_day']
+        return (comment, header, stages)
+
 ################################################################################################
 
 class MyModel(db.Model):
@@ -957,6 +970,10 @@ class Rally(MyModel):
         for s in stage_map.values():
             s.delete()
 
+    def get_roadbook(self):
+        stages = map(Stage.get_roadbook_stage, self.stage_set.order('nr'))
+        return Roadbook(self.name, self.start_date, self.end_date, None, stages)
+
     def import_roadbook(self, roadbook):
         if roadbook.name:
             if not self.name:
@@ -994,28 +1011,7 @@ class Rally(MyModel):
             if not stage:
                 stage = Stage(nr = nr, rally = self)
                 stage_map[nr] = stage
-
-            if rs.stage_name and stage.has_default_name():
-                stage.name = rs.stage_name
-            if rs.rbr_stage_name:
-                stage.rbr_name = rs.rbr_stage_name
-            if rs.mod:
-                stage.mod = rs.mod
-            if rs.weather:
-                stage.weather = rs.weather
-            if rs.wear:
-                stage.wear = rs.wear
-            if rs.grip:
-                stage.grip = rs.grip
-            if rs.nr_in_leg:
-                stage.nr_in_leg = rs.nr_in_leg
-            if rs.tyre_change is not None:
-                stage.tyre_change = rs.tyre_change
-            if rs.time_of_day:
-                stage.time_of_day = rs.time_of_day
-            stage.auto_fields()
-            stage.put()
-
+            stage.import_roadbook_stage(rs)
             if rs.nr_in_leg == 1:
                 legs += 1
             stage_names.append(stage.name)
@@ -1175,6 +1171,31 @@ class Stage(MyModel):
             self.nr_in_leg = self.nr
         if self.tyre_change is None:
             self.tyre_change = self.nr_in_leg == 1
+
+    def import_roadbook_stage(self, rs):
+        if rs.stage_name and self.has_default_name():
+            self.name = rs.stage_name
+        if rs.rbr_stage_name:
+            self.rbr_name = rs.rbr_stage_name
+        if rs.mod:
+            self.mod = rs.mod
+        if rs.weather:
+            self.weather = rs.weather
+        if rs.wear:
+            self.wear = rs.wear
+        if rs.grip:
+            self.grip = rs.grip
+        if rs.nr_in_leg:
+            self.nr_in_leg = rs.nr_in_leg
+        if rs.tyre_change is not None:
+            self.tyre_change = rs.tyre_change
+        if rs.time_of_day:
+            self.time_of_day = rs.time_of_day
+        self.auto_fields()
+        self.put()
+
+    def get_roadbook_stage(self):
+        return RoadbookStage(self.name, self.rbr_name, self.mod, self.weather, self.tyre_change, self.time_of_day, self.nr_in_leg, self.wear, self.grip)
 
     def has_default_name(self):
         return not self.name or re.match('^\s*\w\w\s*\d+\s*$', self.name) is not None

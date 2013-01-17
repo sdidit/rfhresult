@@ -351,7 +351,7 @@ def live_results(rally, ss = 0):
     return ()
 
 
-def parse_roadbook(html):
+def parse_roadbook(html, name):
     doc = lxml.html.fromstring(html)
 
     img_elems = doc.cssselect('table:nth-child(3) img')
@@ -396,7 +396,7 @@ def parse_roadbook(html):
     for i, stage in enumerate(stages):
         stage.tyre_change = i in tyre_stages
 
-    return Roadbook(None, sdate, edate, img_link, stages)
+    return Roadbook(name, sdate, edate, img_link, stages)
 
 
 def roadbook(name):
@@ -404,7 +404,7 @@ def roadbook(name):
     if name:
         try:
             content = urllib2.urlopen(roadbook_url + '?rallye=' + urllib.quote(name)).read()
-            roadbook = parse_roadbook(content)
+            roadbook = parse_roadbook(content, name)
         except:
             logging.exception('Could not get roadbook')
     return roadbook
@@ -422,7 +422,7 @@ def roadbook_public(name, session_count):
                 n = s and name + str(s) or name
                 content = urllib2.urlopen(public_roadbook_url + '?rallye=' + urllib.quote(n)).read()
                 # todo: public session uses different roadbook format
-                rb = parse_roadbook(content)
+                rb = parse_roadbook(content, name)
                 roadbook = rb
                 if roadbook:
                     # todo: parse start/end date: (\d\d)/(\d\d)/(\d\d\d\d)\s+\d\d?:\d\d:\d\d
