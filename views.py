@@ -70,7 +70,17 @@ def write_xml(response, root_tag, title, entries_tag, entries, entry_tag, value_
         out.write('    </' + entry_tag + '>\n')
     out.write('  </' + entries_tag + '>\n')
     out.write('</' + root_tag + '>\n')
-    
+
+def write_csv(response, comment, header, lines):
+    response.headers['Content-Type'] = 'text/csv'
+    sep = '\t'
+    if comment:
+        response.out.write(comment + '\r\n')
+    if header:
+        response.out.write(sep.join(header) + '\r\n')
+    for line in lines:
+        response.out.write(sep.join(line) + '\r\n')
+
 class PageNotFoundHandler(webapp.RequestHandler):
     def get(self):
         self.error(404)
@@ -389,11 +399,8 @@ class CSVRallyResultsHandler(webapp.RequestHandler):
         rally = models.Rally.get(rally_id)
         champ = rally.champ
         ctx = make_context(self.request, champ, rally)
-        self.response.headers['Content-Type'] = 'text/csv'
         results = ctx.csv_results()
-        sep = '\t'
-        for result in results:
-            self.response.out.write(sep.join(result) + '\r\n')
+        write_csv(self.response, None, None, results)
 
 class XMLChampStandingsHandler(webapp.RequestHandler):
     def get(self, champ_id, name):
@@ -440,13 +447,8 @@ class ToolsRoadbookCSVHandler(ToolsHandler):
                 name = name[:-4]
             roadbook = context.csv_roadbook(name)
             if roadbook:
-                self.response.headers['Content-Type'] = 'text/csv'
-                sep = '\t'
-                comment, headers, stages = roadbook
-                self.response.out.write(comment + '\r\n')
-                self.response.out.write(sep.join(headers) + '\r\n')
-                for stage in stages:
-                    self.response.out.write(sep.join(stage) + '\r\n')
+                comment, header, stages = roadbook
+                write_csv(self.response, comment, header, stages)
             else:
                 self.render_form(name = name, error = 'Roadbook not found')
         else:
