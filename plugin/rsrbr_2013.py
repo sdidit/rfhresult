@@ -365,18 +365,31 @@ def parse_roadbook(html, name):
         year = 2012 if week >= 51 else 2013
         sdate, edate = time_util.week_boundaries(year, week)
 
-    stage_elems = tools.grouper(9, doc.cssselect('.filets .filets font'))
+    leg1_table = doc.cssselect("table.trtxtblack")[1]
+    leg1_table_header = leg1_table.cssselect("tr:nth-child(2) .filets font b")
+    column_count = len(leg1_table_header)
+    has_weather = column_count == 9
+    stage_elems = tools.grouper(column_count, doc.cssselect('.filets .filets font'))
     def convert_stage(e):
-        v = [i.text_content().strip(u' \xa0') for i in e]
-        stage_name = u'%s %s' % (v[2], v[4])
-        rbr_stage_name = v[2]
-        mod = v[3]
+        columns = [i.text_content().strip(u' \xa0') for i in e]
+        it = iter(columns)
+        it.next() # skip nr
+        it.next() # skip country
+        rbr_stage_name = it.next()
+        mod = it.next()
+        length = it.next()
+        stage_name = u'%s %s' % (rbr_stage_name, length)
         if mod.lower().endswith(' mod'):
             mod = mod[:-4]
-        weather = v[5]
-        wear = v[6]
-        grip = v[7]
-        time_of_day = v[8]
+        if has_weather:
+            weather = it.next()
+            wear = it.next()
+            grip = it.next()
+        else:
+            weather = None
+            wear = None
+            grip = None
+        time_of_day = it.next()
         nr_in_leg = None
         tyre_change = None
         return RoadbookStage(stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day.capitalize(), nr_in_leg, wear, grip)

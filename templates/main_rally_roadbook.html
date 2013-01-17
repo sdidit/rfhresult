@@ -64,9 +64,9 @@
           {% comment %}<td><a href="/rank/stage/{{ stage.key }}/">{{ stage.rbr_name }}</a></td>{% endcomment %}
           <td>{{ stage.rbr_name }}</td>
           <td>{{ stage.mod }}</td>
-          <td>{% if rally.is_weather_forecast_available %}{{ stage.weather }}{% else %}TBA{% endif %}</td>
-          <td>{% if rally.is_weather_forecast_available %}{{ stage.wear }}{% else %}TBA{% endif %}</td>
-          <td>{% if rally.is_weather_forecast_available %}{{ stage.grip }}{% else %}TBA{% endif %}</td>
+          <td>{% if rally.is_weather_forecast_available and stage.weather %}{{ stage.weather }}{% else %}TBA{% endif %}</td>
+          <td>{% if rally.is_weather_forecast_available and stage.wear %}{{ stage.wear }}{% else %}TBA{% endif %}</td>
+          <td>{% if rally.is_weather_forecast_available and stage.grip %}{{ stage.grip }}{% else %}TBA{% endif %}</td>
           <td>{{ stage.time_of_day }}</td>
         </tr>
       {% endfor %}

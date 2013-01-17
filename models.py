@@ -320,7 +320,8 @@ class RoadbookStage(object):
         self.nr_in_leg = nr_in_leg
 
     def csv_values(self):
-        return [str(self.nr_in_leg), str(self.tyre_change), self.stage_name, self.rbr_stage_name, self.mod, self.weather, self.wear, self.grip, self.time_of_day]
+        return [str(self.nr_in_leg), str(self.tyre_change), self.stage_name, self.rbr_stage_name, self.mod,
+                self.weather or 'TBA', self.wear or 'TBA', self.grip or 'TBA', self.time_of_day]
 
 class Roadbook(object):
     def __init__(self, name, sdate, edate, img_link, stages):
@@ -994,7 +995,7 @@ class Rally(MyModel):
         if self.champ.is_public():
             self.leg_count = 1
         self.stage_count = len(roadbook.stages)
-        self.imported_roadbook = True
+        self.imported_roadbook = self.stage_count > 0 and roadbook.stages[0].weather is not None
         self.put()
         if roadbook.stages:
             self.import_stages(roadbook.stages)
