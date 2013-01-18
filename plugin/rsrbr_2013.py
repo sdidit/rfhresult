@@ -24,6 +24,7 @@ rally_official_stage_url = url_base + 'results_stage.asp' #http://xiii.rallyesim
 rally_live_url           = url_base + 'classement_live.asp'
 rally_live_stage_url     = url_base + 'live.asp'
 rally_live_index_url     = url_base + 'index_live.asp'
+roadbook_list_url        = url_base + 'live_accueil.asp'
 roadbook_url             = url_base + 'roadbook.asp'
 public_roadbook_url      = url_base + 'public_index_live.asp'
 public_rally_url         = url_base + 'public_classement_live.asp'
@@ -370,8 +371,6 @@ def parse_roadbook(html, name):
     column_count = len(leg1_table_header)
     has_weather = column_count == 9
     stage_elems = tools.grouper(column_count, doc.cssselect('.filets .filets'))
-    if len(stage_elems) == 0:
-        return None
 
     def convert_stage(e):
         columns = [i.text_content().strip(u' \xa0') for i in e]
@@ -397,6 +396,8 @@ def parse_roadbook(html, name):
         tyre_change = None
         return RoadbookStage(stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day.capitalize(), nr_in_leg, wear, grip)
     stages = [convert_stage(e) for e in stage_elems]
+    if len(stages) == 0:
+        return None
 
     leg_elems = doc.cssselect('tr:nth-child(3) .filets b')
     leg_stages = {int(i.text_content()) - 1 for i in leg_elems}
@@ -414,6 +415,15 @@ def parse_roadbook(html, name):
 
     return Roadbook(name, sdate, edate, img_link, stages)
 
+
+def roadbook_names():
+    content = urllib2.urlopen(roadbook_list_url).read()
+    doc = lxml.html.fromstring(content)
+    elems = doc.cssselect('.yellink:nth-child(2)')
+    def convert(e):
+        s = e.get('href')
+        return re.match(r'roadbook.asp\?rallye=(.*)', s).group(1)
+    return map(convert, elems)
 
 def roadbook(name):
     roadbook = None

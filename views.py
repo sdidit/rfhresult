@@ -1,4 +1,3 @@
-import urllib
 from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
 from google.appengine.api import users
@@ -71,8 +70,10 @@ def write_xml(response, root_tag, title, entries_tag, entries, entry_tag, value_
     out.write('  </' + entries_tag + '>\n')
     out.write('</' + root_tag + '>\n')
 
-def write_csv(response, comment, header, lines):
+def write_csv(response, comment, header, lines, name = None):
     response.headers['Content-Type'] = 'text/csv'
+    if name:
+        response.headers['Content-Disposition'] = 'attachment; filename=%s.csv' % str(name)
     sep = '\t'
     if comment:
         response.out.write(comment + '\r\n')
@@ -431,24 +432,23 @@ class ToolsHandler(webapp.RequestHandler):
                 'title': 'Tools',
                 'error': error,
                 'name': name,
+                'roadbook_names': context.roadbook_names(),
                 })))
     def get(self):
         self.render_form()
 
 class ToolsRoadbookCSVHandler(ToolsHandler):
-    def post(self, name):
-        name = self.request.POST.get('name')
+    def post(self):
+        name1 = self.request.POST.get('name')
+        name2 = self.request.POST.get('name2')
+        name = name1 or name2
         # use .csv to make it a download because rendering of .txt is very browser specific
-        self.redirect('/tools/roadbook/csv/' + urllib.quote(name + '.csv'))
-    def get(self, name):
         if name:
             name = name.strip()
-            if name.endswith('.csv') or name.endswith('.txt'):
-                name = name[:-4]
             roadbook = context.csv_roadbook(name)
             if roadbook:
                 comment, header, stages = roadbook
-                write_csv(self.response, comment, header, stages)
+                write_csv(self.response, comment, header, stages, name)
             else:
                 self.render_form(name = name, error = 'Roadbook not found')
         else:
