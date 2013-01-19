@@ -416,10 +416,10 @@ def parse_roadbook(html, name):
     return Roadbook(name, sdate, edate, img_link, stages)
 
 
-def roadbook_names():
+def roadbook_names(all = False):
     content = urllib2.urlopen(roadbook_list_url).read()
     doc = lxml.html.fromstring(content)
-    elems = doc.cssselect('.yellink:nth-child(2)')
+    elems = doc.cssselect('.yellink:nth-child(2)' if all else '.tabletxtwhite .yellink')
     def convert(e):
         s = e.get('href')
         return re.match(r'roadbook.asp\?rallye=(.*)', s).group(1)
