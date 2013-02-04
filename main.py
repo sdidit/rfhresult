@@ -10,6 +10,7 @@ app = webapp2.WSGIApplication([
         ('/rally/(.*)/results/', views.RallyResultsHandler),
         ('/rally/(.*)/prov_results/', views.RallyLiveResultsHandler),
         ('/rally/(.*)/image/', views.RallyImageHandler),
+        ('/rally/(.*)/csv/(.*)', views.CSVRallyHandler),
         ('/rally/(.*)/', views.RallyHandler),
         ('/champ/(.*)/drivers/', views.ChampDriversHandler),
         ('/champ/(.*)/results/', views.ChampResultsHandler),

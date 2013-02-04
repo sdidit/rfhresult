@@ -309,6 +309,16 @@ class RallyHandler(webapp.RequestHandler):
                 'title': unicode(champ),
             })))
 
+class CSVRallyHandler(webapp.RequestHandler):
+    def get(self, rally_id, name):
+        rally = models.Rally.get(rally_id)
+        roadbook = context.csv_roadbook(rally)
+        if roadbook:
+            comment, header, stages = roadbook
+            write_csv(self.response, comment, header, stages, name)
+        else:
+            self.redirect('/rally/%s/' % str(rally.key()))
+
 
 class RallyResultsHandler(webapp.RequestHandler):
     def get(self, rally_id):

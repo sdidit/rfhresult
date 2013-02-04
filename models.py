@@ -320,7 +320,7 @@ class RoadbookStage(object):
         self.nr_in_leg = nr_in_leg
 
     def csv_values(self):
-        return [str(self.nr_in_leg), str(self.tyre_change), self.stage_name, self.rbr_stage_name, self.mod,
+        return [str(self.nr_in_leg), str(self.tyre_change), self.stage_name or '', self.rbr_stage_name or '', self.mod or '',
                 self.weather or 'TBA', self.wear or 'TBA', self.grip or 'TBA', self.time_of_day]
 
 class Roadbook(object):
