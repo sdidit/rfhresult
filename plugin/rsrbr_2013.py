@@ -2,11 +2,13 @@ import urllib
 import urllib2
 import logging
 import re
+
 import lxml.html
 from lxml.cssselect import CSSSelector
+from google.appengine.api import urlfetch
+
 import time_util
 import tools
-from google.appengine.api import urlfetch
 from models import Result, Roadbook, RoadbookStage, STATE_FINISHED, STATE_RETIRED, STATE_SKIPPED, STATE_IN_PROGRESS
 
 
@@ -16,19 +18,19 @@ domain = 'xiii.rallyesim.com'
 
 url_base = 'http://' + domain + '/'
 
-news_url                 = url_base + 'mod_view.asp' # pass id for specific news item, no id for latest, id=0 for empty (news selector combobox only)
+news_url = url_base + 'mod_view.asp'  # pass id for specific news item, no id for latest, id=0 for empty (news selector combobox only)
 
-rally_express_url        = url_base + 'results_express.asp'
-rally_official_url       = url_base + 'results_rank_rally.asp'    #http://xiii.rallyesim.com/results_rank_rally.asp?rallye=Rally_of_the_1000_Lakes&order=Time
-rally_official_stage_url = url_base + 'results_stage.asp' #http://xiii.rallyesim.com/results_stage.asp?rallye=Rally_of_the_1000_Lakes&stage=1&Rank_View=0&order=Time
-rally_live_url           = url_base + 'classement_live.asp'
-rally_live_stage_url     = url_base + 'live.asp'
-rally_live_index_url     = url_base + 'index_live.asp'
-roadbook_list_url        = url_base + 'live_accueil.asp'
-roadbook_url             = url_base + 'roadbook.asp'
-public_roadbook_url      = url_base + 'public_index_live.asp'
-public_rally_url         = url_base + 'public_classement_live.asp'
-public_stage_url         = url_base + 'public_live.asp'
+rally_express_url = url_base + 'results_express.asp'
+rally_official_url = url_base + 'results_rank_rally.asp'  # http://xiii.rallyesim.com/results_rank_rally.asp?rallye=Rally_of_the_1000_Lakes&order=Time
+rally_official_stage_url = url_base + 'results_stage.asp'  # http://xiii.rallyesim.com/results_stage.asp?rallye=Rally_of_the_1000_Lakes&stage=1&Rank_View=0&order=Time
+rally_live_url = url_base + 'classement_live.asp'
+rally_live_stage_url = url_base + 'live.asp'
+rally_live_index_url = url_base + 'index_live.asp'
+roadbook_list_url = url_base + 'live_accueil.asp'
+roadbook_url = url_base + 'roadbook.asp'
+public_roadbook_url = url_base + 'public_index_live.asp'
+public_rally_url = url_base + 'public_classement_live.asp'
+public_stage_url = url_base + 'public_live.asp'
 
 # --- public session ----------------------------------------------------------------------#
 #       roadbook: public_roadbook_url + '?rallye=RFH%20EVO%206%20TME%20Cup%20Gravel5'      #
@@ -44,32 +46,32 @@ wrc2012_cars = {'Mini WRC', 'VW Polo WRC Concept', 'Ford Fiesta RS WRC 2012'}
 
 # all packs not in this dict will have a class equal to first 2 characters of pack
 pack_to_class = {
-    'A8W'        : 'A8W',
-    'RR1'        : 'R1',
-    'RR2'        : 'R2',
-    'RR3'        : 'R3',
-    'RR4'        : 'R4',
-    'RRC'        : 'RRC',
-    'S2000'      : 'S2000',
-    'S20004S'    : 'S2000',
-    'N4S'        : 'S2000',
-    'N4_S2000_1' : 'S2000',
-    'N4_S2000_2' : 'S2000',
-    'VHC0'       : 'VHC',
-    'VHC1'       : 'VHC',
-    'VHC2'       : 'VHC',
-    'VHC3'       : 'VHC',
-    'VHC4'       : 'VHC',
-    'F200012'    : 'F2000_12',
-    'F200013'    : 'F2000_13',
-    'F200014'    : 'F2000_14',
-    'B'          : 'Group_B',
-    'B0'         : 'Group_B',
-    'Group_B'    : 'Group_B',
-    'H'          : 'Group_H',
-    'H0'         : 'Group_H',
-    'Group_H'    : 'Group_H',
-    }
+    'A8W': 'A8W',
+    'RR1': 'R1',
+    'RR2': 'R2',
+    'RR3': 'R3',
+    'RR4': 'R4',
+    'RRC': 'RRC',
+    'S2000': 'S2000',
+    'S20004S': 'S2000',
+    'N4S': 'S2000',
+    'N4_S2000_1': 'S2000',
+    'N4_S2000_2': 'S2000',
+    'VHC0': 'VHC',
+    'VHC1': 'VHC',
+    'VHC2': 'VHC',
+    'VHC3': 'VHC',
+    'VHC4': 'VHC',
+    'F200012': 'F2000_12',
+    'F200013': 'F2000_13',
+    'F200014': 'F2000_14',
+    'B': 'Group_B',
+    'B0': 'Group_B',
+    'Group_B': 'Group_B',
+    'H': 'Group_H',
+    'H0': 'Group_H',
+    'Group_H': 'Group_H',
+}
 
 country_to_code = {
     'pay': 'nl',
@@ -101,18 +103,22 @@ country_to_code = {
     'equ': 'ec',
     'lit': 'lt',
     'csr': 'cr',
-    }
+}
 
-def fetch(url, data = None):
+
+def fetch(url, data=None):
     if data:
         url += '?' + data
-    return urlfetch.fetch(url, deadline = TIMEOUT_SECS)
+    return urlfetch.fetch(url, deadline=TIMEOUT_SECS)
+
 
 def _decode(s):
     return s.decode('latin-1')
 
+
 def text(e):
     return ' '.join(s.text_content() for s in e).strip()
+
 
 def parse_car_class(pack, car):
     if car:
@@ -128,6 +134,7 @@ def parse_car_class(pack, car):
                 return 'RRC'
     return pack_to_class.get(pack) or pack[:2]
 
+
 def parse_official_car_class(pack, car):
     if pack == 'A8W-11' or pack == 'A8W-12':
         return pack
@@ -140,8 +147,10 @@ def parse_official_car_class(pack, car):
             return 'A8W'
     return pack_to_class.get(pack) or pack[:2]
 
+
 def parse_country(country):
     return country_to_code.get(country) or country[:2]
+
 
 def parse_time(s):
     m = time_regex.match(s)
@@ -149,35 +158,42 @@ def parse_time(s):
         return time_util.INVALID_TIME
     return (int(m.group(1)) * 60 + int(m.group(2))) * 100 + int(m.group(3))
 
-status_dict = { 'finished': STATE_FINISHED, 'retired': STATE_RETIRED, 'skipped': STATE_SKIPPED, 'in progress': STATE_IN_PROGRESS }
+
+status_dict = {'finished': STATE_FINISHED, 'retired': STATE_RETIRED, 'skipped': STATE_SKIPPED,
+               'in progress': STATE_IN_PROGRESS}
+
 
 def parse_status(status):
     return status_dict.get(status.strip().lower()) or STATE_FINISHED
 
+
 def parse_official_status(status):
     return STATE_FINISHED if not status or status == '-' else STATE_RETIRED
 
-def official_url(name, ss = 0):
+
+def official_url(name, ss=0):
     n = name.replace(' ', '_')
     if ss:
         return '%s?rallye=%s&stage=%d&Rank_View=0&order=Time' % (rally_official_url, ss, n)
     return '%s?rallye=%s&order=Time' % (rally_official_url, n)
 
-def official_results(name, ss = 0):
+
+def official_results(name, ss=0):
     # not supported anymore, use express results
     return express_results(name, ss)
 
 
-def full_results_url(name, ss = 0):
+def full_results_url(name, ss=0):
     return express_url(name, ss)
 
-def express_url(name, ss = 0):
+
+def express_url(name, ss=0):
     stage = str(ss) if ss else 'All'
-    params = { 'cmbNumero': name, 'cmbNumber': stage, 'cmbAfter': 'All', 'Submit': 'Send' }
+    params = {'cmbNumero': name, 'cmbNumber': stage, 'cmbAfter': 'All', 'Submit': 'Send'}
     return rally_express_url + '?' + urllib.urlencode(params)
 
 
-def express_results(name, ss = 0):
+def express_results(name, ss=0):
     try:
         result = fetch(express_url(name, ss))
         if result.status_code == 200:
@@ -186,11 +202,12 @@ def express_results(name, ss = 0):
             selcolumns = CSSSelector('td')
             selflag = CSSSelector('img')
             flagre = re.compile(r'/(\w+)\.jpg')
+
             def convert(e):
                 columns = selcolumns(e)
                 it = iter(columns)
-                it.next() # skip pos
-                id = text(it.next())
+                it.next()  # skip pos
+                plugin_id = text(it.next())
                 name_elem = it.next()
                 name = text(name_elem)
                 flag = selflag(name_elem[0])[0].get('src')
@@ -211,7 +228,8 @@ def express_results(name, ss = 0):
                 it.next() # skip diff leader
                 it.next() # skip diff prev
                 status = parse_official_status(text(it.next()))
-                return Result(id, name, country, car_class, car, split1, split2, time, 0, status)
+                return Result(plugin_id, name, country, car_class, car, split1, split2, time, 0, status)
+
             return map(convert, items)
         logging.error('Could not get results: http error ' + str(result.status_code))
     except Exception, e:
@@ -277,6 +295,7 @@ def single_public_result(rally, session, ss):
         logging.exception('Could not get results')
         return ()
 
+
 def merge_first_result(final_result, result):
     for r in result:
         pid = r.plugin_id
@@ -284,11 +303,13 @@ def merge_first_result(final_result, result):
         if pid not in final_result:
             final_result[pid] = r
 
+
 def merge_last_result(final_result, result):
     for r in result:
         pid = r.plugin_id
         # last session done by driver is the one that counts
         final_result[pid] = r
+
 
 def merge_best_result(final_result, result):
     for r in result:
@@ -308,6 +329,7 @@ def determine_merge(rally):
         merge = merge_best_result
     return merge
 
+
 def fix_car(final_result, rally, ss):
     # public overall result lacks pack and car (unless there's a fixed car), get it from first stage result
     if ss == 0 and not rally.champ.fixed_car:
@@ -326,7 +348,8 @@ def fix_car(final_result, rally, ss):
                     r.car = ss1_driver_result.car
                     r.car_class = ss1_driver_result.car_class
 
-def public_results(rally, ss = 0):
+
+def public_results(rally, ss=0):
     final_result = {}
     merge = determine_merge(rally)
     for session in range(1, rally.session_count + 1):
@@ -336,7 +359,7 @@ def public_results(rally, ss = 0):
     return sorted(final_result.values())
 
 
-def results(rally, ss = 0):
+def results(rally, ss=0):
     if rally.champ.is_official():
         return official_results(rally.get_import_name(), ss)
     if rally.champ.is_unofficial():
@@ -346,7 +369,7 @@ def results(rally, ss = 0):
     return ()
 
 
-def live_results(rally, ss = 0):
+def live_results(rally, ss=0):
     if rally.champ.is_public():
         return public_results(rally, ss)
     return ()
@@ -394,7 +417,9 @@ def parse_roadbook(html, name):
         time_of_day = it.next()
         nr_in_leg = None
         tyre_change = None
-        return RoadbookStage(stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day.capitalize(), nr_in_leg, wear, grip)
+        return RoadbookStage(stage_name, rbr_stage_name, mod, weather, tyre_change, time_of_day.capitalize(), nr_in_leg,
+                             wear, grip)
+
     stages = [convert_stage(e) for e in stage_elems]
     if len(stages) == 0:
         return None
@@ -416,14 +441,17 @@ def parse_roadbook(html, name):
     return Roadbook(name, sdate, edate, img_link, stages)
 
 
-def roadbook_names(all = False):
+def roadbook_names(all_time=False):
     content = urllib2.urlopen(roadbook_list_url).read()
     doc = lxml.html.fromstring(content)
-    elems = doc.cssselect('.yellink:nth-child(2)' if all else '.tabletxtwhite .yellink')
+    elems = doc.cssselect('.yellink:nth-child(2)' if all_time else '.tabletxtwhite .yellink')
+
     def convert(e):
         s = e.get('href')
         return re.match(r'roadbook.asp\?rallye=(.*)', s).group(1)
+
     return map(convert, elems)
+
 
 def roadbook(name):
     roadbook = None
@@ -440,6 +468,7 @@ def roadbook2(name, legs):
     roadbook = None
     return roadbook
 
+
 def roadbook_public(name, session_count):
     roadbook = None
     if name:
@@ -451,25 +480,26 @@ def roadbook_public(name, session_count):
                 rb = parse_roadbook(content, name)
                 roadbook = rb
                 if roadbook:
-                    # todo: parse start/end date: (\d\d)/(\d\d)/(\d\d\d\d)\s+\d\d?:\d\d:\d\d
-#                    if roadbook.sdate is None:
-#                        first_stage = roadbook.stages[0]
-#                        roadbook.sdate = datetime.date(int(first_stage[-1]), int(first_stage[-2]), int(first_stage[-3]))
-#                    if roadbook.edate is None:
-#                        last_stage = roadbook.stages[-1]
-#                        roadbook.edate = datetime.date(int(last_stage[-1]), int(last_stage[-2]), int(last_stage[-3]))
+                # todo: parse start/end date: (\d\d)/(\d\d)/(\d\d\d\d)\s+\d\d?:\d\d:\d\d
+                # if roadbook.sdate is None:
+                #      first_stage = roadbook.stages[0]
+                #      roadbook.sdate = datetime.date(int(first_stage[-1]), int(first_stage[-2]), int(first_stage[-3]))
+                #  if roadbook.edate is None:
+                #      last_stage = roadbook.stages[-1]
+                #      roadbook.edate = datetime.date(int(last_stage[-1]), int(last_stage[-2]), int(last_stage[-3]))
                     break
             except:
                 logging.exception('Could not get roadbook')
                 pass
     return roadbook
 
+
 def race_checks():
     # todo: use lxml
     """(url, [(rally_name, [driver id, ...]), ...])"""
     data = urllib.urlopen(news_url).read()
     results = re.findall('style="color:  darkblue;">([^<]+)</span></span></span><br>([^<&]+)(?:&nbsp;|<)??', data)
-    
+
     def convert(result):
         def get_nr(driver):
             driver = driver.strip()
@@ -478,10 +508,11 @@ def race_checks():
                 if m:
                     return m.group(1)
             return None
+
         rally, checks = result
         drivers = checks.split('/')
         return rally, filter(lambda nr: nr is not None, map(get_nr, drivers))
-    
+
     results = map(convert, results)
     item_url = news_url
     m = re.search(r'itemid: #(\d+)', data)

@@ -1,29 +1,145 @@
-.row1 { background-color:#bbb; }
-.row2 { background-color:#999; }
-.row3 { background-color:#ddd; }
-.rowh { text-align:center; background-color:#555; color:#afa; font-size:13pt; }
-tr.rowl td { background-color:#111; color:#fff; text-align:center; vertical-align: middle; font-size:13pt; height:40px; }
-.navsub { font-size:13pt; white-space:nowrap; background-color:#555; border-top:solid 1px #ccc; padding:6px; }
-.navfilter { font-size:11pt; white-space:nowrap; background-color:#555; border-top:solid 1px #ccc; padding:2px; }
-.navclass { font-size:11pt; white-space:nowrap; background-color:#444; border-top:solid 1px #ccc; padding:2px; }
-.navstage { font-size:11pt; white-space:nowrap; background-color:#222; border-top:solid 1px #ccc; padding:2px; }
-.navcur { color:#f66; }
-table.champ a { color: #330; }
-table.member a { color: #330; }
-table.result a { color: #330; }
-table.results a { color: #330; }
-table.standings a { color: #330; }
-table.participants a { color: #330; }
-table.stages a { color: #330; }
-table.navchamp { width:100%; }
-table.navchamp td { font-size:12px; }
-table.standings th.past { background-color:#6e6; }
-table.standings th.future { background-color:#f64; font-style:italic; }
-table.standings td.points { text-align:right; }
-table.standings td.scrap_points { text-align:right; text-decoration:line-through; color:#a00; }
-table.top3 { background-color:#fff; border:1px solid black; }
-table.top3 td { text-align:center; border:none; padding:20px; }
-table.top3 td.trophy { vertical-align:bottom; }
-table.top3 td.name { vertical-align:middle; }
-.current { background-color:#fdb; }
-.future { background-color:#dfb; }
+.row1 {
+    background-color: #bbb;
+}
+
+.row2 {
+    background-color: #999;
+}
+
+.row3 {
+    background-color: #ddd;
+}
+
+.rowh {
+    text-align: center;
+    background-color: #555;
+    color: #afa;
+    font-size: 13pt;
+}
+
+tr.rowl td {
+    background-color: #111;
+    color: #fff;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 13pt;
+    height: 40px;
+}
+
+.navsub {
+    font-size: 13pt;
+    white-space: nowrap;
+    background-color: #555;
+    border-top: solid 1px #ccc;
+    padding: 6px;
+}
+
+.navfilter {
+    font-size: 11pt;
+    white-space: nowrap;
+    background-color: #555;
+    border-top: solid 1px #ccc;
+    padding: 2px;
+}
+
+.navclass {
+    font-size: 11pt;
+    white-space: nowrap;
+    background-color: #444;
+    border-top: solid 1px #ccc;
+    padding: 2px;
+}
+
+.navstage {
+    font-size: 11pt;
+    white-space: nowrap;
+    background-color: #222;
+    border-top: solid 1px #ccc;
+    padding: 2px;
+}
+
+.navcur {
+    color: #f66;
+}
+
+table.champ a {
+    color: #330;
+}
+
+table.member a {
+    color: #330;
+}
+
+table.result a {
+    color: #330;
+}
+
+table.results a {
+    color: #330;
+}
+
+table.standings a {
+    color: #330;
+}
+
+table.participants a {
+    color: #330;
+}
+
+table.stages a {
+    color: #330;
+}
+
+table.navchamp {
+    width: 100%;
+}
+
+table.navchamp td {
+    font-size: 12px;
+}
+
+table.standings th.past {
+    background-color: #6e6;
+}
+
+table.standings th.future {
+    background-color: #f64;
+    font-style: italic;
+}
+
+table.standings td.points {
+    text-align: right;
+}
+
+table.standings td.scrap_points {
+    text-align: right;
+    text-decoration: line-through;
+    color: #a00;
+}
+
+table.top3 {
+    background-color: #fff;
+    border: 1px solid black;
+}
+
+table.top3 td {
+    text-align: center;
+    border: none;
+    padding: 20px;
+}
+
+table.top3 td.trophy {
+    vertical-align: bottom;
+}
+
+table.top3 td.name {
+    vertical-align: middle;
+}
+
+.current {
+    background-color: #fdb;
+}
+
+.future {
+    background-color: #dfb;
+}

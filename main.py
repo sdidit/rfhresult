@@ -4,7 +4,8 @@ import webapp2
 from settings import DEBUG
 import views
 
-app = webapp2.WSGIApplication([
+app = webapp2.WSGIApplication(
+    [
         ('/', views.MainHandler),
         ('/rally/(.*)/results/csv/(.*)', views.CSVRallyResultsHandler),
         ('/rally/(.*)/results/', views.RallyResultsHandler),
@@ -31,7 +32,7 @@ app = webapp2.WSGIApplication([
         ('/mijnrally/rally/(.*)/results/top/', views.RallyTopResultsHandler),
         ('/mijnrally/champ/(.*)/top/', views.ChampTopStandingsHandler),
         ('/mijnrally/teamcup/top/', views.TeamCupTopStandingsHandler),
-        ('/login/', views.LoginHandler), #unused
-        ('/logout/', views.LogoutHandler), #unused
+        ('/login/', views.LoginHandler), # unused
+        ('/logout/', views.LogoutHandler), # unused
         ('/.*', views.PageNotFoundHandler),
-        ], debug = DEBUG)
+    ], debug=DEBUG)

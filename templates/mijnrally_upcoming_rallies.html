@@ -1,18 +1,18 @@
 {% extends "mijnrally_base.html" %}
 
 {% block body %}
-{% if rallies|length %}
-  {% for rally in rallies %}
-    <a target="_blank" href="/rally/{{ rally.key }}/">
-    {% if rally.image_data %}
-      <img src="/rally/{{ rally.key }}/image/" alt="{{ rally.name }}" {% if width %}width="{{ width }}"{% endif %}/>
-      <br>
-    {% else %}
-      <h5>{{ rally.period_short_str }} {{ rally.name }}</h5>
-    {% endif %}
-    </a>
-  {% endfor %}
-{% else %}
-<p>Geen aanstaande rallies.</p>
-{% endif %}
+  {% if rallies|length %}
+    {% for rally in rallies %}
+      <a target="_blank" href="/rally/{{ rally.key }}/">
+        {% if rally.image_data %}
+          <img src="/rally/{{ rally.key }}/image/" alt="{{ rally.name }}" {% if width %}width="{{ width }}"{% endif %}/>
+          <br>
+        {% else %}
+          <h5>{{ rally.period_short_str }} {{ rally.name }}</h5>
+        {% endif %}
+      </a>
+    {% endfor %}
+  {% else %}
+    <p>Geen aanstaande rallies.</p>
+  {% endif %}
 {% endblock %}

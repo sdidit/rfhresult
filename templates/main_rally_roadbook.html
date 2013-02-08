@@ -16,12 +16,14 @@
     {% if admin %}
       <li><a href="/admin/rally/{{ rally.key }}/">Administrate rally</a></li>{% endif %}
     {% if rally.show_provisional_results %}
-      <li><a href="/rally/{{ rally.key }}/prov_results/?class={{ class|urlencode }}&amp;filter={{ filter }}">Provisional result</a></li>
+      <li><a href="/rally/{{ rally.key }}/prov_results/?class={{ class|urlencode }}&amp;filter={{ filter }}">Provisional
+        result</a></li>
     {% endif %}
   </ul>
 
   {% if rally.is_finished %}
-    <p><a href="/rally/{{ rally.key }}/results/?class={{ class|urlencode }}&amp;filter={{ filter }}">Overall result</a></p>
+    <p><a href="/rally/{{ rally.key }}/results/?class={{ class|urlencode }}&amp;filter={{ filter }}">Overall result</a>
+    </p>
   {% endif %}
 
   {% if rally.image_data %}
@@ -29,15 +31,23 @@
   {% endif %}
   {% if rally.is_roadbook_available %}
     <table class="stages">
-    {% if rally.champ.team_cup %}
-      <tr class="rowl"><td colspan=8>Official Team Presentation</td></tr>
-    {% endif %}
-    <tr class="rowl"><td colspan=8>Pre-start Party</td></tr>
-    <tr class="rowl"><td colspan=8>Start of Rally</td></tr>
+      {% if rally.champ.team_cup %}
+        <tr class="rowl">
+          <td colspan=8>Official Team Presentation</td>
+        </tr>
+      {% endif %}
+      <tr class="rowl">
+        <td colspan=8>Pre-start Party</td>
+      </tr>
+      <tr class="rowl">
+        <td colspan=8>Start of Rally</td>
+      </tr>
       {% for stage in rally.stages %}
         {% if stage.is_first_in_leg %}
           {% if not forloop.first %}
-            <tr class="rowl"><td colspan=8>End of Leg</td></tr>
+            <tr class="rowl">
+              <td colspan=8>End of Leg</td>
+            </tr>
           {% endif %}
           <tr>
             <th>SS</th>
@@ -64,18 +74,27 @@
           {% comment %}<td><a href="/rank/stage/{{ stage.key }}/">{{ stage.rbr_name }}</a></td>{% endcomment %}
           <td>{{ stage.rbr_name }}</td>
           <td>{{ stage.mod }}</td>
-          <td>{% if rally.is_weather_forecast_available and stage.weather %}{{ stage.weather }}{% else %}TBA{% endif %}</td>
+          <td>{% if rally.is_weather_forecast_available and stage.weather %}{{ stage.weather }}{% else %}
+            TBA{% endif %}</td>
           <td>{% if rally.is_weather_forecast_available and stage.wear %}{{ stage.wear }}{% else %}TBA{% endif %}</td>
           <td>{% if rally.is_weather_forecast_available and stage.grip %}{{ stage.grip }}{% else %}TBA{% endif %}</td>
           <td>{{ stage.time_of_day }}</td>
         </tr>
       {% endfor %}
-      <tr class="rowl"><td colspan=8>End of Rally</td></tr>
+      <tr class="rowl">
+        <td colspan=8>End of Rally</td>
+      </tr>
       {% if not rally.champ.is_public %}
-        <tr class="rowl"><td colspan=8>Publication of the Provisional Final Classification</td></tr>
-        <tr class="rowl"><td colspan=8>Final Scrutineering</td></tr>
+        <tr class="rowl">
+          <td colspan=8>Publication of the Provisional Final Classification</td>
+        </tr>
+        <tr class="rowl">
+          <td colspan=8>Final Scrutineering</td>
+        </tr>
       {% endif %}
-      <tr class="rowl"><td colspan=8>Publication of the Final Official Classification</td></tr>
+      <tr class="rowl">
+        <td colspan=8>Publication of the Final Official Classification</td>
+      </tr>
     </table>
   {% else %}
     Roadbook will be published on {{ rally.roadbook_publish_date_str }}.

@@ -11,7 +11,8 @@ import time_util
 import logging
 from urllib import unquote
 
-def create_props(request, ctx = None, more_props = None):
+
+def create_props(request, ctx=None, more_props=None):
     p = models.extended_props(request)
     if ctx:
         p.update(ctx.props())
@@ -30,12 +31,13 @@ def send_xmpp_message(msg):
             status_code = xmpp.send_message(user_address, msg)
             if status_code != xmpp.NO_ERROR:
                 logging.error('XMPP failed with status ' + str(status_code))
-        #else:
-            #xmpp.send_invite(user_address)
+                #else:
+                #xmpp.send_invite(user_address)
     except:
         pass
 
-def make_context(request, champ = None, rally = None):
+
+def make_context(request, champ=None, rally=None):
     cls = request.get('class')
     if cls and champ and not champ.is_valid_result_class_name(cls):
         cls = None
@@ -56,6 +58,7 @@ def make_context(request, champ = None, rally = None):
         ss = 0
     return context.Context(champ, rally, ss, cls, flt)
 
+
 def write_xml(response, root_tag, title, entries_tag, entries, entry_tag, value_tags):
     response.headers['Content-Type'] = 'text/xml'
     out = response.out
@@ -70,7 +73,8 @@ def write_xml(response, root_tag, title, entries_tag, entries, entry_tag, value_
     out.write('  </' + entries_tag + '>\n')
     out.write('</' + root_tag + '>\n')
 
-def write_csv(response, comment, header, lines, name = None):
+
+def write_csv(response, comment, header, lines, name=None):
     response.headers['Content-Type'] = 'text/csv'
     if name:
         response.headers['Content-Disposition'] = 'attachment; filename=%s.csv' % str(name)
@@ -82,15 +86,18 @@ def write_csv(response, comment, header, lines, name = None):
     for line in lines:
         response.out.write(sep.join(line) + '\r\n')
 
+
 class PageNotFoundHandler(webapp.RequestHandler):
     def get(self):
         self.error(404)
         p = create_props(self.request, None, {'title': 'Page Not Found'})
         self.response.out.write(template.render(settings.template_path('404.html'), p))
 
+
 class LogoutHandler(webapp.RequestHandler):
     def get(self):
         self.redirect(users.create_logout_url('/'))
+
 
 class LoginHandler(webapp.RequestHandler):
     def get(self):
@@ -105,6 +112,7 @@ class MainHandler(webapp.RequestHandler):
             'future': models.Rally.rallies_in_future(3),
         })))
 
+
 class UpcomingRalliesHandler(webapp.RequestHandler):
     def get(self):
         num = self.request.get('num')
@@ -118,40 +126,49 @@ class UpcomingRalliesHandler(webapp.RequestHandler):
         except ValueError:
             width = 0
         rallies = models.Rally.rallies_in_progress_or_future(num or 1)
-        self.response.out.write(template.render(settings.template_path('mijnrally_upcoming_rallies.html'), create_props(self.request, None, {
-            'title': 'Toekomstige rallies',
-            'rallies': rallies,
-            'width': width,
-        })))
+        self.response.out.write(template.render(settings.template_path('mijnrally_upcoming_rallies.html'),
+                                                create_props(self.request, None, {
+                                                    'title': 'Toekomstige rallies',
+                                                    'rallies': rallies,
+                                                    'width': width,
+                                                })))
+
 
 class MemberListHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
-        self.response.out.write(template.render(settings.template_path('main_member_list.html'), create_props(self.request, ctx, {
-            'title': 'Members',
-            'members': models.Member.all().filter('retired', False).order('name'),
-        })))
+        self.response.out.write(
+            template.render(settings.template_path('main_member_list.html'), create_props(self.request, ctx, {
+                'title': 'Members',
+                'members': models.Member.all().filter('retired', False).order('name'),
+            })))
+
 
 class MemberHandler(webapp.RequestHandler):
     def get(self, member_id):
         ctx = make_context(self.request)
         member = models.Member.get(member_id)
-        drivers = filter(lambda d: d.champ.is_non_hidden(), member.driver_set.filter('active', True).order('champ'))
+        drivers = member.active_as()
+        drivers.sort(key=lambda driver: driver.champ.name.lower())
         for driver in drivers:
             driver.pos = ctx.driver_pos_str(driver)
-        self.response.out.write(template.render(settings.template_path('main_member.html'), create_props(self.request, ctx, {
-            'title': unicode(member),
-            'member': member,
-            'drivers': drivers,
-        })))
+        self.response.out.write(
+            template.render(settings.template_path('main_member.html'), create_props(self.request, ctx, {
+                'title': unicode(member),
+                'member': member,
+                'drivers': drivers,
+            })))
+
 
 class TeamListHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
-        self.response.out.write(template.render(settings.template_path('main_team_list.html'), create_props(self.request, ctx, {
-            'title': 'Teams',
-            'teams': models.Team.all().order('name'),
-        })))
+        self.response.out.write(
+            template.render(settings.template_path('main_team_list.html'), create_props(self.request, ctx, {
+                'title': 'Teams',
+                'teams': models.Team.all().order('name'),
+            })))
+
 
 class TeamBannerHandler(webapp.RequestHandler):
     def get(self, obj_id):
@@ -161,6 +178,7 @@ class TeamBannerHandler(webapp.RequestHandler):
             self.response.headers['max-age'] = str(3 * time_util.SECS_IN_DAY)
             self.response.out.write(team.banner)
 
+
 class StageRankHandler(webapp.RequestHandler):
     def get(self, stage_id):
         try:
@@ -168,7 +186,7 @@ class StageRankHandler(webapp.RequestHandler):
             try:
                 stage = models.Stage.get(stage_id)
                 rbr_name = stage.rbr_name
-                car = stage.rally.champ.fixed_car
+                car = stage.fixed_car()
             except:
                 rbr_name = unquote(stage_id)
             rank = models.get_rank_by_stage(rbr_name, car)
@@ -185,22 +203,25 @@ class StageRankHandler(webapp.RequestHandler):
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
 
+
 class TeamCupStandingsHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
         standings = ctx.team_standings_with_charts()
-##        if len(standings):
-##            count = len(standings[0].rallies);
-##            page_size = 8
-##            s = []
-##            for i in range(0, count, page_size):
-##                for teamcup in standings:
-##                    
-                
-        self.response.out.write(template.render(settings.template_path('main_teamcup_standings.html'), create_props(self.request, ctx, {
-            'title': 'Team Cups',
-            'standings': standings,
-        })))
+        ##        if len(standings):
+        ##            count = len(standings[0].rallies);
+        ##            page_size = 8
+        ##            s = []
+        ##            for i in range(0, count, page_size):
+        ##                for teamcup in standings:
+        ##
+
+        self.response.out.write(
+            template.render(settings.template_path('main_teamcup_standings.html'), create_props(self.request, ctx, {
+                'title': 'Team Cups',
+                'standings': standings,
+            })))
+
 
 class TeamCupTopStandingsHandler(webapp.RequestHandler):
     def get(self):
@@ -222,20 +243,22 @@ class TeamCupTopStandingsHandler(webapp.RequestHandler):
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
 
+
 class ChampListHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
-        self.response.out.write(template.render(settings.template_path('main_champ_list.html'), create_props(self.request, ctx, {
-            'title': 'Championships',
-            'champs': models.Champ.non_hidden_champs(),
-        })))
+        self.response.out.write(
+            template.render(settings.template_path('main_champ_list.html'), create_props(self.request, ctx, {
+                'title': 'Championships',
+                'champs': models.Champ.non_hidden_champs(),
+            })))
+
 
 class ChampStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         try:
             champ = models.Champ.get(obj_id)
             ctx = make_context(self.request, champ)
-            #send_xmpp_message("Someone is looking at the %s (%s) standings: %s" % (champ, ctx, str(self.request.remote_addr)))
             self.response.out.write(template.render(
                 settings.template_path('main_champ_standings.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
@@ -247,6 +270,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
         except DeadlineExceededError:
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
+
 
 class ChampTopStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
@@ -263,7 +287,8 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
             standings = ctx.top_n_standings(num)
             # until first race, show standings of last year
             if not standings and 'mdo' in champ.name.lower():
-                self.redirect("http://rfh2012.appspot.com/mijnrally/champ/aglzfnJmaDIwMTJyDAsSBUNoYW1wGNEPDA/top/?filter=1&num=%d" % num)
+                rally_id = 'aglzfnJmaDIwMTJyDAsSBUNoYW1wGNEPDA'
+                self.redirect("http://rfh2012.appspot.com/mijnrally/champ/%s/top/?filter=1&num=%d" % (rally_id, num))
             else:
                 self.response.out.write(template.render(
                     settings.template_path('mijnrally_champ_top_standings.html'), create_props(self.request, ctx, {
@@ -275,18 +300,20 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
 
+
 class ChampDriversHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
         ctx = make_context(self.request, champ)
-        drivers = champ.participants(cls = ctx.cls)
+        drivers = champ.participants(cls=ctx.cls)
         self.response.out.write(template.render(
             settings.template_path('main_champ_drivers.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
-                'filters': (models.FILTER_RFH,), # override with only RFH filter
+                'filters': (models.FILTER_RFH,),  # override with only RFH filter
                 'rallies': champ.rallies(),
                 'drivers': drivers,
             })))
+
 
 class ChampResultsHandler(webapp.RequestHandler):
     def get(self, obj_id):
@@ -308,6 +335,7 @@ class RallyHandler(webapp.RequestHandler):
             settings.template_path('main_rally_roadbook.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
             })))
+
 
 class CSVRallyHandler(webapp.RequestHandler):
     def get(self, rally_id, name):
@@ -338,8 +366,9 @@ class RallyResultsHandler(webapp.RequestHandler):
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
 
+
 class RallyTopResultsHandler(webapp.RequestHandler):
-    def get(self, rally_id = None):
+    def get(self, rally_id=None):
         try:
             num = self.request.get('num')
             try:
@@ -372,7 +401,7 @@ class RallyTopResultsHandler(webapp.RequestHandler):
                 settings.template_path('mijnrally_rally_top_results.html'), create_props(self.request, ctx, {
                     'title': title,
                     'results': results,
-               })))
+                })))
         except DeadlineExceededError:
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
@@ -397,6 +426,7 @@ class RallyLiveResultsHandler(webapp.RequestHandler):
         else:
             self.error(404)
 
+
 class RallyImageHandler(webapp.RequestHandler):
     def get(self, obj_id):
         rally = models.Rally.get(obj_id)
@@ -405,7 +435,9 @@ class RallyImageHandler(webapp.RequestHandler):
             self.response.headers['max-age'] = str(3 * time_util.SECS_IN_DAY)
             self.response.out.write(rally.image_data)
 
+
 class CSVRallyResultsHandler(webapp.RequestHandler):
+    # noinspection PyUnusedLocal
     def get(self, rally_id, name):
         rally = models.Rally.get(rally_id)
         champ = rally.champ
@@ -413,7 +445,9 @@ class CSVRallyResultsHandler(webapp.RequestHandler):
         results = ctx.csv_results()
         write_csv(self.response, None, None, results)
 
+
 class XMLChampStandingsHandler(webapp.RequestHandler):
+    # noinspection PyUnusedLocal
     def get(self, champ_id, name):
         champ = models.Champ.get(champ_id)
         ctx = make_context(self.request, champ)
@@ -426,26 +460,32 @@ class XMLChampStandingsHandler(webapp.RequestHandler):
         tags = ('pos', 'name', 'member_name', 'team', 'country', 'points')
         write_xml(self.response, 'champ', unicode(champ), 'standings', standings, 'entry', tags)
 
+
 class XMLChampResultsHandler(webapp.RequestHandler):
     def get(self, champ_id):
         def xml(rally):
-            return {'id': str(rally.key()), 'name': unicode(rally), 'start': str(rally.start_date), 'end': str(rally.end_date)}
+            return {'id': str(rally.key()), 'name': unicode(rally), 'start': str(rally.start_date),
+                    'end': str(rally.end_date)}
+
         champ = models.Champ.get(champ_id)
         rallies = map(xml, champ.rallies())
         tags = ('id', 'name', 'start', 'end')
         write_xml(self.response, 'champ', unicode(champ), 'rallies', rallies, 'rally', tags)
 
+
 class ToolsHandler(webapp.RequestHandler):
-    def render_form(self, name = '', error = None):
+    def render_form(self, name='', error=None):
         self.response.out.write(template.render(
             settings.template_path('main_tools.html'), create_props(self.request, None, {
                 'title': 'Tools',
                 'error': error,
                 'name': name,
                 'roadbook_names': context.roadbook_names(),
-                })))
+            })))
+
     def get(self):
         self.render_form()
+
 
 class ToolsRoadbookCSVHandler(ToolsHandler):
     def post(self):
@@ -460,6 +500,6 @@ class ToolsRoadbookCSVHandler(ToolsHandler):
                 comment, header, stages = roadbook
                 write_csv(self.response, comment, header, stages, name)
             else:
-                self.render_form(name = name, error = 'Roadbook not found')
+                self.render_form(name=name, error='Roadbook not found')
         else:
-            self.render_form(error = 'Please enter a rally name')
+            self.render_form(error='Please enter a rally name')

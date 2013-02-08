@@ -9,11 +9,14 @@ ROOT = os.path.dirname(__file__)
 STATIC_ROOT = os.path.join(ROOT, 'static')
 TEMPLATE_ROOT = os.path.join(ROOT, 'templates')
 
+
 def template_path(tmpl):
     return os.path.join(TEMPLATE_ROOT, tmpl)
 
+
 def admin_template_path(tmpl):
     return os.path.join(TEMPLATE_ROOT, tmpl)
+
 
 def shell_template_path(tmpl):
     return os.path.join(TEMPLATE_ROOT, tmpl)

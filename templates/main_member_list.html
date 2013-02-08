@@ -2,17 +2,20 @@
 
 {% block main_sub %}
 
-{% if admin %}<p><a href="/admin/member/">Administrate members</a></p>{% endif %}
+  {% if admin %}<p><a href="/admin/member/">Administrate members</a></p>{% endif %}
 
-<table class="member">
-  <tr><th colspan="2">Name</th><th>Team</th></tr>
-  {% for member in members %}
-    <tr class="{% cycle 'row1' 'row2' %}">
-      <td><img src="/images/flags/{{ member.country }}.gif" alt="{{ member.country }}"/></td>
-      <td><a href="{{ member.key }}/?filter=1">{{ member.name }}</a></td>
-      <td>{{ member.team.name }}</td>
+  <table class="member">
+    <tr>
+      <th colspan="2">Name</th>
+      <th>Team</th>
     </tr>
-  {% endfor %}
-</table>
+    {% for member in members %}
+      <tr class="{% cycle 'row1' 'row2' %}">
+        <td><img src="/images/flags/{{ member.country }}.gif" alt="{{ member.country }}"/></td>
+        <td><a href="{{ member.key }}/?filter=1">{{ member.name }}</a></td>
+        <td>{{ member.team.name }}</td>
+      </tr>
+    {% endfor %}
+  </table>
 
 {% endblock %}

@@ -35,6 +35,7 @@
                 <p>
                   The image width will always be scaled to {{ image_width }} pixels.
                 </p>
+
                 <p>
                   <input type="submit" value="Upload">
                 </p>
@@ -80,8 +81,8 @@
       <form action="clear_results/" method="post">
         <input type="submit" value="Clear all imported results" name="submit"/>
         {% if champ.is_public %}
-          <strong>BEWARE: the results have been imported from a public session and can only be reimported if the results are
-            still available on the plugin site!</strong>
+          <strong>BEWARE: the results have been imported from a public session and can only be reimported if the results
+            are still available on the plugin site!</strong>
         {% endif %}
       </form>
       {% if champ.is_unofficial %}

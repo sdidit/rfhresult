@@ -1,6 +1,8 @@
 #from google.appengine.ext.db import djangoforms
-import djangoforms
 from django.forms.util import ValidationError
+
+import djangoforms
+
 #from wtforms.ext.appengine.db import model_form
 #from wtforms.validators import ValidationError
 import models
@@ -23,12 +25,12 @@ def already_exists(found_obj, edit_obj):
 
 
 #class MemberForm(model_form(models.Member)):
-    #def validate_name(form, field):
-        #name = field.data
-        #if name:
-            #obj = models.Member.all().filter('name = ', name).get()
-            #if already_exists(obj, self.instance):
-                #raise ValidationError('A member with this name already exists')
+#def validate_name(form, field):
+#name = field.data
+#if name:
+#obj = models.Member.all().filter('name = ', name).get()
+#if already_exists(obj, self.instance):
+#raise ValidationError('A member with this name already exists')
 
 class MemberForm(djangoforms.ModelForm):
     class Meta:
@@ -42,6 +44,7 @@ class MemberForm(djangoforms.ModelForm):
                 raise ValidationError('A member with this name already exists')
         return self.cleaned_data
 
+
 class TeamForm(djangoforms.ModelForm):
     class Meta:
         model = models.Team
@@ -54,6 +57,7 @@ class TeamForm(djangoforms.ModelForm):
                 raise ValidationError('A team with this name already exists')
         return self.cleaned_data
 
+
 class TeamMemberForm(djangoforms.ModelForm):
     class Meta:
         model = models.TeamMember
@@ -64,6 +68,7 @@ class TeamMemberForm(djangoforms.ModelForm):
         if not member:
             raise ValidationError('Member field is required')
         return self.cleaned_data
+
 
 class TeamCupForm(djangoforms.ModelForm):
     class Meta:
@@ -76,6 +81,7 @@ class TeamCupForm(djangoforms.ModelForm):
             if already_exists(obj, self.instance):
                 raise ValidationError('A team cup with this name already exists')
         return self.cleaned_data
+
 
 class ChampForm(djangoforms.ModelForm):
     class Meta:
@@ -90,6 +96,7 @@ class ChampForm(djangoforms.ModelForm):
                 raise ValidationError('A championship with this name already exists')
         return self.cleaned_data
 
+
 class DriverForm(djangoforms.ModelForm):
     class Meta:
         model = models.Driver
@@ -100,9 +107,9 @@ class DriverForm(djangoforms.ModelForm):
         if not member:
             raise ValidationError('Member field is required')
         champ = self.instance.champ
-##        obj = champ.driver_set.filter('member = ', member).get()
-##        if already_exists(obj, self.instance):
-##            raise ValidationError('A driver for this member already exists')
+        ##        obj = champ.driver_set.filter('member = ', member).get()
+        ##        if already_exists(obj, self.instance):
+        ##            raise ValidationError('A driver for this member already exists')
         obj = champ.driver_set.filter('plugin_id = ', self.cleaned_data['plugin_id']).get()
         if already_exists(obj, self.instance):
             raise ValidationError('A driver with this plugin id already exists')
@@ -110,6 +117,7 @@ class DriverForm(djangoforms.ModelForm):
         if not champ.is_car_class_allowed(car_class):
             raise ValidationError('Car class %s not allowed in this championship' % car_class)
         return self.cleaned_data
+
 
 class RallyForm(djangoforms.ModelForm):
     class Meta:
@@ -133,11 +141,12 @@ class RallyForm(djangoforms.ModelForm):
         count = self.cleaned_data['stage_count']
         if count > 50:
             raise ValidationError('Stage count (%d) too high (max = 50)' % count)
-        #names = self.cleaned_data.get('stage_names')
-        #names_count = len(names.splitlines()) if names else 0
-        #if names_count and names_count != count:
+            #names = self.cleaned_data.get('stage_names')
+            #names_count = len(names.splitlines()) if names else 0
+            #if names_count and names_count != count:
             #raise ValidationError('Stage count (%d) does not match number of stage names (%d)' % (count, names_count))
         return self.cleaned_data
+
 
 class StageForm(djangoforms.ModelForm):
     class Meta:

@@ -4,14 +4,15 @@ import webapp2
 from settings import DEBUG
 import admin_views
 
-app = webapp2.WSGIApplication([
+app = webapp2.WSGIApplication(
+    [
         ('/admin/', admin_views.AdminHandler),
         ('/admin/_flushcache/', admin_views.FlushCacheHandler),
         ('/admin/checkraces/', admin_views.CheckRacesHandler),
         ('/admin/importrallies/', admin_views.ImportRalliesHandler),
-##        ('/admin/manager/', admin_views.ResultManagerListHandler),
-##        ('/admin/manager/add/', admin_views.AddResultManagerHandler),
-##        ('/admin/manager/(.*)/delete/', admin_views.DeleteResultManagerHandler),
+        # ('/admin/manager/', admin_views.ResultManagerListHandler),
+        # ('/admin/manager/add/', admin_views.AddResultManagerHandler),
+        # ('/admin/manager/(.*)/delete/', admin_views.DeleteResultManagerHandler),
         ('/admin/member/', admin_views.MemberListHandler),
         ('/admin/member/add/', admin_views.AddMemberHandler),
         ('/admin/member/(.*)/delete/', admin_views.DeleteMemberHandler),
@@ -57,4 +58,4 @@ app = webapp2.WSGIApplication([
         ('/admin/blacklist/(.*)/delete/', admin_views.DeleteBlacklistedDriverHandler),
         ('/admin/driver/(.*)/delete/', admin_views.DeleteDriverHandler),
         ('/admin/driver/(.*)/', admin_views.EditDriverHandler),
-        ], debug = DEBUG)
+    ], debug=DEBUG)
