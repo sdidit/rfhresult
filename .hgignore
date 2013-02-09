@@ -9,5 +9,6 @@ bulkloader*
 *~
 index.yaml
 .idea/workspace.xml
+.idea/misc.xml
 .idea/rfhresult.iml
 .idea/libraries/Google_App_Engine_SDK.xml
