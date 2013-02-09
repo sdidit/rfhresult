@@ -1,4 +1,8 @@
 cron:
 - description: daily race check
   url: /admin/checkraces/
-  schedule: every day 01:00
+  schedule: every day 16:00
+
+- description: automatic rally import
+  url: /admin/importrallies/
+  schedule: every 4 hours synchronized

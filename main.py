@@ -1,24 +1,21 @@
 #!/usr/bin/env python
 
-from wsgiref.handlers import CGIHandler
-from google.appengine.ext import webapp
+import webapp2
 from settings import DEBUG
 import views
 
-def main():
-    application = webapp.WSGIApplication([
+app = webapp2.WSGIApplication(
+    [
         ('/', views.MainHandler),
         ('/rally/(.*)/results/csv/(.*)', views.CSVRallyResultsHandler),
         ('/rally/(.*)/results/', views.RallyResultsHandler),
         ('/rally/(.*)/prov_results/', views.RallyLiveResultsHandler),
         ('/rally/(.*)/image/', views.RallyImageHandler),
+        ('/rally/(.*)/csv/(.*)', views.CSVRallyHandler),
         ('/rally/(.*)/', views.RallyHandler),
-        ('/champ/(.*)/raw/rally/(.*)/results/', views.RawRallyResultsHandler), #redirects
-        ('/champ/(.*)/rally/(.*)/results/raw/', views.RawRallyResultsHandler), #redirects
-        ('/champ/(.*)/rally/(.*)/results/', views.OldRallyResultsHandler), #redirects
         ('/champ/(.*)/drivers/', views.ChampDriversHandler),
         ('/champ/(.*)/results/', views.ChampResultsHandler),
-        ('/champ/(.*)/raw/', views.RawChampStandingsHandler), #redirects
+        ('/champ/(.*)/results/xml/', views.XMLChampResultsHandler),
         ('/champ/(.*)/xml/(.*)', views.XMLChampStandingsHandler),
         ('/champ/(.*)/', views.ChampStandingsHandler),
         ('/champ/', views.ChampListHandler),
@@ -28,16 +25,14 @@ def main():
         ('/team/', views.TeamListHandler),
         ('/team/(.*)/image/', views.TeamBannerHandler),
         ('/rank/stage/(.*)/', views.StageRankHandler),
+        ('/tools/', views.ToolsHandler),
+        ('/tools/roadbook/csv/', views.ToolsRoadbookCSVHandler),
         ('/mijnrally/upcoming/', views.UpcomingRalliesHandler),
         ('/mijnrally/rally/results/top/', views.RallyTopResultsHandler),
         ('/mijnrally/rally/(.*)/results/top/', views.RallyTopResultsHandler),
         ('/mijnrally/champ/(.*)/top/', views.ChampTopStandingsHandler),
         ('/mijnrally/teamcup/top/', views.TeamCupTopStandingsHandler),
-        ('/login/', views.LoginHandler), #unused
-        ('/logout/', views.LogoutHandler), #unused
+        ('/login/', views.LoginHandler), # unused
+        ('/logout/', views.LogoutHandler), # unused
         ('/.*', views.PageNotFoundHandler),
-        ], debug = DEBUG)
-    CGIHandler().run(application)
-
-if __name__ == '__main__':
-    main()
+    ], debug=DEBUG)

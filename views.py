@@ -1,25 +1,26 @@
-import datetime
 from google.appengine.ext import webapp
 from google.appengine.ext.webapp import template
 from google.appengine.api import users
-from google.appengine.api import mail
 from google.appengine.api import xmpp
-from django.core.paginator import ObjectPaginator, InvalidPage
 from google.appengine.runtime import DeadlineExceededError
 import settings
 import models
-import forms
+#import forms
 import context
 import time_util
 import logging
 from urllib import unquote
 
-def create_props(request, ctx = None, more_props = None):
+
+def create_props(request, ctx=None, more_props=None):
     p = models.extended_props(request)
     if ctx:
         p.update(ctx.props())
     if more_props:
         p.update(more_props)
+    css_url = request.get('css_url')
+    if css_url:
+        p['css_url'] = css_url
     return p
 
 
@@ -30,14 +31,15 @@ def send_xmpp_message(msg):
             status_code = xmpp.send_message(user_address, msg)
             if status_code != xmpp.NO_ERROR:
                 logging.error('XMPP failed with status ' + str(status_code))
-        #else:
-            #xmpp.send_invite(user_address)
+                #else:
+                #xmpp.send_invite(user_address)
     except:
         pass
 
-def make_context(request, champ = None, rally = None):
+
+def make_context(request, champ=None, rally=None):
     cls = request.get('class')
-    if cls and champ and not cls in champ.car_classes:
+    if cls and champ and not champ.is_valid_result_class_name(cls):
         cls = None
     flt = request.get('filter')
     try:
@@ -57,15 +59,45 @@ def make_context(request, champ = None, rally = None):
     return context.Context(champ, rally, ss, cls, flt)
 
 
+def write_xml(response, root_tag, title, entries_tag, entries, entry_tag, value_tags):
+    response.headers['Content-Type'] = 'text/xml'
+    out = response.out
+    out.write('<?xml version="1.0" encoding="UTF-8" ?>\n')
+    out.write('<' + root_tag + ' name="' + title + '">\n')
+    out.write('  <' + entries_tag + '>\n')
+    for entry in entries:
+        out.write('    <' + entry_tag + '>\n')
+        for value_tag in value_tags:
+            out.write('      <' + value_tag + '>' + entry[value_tag] + '</' + value_tag + '>\n')
+        out.write('    </' + entry_tag + '>\n')
+    out.write('  </' + entries_tag + '>\n')
+    out.write('</' + root_tag + '>\n')
+
+
+def write_csv(response, comment, header, lines, name=None):
+    response.headers['Content-Type'] = 'text/csv'
+    if name:
+        response.headers['Content-Disposition'] = 'attachment; filename=%s.csv' % str(name)
+    sep = '\t'
+    if comment:
+        response.out.write(comment + '\r\n')
+    if header:
+        response.out.write(sep.join(header) + '\r\n')
+    for line in lines:
+        response.out.write(sep.join(line) + '\r\n')
+
+
 class PageNotFoundHandler(webapp.RequestHandler):
     def get(self):
         self.error(404)
         p = create_props(self.request, None, {'title': 'Page Not Found'})
         self.response.out.write(template.render(settings.template_path('404.html'), p))
 
+
 class LogoutHandler(webapp.RequestHandler):
     def get(self):
         self.redirect(users.create_logout_url('/'))
+
 
 class LoginHandler(webapp.RequestHandler):
     def get(self):
@@ -75,10 +107,11 @@ class LoginHandler(webapp.RequestHandler):
 class MainHandler(webapp.RequestHandler):
     def get(self):
         self.response.out.write(template.render(settings.template_path('main.html'), create_props(self.request, None, {
-            'title': 'Rallying For Holland Results',
+            'title': 'mijnrally.nl Rally Center',
             'in_progress': models.Rally.rallies_in_progress(),
             'future': models.Rally.rallies_in_future(3),
         })))
+
 
 class UpcomingRalliesHandler(webapp.RequestHandler):
     def get(self):
@@ -93,40 +126,49 @@ class UpcomingRalliesHandler(webapp.RequestHandler):
         except ValueError:
             width = 0
         rallies = models.Rally.rallies_in_progress_or_future(num or 1)
-        self.response.out.write(template.render(settings.template_path('mijnrally/upcoming_rallies.html'), create_props(self.request, None, {
-            'title': 'Upcoming or in progress',
-            'rallies': rallies,
-            'width': width,
-        })))
+        self.response.out.write(template.render(settings.template_path('mijnrally_upcoming_rallies.html'),
+                                                create_props(self.request, None, {
+                                                    'title': 'Toekomstige rallies',
+                                                    'rallies': rallies,
+                                                    'width': width,
+                                                })))
+
 
 class MemberListHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
-        self.response.out.write(template.render(settings.template_path('member_list.html'), create_props(self.request, ctx, {
-            'title': 'Members',
-            'members': models.Member.all().filter('retired', False).order('name'),
-        })))
+        self.response.out.write(
+            template.render(settings.template_path('main_member_list.html'), create_props(self.request, ctx, {
+                'title': 'Members',
+                'members': models.Member.all().filter('retired', False).order('name'),
+            })))
+
 
 class MemberHandler(webapp.RequestHandler):
     def get(self, member_id):
         ctx = make_context(self.request)
         member = models.Member.get(member_id)
-        drivers = filter(lambda d: d.champ.is_non_hidden(), member.driver_set.filter('active', True).order('champ'))
+        drivers = member.active_as()
+        drivers.sort(key=lambda driver: driver.champ.name.lower())
         for driver in drivers:
             driver.pos = ctx.driver_pos_str(driver)
-        self.response.out.write(template.render(settings.template_path('member.html'), create_props(self.request, ctx, {
-            'title': unicode(member),
-            'member': member,
-            'drivers': drivers,
-        })))
+        self.response.out.write(
+            template.render(settings.template_path('main_member.html'), create_props(self.request, ctx, {
+                'title': unicode(member),
+                'member': member,
+                'drivers': drivers,
+            })))
+
 
 class TeamListHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
-        self.response.out.write(template.render(settings.template_path('team_list.html'), create_props(self.request, ctx, {
-            'title': 'Teams',
-            'teams': models.Team.all().order('name'),
-        })))
+        self.response.out.write(
+            template.render(settings.template_path('main_team_list.html'), create_props(self.request, ctx, {
+                'title': 'Teams',
+                'teams': models.Team.all().order('name'),
+            })))
+
 
 class TeamBannerHandler(webapp.RequestHandler):
     def get(self, obj_id):
@@ -136,15 +178,15 @@ class TeamBannerHandler(webapp.RequestHandler):
             self.response.headers['max-age'] = str(3 * time_util.SECS_IN_DAY)
             self.response.out.write(team.banner)
 
+
 class StageRankHandler(webapp.RequestHandler):
     def get(self, stage_id):
         try:
-            rbr_name = ''
             car = None
             try:
                 stage = models.Stage.get(stage_id)
                 rbr_name = stage.rbr_name
-                car = stage.rally.champ.fixed_car
+                car = stage.fixed_car()
             except:
                 rbr_name = unquote(stage_id)
             rank = models.get_rank_by_stage(rbr_name, car)
@@ -153,7 +195,7 @@ class StageRankHandler(webapp.RequestHandler):
             if car:
                 title += ' with ' + car
             self.response.out.write(template.render(
-                settings.template_path('stage_rank.html'), create_props(self.request, ctx, {
+                settings.template_path('main_stage_rank.html'), create_props(self.request, ctx, {
                     'title': title,
                     'results': rank,
                 })))
@@ -161,22 +203,25 @@ class StageRankHandler(webapp.RequestHandler):
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
 
+
 class TeamCupStandingsHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
         standings = ctx.team_standings_with_charts()
-##        if len(standings):
-##            count = len(standings[0].rallies);
-##            page_size = 8
-##            s = []
-##            for i in range(0, count, page_size):
-##                for teamcup in standings:
-##                    
-                
-        self.response.out.write(template.render(settings.template_path('teamcup_standings.html'), create_props(self.request, ctx, {
-            'title': 'Team Cups',
-            'standings': standings,
-        })))
+        ##        if len(standings):
+        ##            count = len(standings[0].rallies);
+        ##            page_size = 8
+        ##            s = []
+        ##            for i in range(0, count, page_size):
+        ##                for teamcup in standings:
+        ##
+
+        self.response.out.write(
+            template.render(settings.template_path('main_teamcup_standings.html'), create_props(self.request, ctx, {
+                'title': 'Team Cups',
+                'standings': standings,
+            })))
+
 
 class TeamCupTopStandingsHandler(webapp.RequestHandler):
     def get(self):
@@ -189,8 +234,8 @@ class TeamCupTopStandingsHandler(webapp.RequestHandler):
                 num = 0
             standings = ctx.top_n_teamcup_standings(num)
             self.response.out.write(template.render(
-                settings.template_path('mijnrally/teamcup_top_standings.html'), create_props(self.request, ctx, {
-                    'title': 'Team Cup Standings',
+                settings.template_path('mijnrally_teamcup_top_standings.html'), create_props(self.request, ctx, {
+                    'title': 'Team Cup Stand',
                     'standings': standings,
                     'top': num,
                 })))
@@ -198,22 +243,24 @@ class TeamCupTopStandingsHandler(webapp.RequestHandler):
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
 
+
 class ChampListHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
-        self.response.out.write(template.render(settings.template_path('champ_list.html'), create_props(self.request, ctx, {
-            'title': 'Championships',
-            'champs': models.Champ.non_hidden_champs(),
-        })))
+        self.response.out.write(
+            template.render(settings.template_path('main_champ_list.html'), create_props(self.request, ctx, {
+                'title': 'Championships',
+                'champs': models.Champ.non_hidden_champs(),
+            })))
+
 
 class ChampStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         try:
             champ = models.Champ.get(obj_id)
             ctx = make_context(self.request, champ)
-            #send_xmpp_message("Someone is looking at the %s (%s) standings: %s" % (champ, ctx, str(self.request.remote_addr)))
             self.response.out.write(template.render(
-                settings.template_path('champ_standings.html'), create_props(self.request, ctx, {
+                settings.template_path('main_champ_standings.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
                     'rallies': champ.rallies(),
                     'standings': ctx.cached_standings(),
@@ -223,6 +270,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
         except DeadlineExceededError:
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
+
 
 class ChampTopStandingsHandler(webapp.RequestHandler):
     def get(self, obj_id):
@@ -237,40 +285,42 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
             except ValueError:
                 num = 0
             standings = ctx.top_n_standings(num)
-            self.response.out.write(template.render(
-                settings.template_path('mijnrally/champ_top_standings.html'), create_props(self.request, ctx, {
-                    'title': unicode(champ),
-                    'standings': standings,
-                    'top': num,
-                })))
+            # until first race, show standings of last year
+            if not standings and 'mdo' in champ.name.lower():
+                rally_id = 'aglzfnJmaDIwMTJyDAsSBUNoYW1wGNEPDA'
+                self.redirect("http://rfh2012.appspot.com/mijnrally/champ/%s/top/?filter=1&num=%d" % (rally_id, num))
+            else:
+                self.response.out.write(template.render(
+                    settings.template_path('mijnrally_champ_top_standings.html'), create_props(self.request, ctx, {
+                        'title': unicode(champ),
+                        'standings': standings,
+                        'top': num,
+                    })))
         except DeadlineExceededError:
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
 
-# redirects to new url
-class RawChampStandingsHandler(webapp.RequestHandler):
-    def get(self, obj_id):
-        cls = self.request.get('class') or ''
-        self.redirect('/champ/%s/?class=%s?filter=0' % (obj_id, cls))
 
 class ChampDriversHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
         ctx = make_context(self.request, champ)
+        drivers = champ.participants(cls=ctx.cls)
         self.response.out.write(template.render(
-            settings.template_path('champ_drivers.html'), create_props(self.request, ctx, {
+            settings.template_path('main_champ_drivers.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
-                'filters': (models.FILTER_RFH,), # override with only RFH filter
+                'filters': (models.FILTER_RFH,),  # override with only RFH filter
                 'rallies': champ.rallies(),
-                'drivers': champ.participants(cls = ctx.cls).order('plugin_id'),
+                'drivers': drivers,
             })))
+
 
 class ChampResultsHandler(webapp.RequestHandler):
     def get(self, obj_id):
         champ = models.Champ.get(obj_id)
         ctx = make_context(self.request, champ)
         self.response.out.write(template.render(
-            settings.template_path('champ_results.html'), create_props(self.request, ctx, {
+            settings.template_path('main_champ_results.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
                 'rallies': champ.rallies(),
             })))
@@ -282,9 +332,20 @@ class RallyHandler(webapp.RequestHandler):
         champ = rally.champ
         ctx = make_context(self.request, champ, rally)
         self.response.out.write(template.render(
-            settings.template_path('rally_roadbook.html'), create_props(self.request, ctx, {
+            settings.template_path('main_rally_roadbook.html'), create_props(self.request, ctx, {
                 'title': unicode(champ),
             })))
+
+
+class CSVRallyHandler(webapp.RequestHandler):
+    def get(self, rally_id, name):
+        rally = models.Rally.get(rally_id)
+        roadbook = context.csv_roadbook(rally)
+        if roadbook:
+            comment, header, stages = roadbook
+            write_csv(self.response, comment, header, stages, name)
+        else:
+            self.redirect('/rally/%s/' % str(rally.key()))
 
 
 class RallyResultsHandler(webapp.RequestHandler):
@@ -294,44 +355,51 @@ class RallyResultsHandler(webapp.RequestHandler):
             champ = rally.champ
             ctx = make_context(self.request, champ, rally)
             self.response.out.write(template.render(
-                settings.template_path('rally_results.html'), create_props(self.request, ctx, {
+                settings.template_path('main_rally_results.html'), create_props(self.request, ctx, {
                     'title': unicode(champ),
                     'results': ctx.cached_results(),
                     'team_results': ctx.team_results(),
                     'provisional': False,
+                    'full_results_url': ctx.full_results_url(),
                 })))
         except DeadlineExceededError:
             self.response.clear()
             self.response.set_status(500, "This operation could not be completed in time...")
 
+
 class RallyTopResultsHandler(webapp.RequestHandler):
-    def get(self, rally_id = None):
+    def get(self, rally_id=None):
         try:
-            if rally_id is not None:
-                rally = models.Rally.get(rally_id)
-            else:
-                rallies = models.Rally.rallies_in_past(1)
-                if rallies:
-                    rally = rallies[0]
-                else:
-                    self.response.clear()
-                    self.response.set_status(404, "Rally not found")
-                    return
-            champ = rally.champ
-            ctx = make_context(self.request, champ, rally)
-            ctx.flt = 1
-            ctx.cls = None
             num = self.request.get('num')
             try:
                 num = int(num) if num else 0
             except ValueError:
                 num = 0
-            results = ctx.cached_results()
-            if num and num < len(results):
-                results = results[:num]
+            if rally_id is not None:
+                rally = models.Rally.get(rally_id)
+            else:
+                rallies = models.Rally.rallies_in_past(1)
+                rally = rallies[0] if rallies else None
+                if not rally:
+                    # before first rally show last rally of last year
+                    self.redirect('http://rfh2012.appspot.com/mijnrally/rally/results/top/?num=%d' % num)
+                    return
+            if rally:
+                champ = rally.champ
+                title = unicode(champ)
+                ctx = make_context(self.request, champ, rally)
+                ctx.flt = 1
+                ctx.cls = None
+                results = ctx.cached_results()
+                if num and num < len(results):
+                    results = results[:num]
+            else:
+                title = ''
+                ctx = make_context(self.request)
+                results = None
             self.response.out.write(template.render(
-                settings.template_path('mijnrally/rally_top_results.html'), create_props(self.request, ctx, {
-                    'title': unicode(champ),
+                settings.template_path('mijnrally_rally_top_results.html'), create_props(self.request, ctx, {
+                    'title': title,
                     'results': results,
                 })))
         except DeadlineExceededError:
@@ -347,7 +415,7 @@ class RallyLiveResultsHandler(webapp.RequestHandler):
                 champ = rally.champ
                 ctx = make_context(self.request, champ, rally)
                 self.response.out.write(template.render(
-                    settings.template_path('rally_results.html'), create_props(self.request, ctx, {
+                    settings.template_path('main_rally_results.html'), create_props(self.request, ctx, {
                         'title': unicode(champ),
                         'results': ctx.live_results(),
                         'provisional': True,
@@ -358,6 +426,7 @@ class RallyLiveResultsHandler(webapp.RequestHandler):
         else:
             self.error(404)
 
+
 class RallyImageHandler(webapp.RequestHandler):
     def get(self, obj_id):
         rally = models.Rally.get(obj_id)
@@ -366,31 +435,19 @@ class RallyImageHandler(webapp.RequestHandler):
             self.response.headers['max-age'] = str(3 * time_util.SECS_IN_DAY)
             self.response.out.write(rally.image_data)
 
-# redirects to new url
-class OldRallyResultsHandler(webapp.RequestHandler):
-    def get(self, champ_id, rally_id):
-        cls = self.request.get('class') or ''
-        stage = self.request.get('stage') or ''
-        self.redirect('/rally/%s/results/?class=%s&filter=1&stage=%s' % (rally_id , cls, stage))
-
-# redirects to new url
-class RawRallyResultsHandler(webapp.RequestHandler):
-    def get(self, champ_id, rally_id):
-        cls = self.request.get('class') or ''
-        stage = self.request.get('stage') or ''
-        self.redirect('/rally/%s/results/?class=%s&filter=0&stage=%s' % (rally_id , cls, stage))
 
 class CSVRallyResultsHandler(webapp.RequestHandler):
+    # noinspection PyUnusedLocal
     def get(self, rally_id, name):
         rally = models.Rally.get(rally_id)
         champ = rally.champ
         ctx = make_context(self.request, champ, rally)
-        self.response.headers['Content-Type'] = 'text/csv'
         results = ctx.csv_results()
-        for result in results:
-            self.response.out.write(', '.join(result) + '\r\n')
+        write_csv(self.response, None, None, results)
+
 
 class XMLChampStandingsHandler(webapp.RequestHandler):
+    # noinspection PyUnusedLocal
     def get(self, champ_id, name):
         champ = models.Champ.get(champ_id)
         ctx = make_context(self.request, champ)
@@ -399,140 +456,50 @@ class XMLChampStandingsHandler(webapp.RequestHandler):
             num = int(num) if num else 0
         except ValueError:
             num = 0
-        self.response.headers['Content-Type'] = 'text/xml'
-        standings = ctx.xml_standings()
-        if 0 < num < len(standings):
-            standings = standings[:num]
-        out = self.response.out
-        out.write('<?xml version="1.0" encoding="UTF-8" ?>\n')
-        out.write('<champ name="' + champ.name + '">\n')
-        out.write('  <standings>\n')
-        for standing in standings:
-            pos, name, country, points = standing
-            out.write('    <entry>\n')
-            out.write('      <pos>' + pos + '</pos>\n')
-            out.write('      <name>' + name + '</name>\n')
-            out.write('      <country>' + country + '</country>\n')
-            out.write('      <points>' + str(points) + '</points>\n')
-            out.write('    </entry>\n')
-        out.write('  </standings>\n')
-        out.write('</champ>\n')
+        standings = ctx.top_n_standings(num)
+        tags = ('pos', 'name', 'member_name', 'team', 'country', 'points')
+        write_xml(self.response, 'champ', unicode(champ), 'standings', standings, 'entry', tags)
 
-#gadget = """
-#<?xml version="1.0" encoding="UTF-8" ?>
-#<Module>
-    #<ModulePrefs title="_IG_FetchXmlContent Example" scrolling="true"/>
-    #<UserPref name="mycalories" display_name="Calorie limit" default_value="800"/>
-    #<UserPref name="mychoice" display_name="Show Descriptions" datatype="bool" default_value="false"/>
-    #<Content type="html">
-#<![CDATA[
 
-    #<div id="content_div"></div>
+class XMLChampResultsHandler(webapp.RequestHandler):
+    def get(self, champ_id):
+        def xml(rally):
+            return {'id': str(rally.key()), 'name': unicode(rally), 'start': str(rally.start_date),
+                    'end': str(rally.end_date)}
 
-    #<script type="text/javascript">
-    #function displayMenu() {
-    #// XML breakfast menu data
-            #var url = "http://rfhresult.appspot.com/champ/aglyZmhyZXN1bHRyDAsSBUNoYW1wGPMHDA/xml/standings.xml?class=&filter=1&num=10";
+        champ = models.Champ.get(champ_id)
+        rallies = map(xml, champ.rallies())
+        tags = ('id', 'name', 'start', 'end')
+        write_xml(self.response, 'champ', unicode(champ), 'rallies', rallies, 'rally', tags)
 
-            #var prefs = new _IG_Prefs(__MODULE_ID__);
-            #// calorie limit set by user
-            #var calorieLimit = prefs.getString("mycalories");
-    #var description = prefs.getBool("mychoice");
 
-    #_IG_FetchXmlContent(url, function (response) {
-            #if (response == null || typeof(response) != "object" || response.firstChild == null) {
-            #_gel("content_div").innerHTML = "<i>Invalid data.</i>";
-            #return;
-        #}
+class ToolsHandler(webapp.RequestHandler):
+    def render_form(self, name='', error=None):
+        self.response.out.write(template.render(
+            settings.template_path('main_tools.html'), create_props(self.request, None, {
+                'title': 'Tools',
+                'error': error,
+                'name': name,
+                'roadbook_names': context.roadbook_names(),
+            })))
 
-                #// Start building HTML string that will be displayed in <div>.
-        #// Set the style for the <div>.
-                #var html = "<div style='padding: 5px;background-color: #ccf;font-family:Arial, Helvetica;" +
-                    #"text-align:left;font-size:90%'>";
+    def get(self):
+        self.render_form()
 
-        #// Set style for title.
-        #html +="<div style='text-align:center; font-size: 120%; color: yellow; " +
-                #"font-weight: 700;'>";
 
-        #// Display menu title. Use getElementsByTagName() to retrieve the <menu> element.
-        #// Since there is only one menu element in the file,
-        #// you can get to it by accessing the item at index "0".
-        #// You can then use getAttribute to get the text associated with the
-        #// menu "title" attribute.
-        #var title = response.getElementsByTagName("champ").item(0).getAttribute("name");
-
-        #// Alternatively, you could retrieve the title by getting the menu element node
-        #// and calling the "attributes" function on it. This returns an array
-        #// of the element node's attributes. In this case, there is only one
-        #// attribute (title), so you can display the value for the attribute at
-        #// index 0. For example:
-        #//
-        #// var title = response.getElementsByTagName("champ").item(0).attributes.item(0).nodeValue;
-
-                #// Append the title to the HTML string.
-                #//html += title + "</font></h3>";
-
-        #// Append the title to the HTML string.
-        #html += title + "</div><br>";
-
-        #// Get a list of the <food> element nodes in the file
-        #var itemList = response.getElementsByTagName("entry");
-        #// Loop through all <food> nodes
-        #for (var i = 0; i < itemList.length ; i++) {
-                    #// For each <food> node, get child nodes.
-                    #var nodeList = itemList.item(i).childNodes;
-                    #// Loop through child nodes. Extract data from the text nodes that are
-                    #// the children of the associated name, price, and calories element nodes.
-            #for (var j = 0; j < nodeList.length ; j++) {
-                #var node = nodeList.item(j);
-                #if (node.nodeName == "pos") {
-                    #var pos  = node.firstChild.nodeValue;
-                #}
-                #if (node.nodeName == "name") {
-                    #var name  = node.firstChild.nodeValue;
-                #}
-                #if (node.nodeName == "points") {
-                    #var points  = node.firstChild.nodeValue;
-                #}
-                    #// If the user chose to display descriptions and
-                    #// the nodeName is "#cdata-section", grab the
-                    #// contents of the description CDATA for display.
-                    #if (node.nodeName == "description" && description==true)
-                    #{
-                    #if (node.firstChild.nodeName == "#cdata-section")
-                        #var data = node.firstChild.nodeValue;
-                    #}
-                        #}
-
-                #// Append extracted data to the HTML string.
-                            #html += "<b>";
-                            #html += pos;
-                            #html += "</b><br>";
-                            #html += "<i>";
-                            #html += name;
-                            #html += "</i><br>";
-                #html += "&emsp;";
-                #html += points;
-                #html += "<br>";
-
-                #// If user has chosen to display descriptions
-                #if (description==true)
-                #{
-                    #html += "<i>" + data + "</i><br>";
-                #}
-
-        #}
-        #html += "</div>";
-
-                #// Display HTML string in <div>
-                #_gel('content_div').innerHTML = html;
-            #});
-    #}
-
-    #_IG_RegisterOnloadHandler(displayMenu);
-    #</script>
-
-    #]]>
-    #</Content>
-    #</Module>
-#"""
+class ToolsRoadbookCSVHandler(ToolsHandler):
+    def post(self):
+        name1 = self.request.POST.get('name')
+        name2 = self.request.POST.get('name2')
+        name = name1 or name2
+        # use .csv to make it a download because rendering of .txt is very browser specific
+        if name:
+            name = name.strip()
+            roadbook = context.csv_roadbook(name)
+            if roadbook:
+                comment, header, stages = roadbook
+                write_csv(self.response, comment, header, stages, name)
+            else:
+                self.render_form(name=name, error='Roadbook not found')
+        else:
+            self.render_form(error='Please enter a rally name')

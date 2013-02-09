@@ -1,17 +1,29 @@
-from google.appengine.api import memcache
-import datetime
-import plugin.rsrbr_2010
-import plugin.rsrbr_2011
-import plugin.rbrtm_2011
-import models
-import time_util
 import functools
 import itertools
-import collections
+
+from google.appengine.api import memcache
+from google.appengine.api import mail
+
+import plugin.rsrbr_2010
+import plugin.rsrbr_2011
+import plugin.rsrbr_2012
+import plugin.rsrbr_2013
+import plugin.rbrtm_2011
+import plugin.rsfhu_2012
+import models
+import time_util
 import tools
 import charts
 
-PLUGINS = { 'RSRBR_2010': plugin.rsrbr_2010, 'RSRBR_2011': plugin.rsrbr_2011, 'RBRTM_2011': plugin.rbrtm_2011 }
+
+PLUGINS = {
+    'RSRBR_2010': plugin.rsrbr_2010,
+    'RSRBR_2011': plugin.rsrbr_2011,
+    'RSRBR_2012': plugin.rsrbr_2012,
+    'RSRBR_2013': plugin.rsrbr_2013,
+    'RBRTM_2011': plugin.rbrtm_2011,
+    'RSFHU_2012': plugin.rsfhu_2012
+}
 
 
 class Points(object):
@@ -20,12 +32,13 @@ class Points(object):
         self.relevant = False
         self.nr = nr
         self.present = False
-      
+
     def effective_points(self):
-        return self.points if self.relevant else 0 
+        return self.points if self.relevant else 0
 
     def __cmp__(self, p):
         return self.points - p.points or self.nr - p.nr
+
 
 # all championship points for one driver, including total and position in standings
 class DriverStandings(object):
@@ -37,6 +50,7 @@ class DriverStandings(object):
         self.name = ''
         self.member_name = ''
         self.country = ''
+        self.team = ''
         self.same_as_previous = False
 
     def pos_str(self):
@@ -44,10 +58,10 @@ class DriverStandings(object):
 
     def is_driver(self, driver):
         return self.plugin_id == driver.plugin_id
-    
+
     def cumulative_totals(self):
         return tools.accumulate(p.effective_points() for p in self.rally_points)
-        
+
     def __cmp__(self, ds):
         c = self.total - ds.total
         if c:
@@ -61,15 +75,18 @@ class DriverStandings(object):
                 return c
         return 0
 
-def flush_team_standings(team):
+
+def flush_team_standings(team=None):
     ctx = Context()
     ctx.flush_team_cache()
+
 
 def flush_standings(champ):
     ctx = Context(champ)
     ctx.flush_cache()
 
-def flush_champ_results(champ, start_date = None):
+
+def flush_champ_results(champ, start_date=None):
     rallies = champ.rally_set
     if start_date is not None:
         rallies = rallies.filter('end_date >=', start_date)
@@ -77,11 +94,32 @@ def flush_champ_results(champ, start_date = None):
         ctx = Context(champ, rally)
         ctx.flush_cache(True)
 
+
 def flush_rally_results(rally):
     ctx = Context(rally.champ, rally)
     ctx.flush_cache(True)
 
-    
+
+def import_rally_csv(champ, f):
+    roadbook = PLUGINS[champ.get_plugin_name()].parse_roadbook_csv(f)
+    return roadbook and champ.import_roadbook(roadbook)
+
+
+def roadbook_names():
+    return plugin.rsrbr_2013.roadbook_names()
+
+
+def get_roadbook(rally):
+    if isinstance(rally, models.Rally):
+        return rally.get_roadbook() if rally.is_roadbook_available() else None
+    return plugin.rsrbr_2013.roadbook(rally)
+
+
+def csv_roadbook(rally):
+    roadbook = get_roadbook(rally)
+    return roadbook and roadbook.csv_values()
+
+
 def import_rally(rally):
     name = rally.get_import_name()
     if rally.champ.is_public():
@@ -93,6 +131,12 @@ def import_rally(rally):
     rally.import_roadbook(roadbook)
     return True
 
+
+def import_rallies():
+    for rally in models.Champ.rallies_to_be_imported():
+        import_rally(rally)
+
+
 def reimport_rally(rally):
     if not rally.champ.is_public():
         roadbook = PLUGINS[rally.get_plugin_name()].roadbook2(rally.get_import_name(), rally.leg_count)
@@ -101,6 +145,33 @@ def reimport_rally(rally):
         rally.import_stages(roadbook.stages)
     return True
 
+
+def perform_race_checks(sender, mail_body):
+    """
+    Send a mail to member who have to send in their replays.
+
+    Args:
+        sender: email address of sender
+        mail_body: will be formatted with (member name, rally name, url to plugin site)
+    """
+    race_checks = plugin.rsrbr_2013.race_checks()
+    url, checks = race_checks
+    #testing: checks.append(('Hellendoorn', ['1972']))
+    if checks:
+        members = models.Member.all().filter('rsrbr_id !=', '')
+        if members:
+            member_map = dict([(member.rsrbr_id, member) for member in members])
+            for check in checks:
+                rally, nrs = check
+                for nr in nrs:
+                    member = member_map.get(nr)
+                    if member and not member.retired and member.email_address:
+                        mail.send_mail(sender=sender,
+                                       to="%s <%s>" % (member.name, member.email_address),
+                                       subject="Replays opsturen voor %s" % rally,
+                                       body=mail_body % (member.name, rally.name, url))
+
+
 def reimport_overall_results(rally):
     results = PLUGINS[rally.get_plugin_name()].official_results(rally.get_import_name())
     if results:
@@ -108,12 +179,13 @@ def reimport_overall_results(rally):
         ctx = Context(rally.champ, rally)
         ctx.flush_cache()
 
+
 def parse_plugin_ids(ids):
     return [pid.strip(',;/|-+_') for pid in ids.split()]
 
 
 class Context(object):
-    def __init__(self, champ = None, rally = None, stage = 0, cls = '', flt = 0):
+    def __init__(self, champ=None, rally=None, stage=0, cls='', flt=0):
         assert champ is None or isinstance(champ, models.Champ)
         assert rally is None or isinstance(rally, models.Rally)
         self.champ = champ
@@ -124,12 +196,13 @@ class Context(object):
 
     def __str__(self):
         return 'stage %s, class %s, filter %s' % (self.stage, self.cls, self.flt)
-    
+
     def props(self):
         # class and filter are globally available, even if not used
         p = {}
         p['class'] = self.cls
         p['filter'] = self.flt
+        p['rfh'] = self.is_filtered()
         if self.champ is not None:
             p['champ'] = self.champ
             if self.rally is not None:
@@ -143,10 +216,10 @@ class Context(object):
 
     def is_overall(self):
         return self.stage == 0
-    
+
     def is_filtered(self):
-        return self.flt != 0
-    
+        return self.flt != 0 or self.champ is not None and self.champ.registered_drivers_only
+
     def is_all_classes(self):
         return not self.cls
 
@@ -159,7 +232,7 @@ class Context(object):
     def get_stage_obj(self):
         return self.rally.get_stage(self.stage)
 
-    def make_results_key(self, stage = None, cls = None, flt = None):
+    def make_results_key(self, stage=None, cls=None, flt=None):
         prefix = 'results'
         if stage is None:
             stage = self.stage
@@ -173,11 +246,11 @@ class Context(object):
 
     def make_team_results_key(self):
         return 'team_results_%s' % self.rally.key()
-    
+
     def make_live_results_key(self):
         return 'liveresults_%s_%s' % (self.rally.key(), self.stage)
 
-    def make_standings_key(self, cls = None, flt = None):
+    def make_standings_key(self, cls=None, flt=None):
         prefix = 'standings'
         if cls is None:
             cls = self.cls
@@ -190,24 +263,24 @@ class Context(object):
     def make_teamcup_standings_key(self):
         return 'cup_standings'
 
-    def flush_cache(self, all_stages = False):
+    def flush_cache(self, all_stages=False):
         keys = [self.make_teamcup_standings_key()]
         if self.champ:
-            classes = [cls for cls in self.champ.car_classes]
+            classes = [cls for cls in self.champ.result_class_names()]
             classes.append('')
             for cls in classes:
                 for f in models.ALL_FILTERS:
                     flt = f['value']
-                    keys.append(self.make_standings_key(cls = cls, flt = flt))
+                    keys.append(self.make_standings_key(cls=cls, flt=flt))
                     if self.rally:
                         if all_stages:
                             for stage in range(0, self.rally.stage_count + 1):
-                                keys.append(self.make_results_key(stage = stage, cls = cls, flt = flt))
+                                keys.append(self.make_results_key(stage=stage, cls=cls, flt=flt))
                         else:
-                            keys.append(self.make_results_key(cls = cls, flt = flt))
+                            keys.append(self.make_results_key(cls=cls, flt=flt))
                             if not self.is_overall():
                                 # for stage also clear overall result
-                                keys.append(self.make_results_key(stage = 0, cls = cls, flt = flt))
+                                keys.append(self.make_results_key(stage=0, cls=cls, flt=flt))
             self.champ.delete_standings()
             if self.rally:
                 keys.append(self.make_team_results_key())
@@ -223,7 +296,7 @@ class Context(object):
                     self.rally = rally
                     keys.append(self.make_team_results_key())
         memcache.delete_multi(keys)
-    
+
     def driver_pos_str(self, driver):
         self.champ = driver.champ
         ds = self.driver_standings(driver)
@@ -232,7 +305,7 @@ class Context(object):
 
     def driver_standings(self, driver):
         standings = self.cached_standings()
-        is_driver = functools.partial(DriverStandings.is_driver, driver = driver)
+        is_driver = functools.partial(DriverStandings.is_driver, driver=driver)
         return tools.first(is_driver, standings)
 
     def cached_team_total_standings(self):
@@ -243,38 +316,36 @@ class Context(object):
             standings = cup_standings[0].standings if cup_standings else []
             memcache.add(key, standings)
         return standings
-    
+
     def top_n_teamcup_standings(self, n):
         standings = self.cached_team_total_standings()
         if n:
             standings = standings[:n]
         return [{'pos_str': ts.pos_str, 'name': ts.team.name, 'points': int(round(ts.points))} for ts in standings]
-    
+
     def top_three_standings(self):
         return self.top_n_standings(3)
-    
+
     def top_n_standings(self, n):
         standings = self.cached_standings()
         if n:
             standings = standings[:n]
-        return [{'pos_str': ds.pos_str(),
+        return [{'pos': ds.pos_str(),
                  'name': ds.name,
                  'member_name': ds.member_name if hasattr(ds, 'member_name') else '',
+                 'team': ds.team,
                  'country': ds.country,
-                 'points': ds.total} for ds in standings]
-        
-    def xml_standings(self):
-        return [(ds.pos_str(), ds.name, ds.country, ds.total) for ds in self.cached_standings()]
+                 'points': str(ds.total)} for ds in standings]
 
     def standings_bar_chart(self):
         items = map(lambda ds: charts.ChartItem(ds.name, (ds.total,)), self.cached_standings()[:10])
-        return charts.create_bar_chart(items, tick_round = -1)
-        
+        return charts.create_bar_chart(items, tick_round=-1)
+
     def standings_line_chart(self):
         items = map(lambda ds: charts.ChartItem(ds.name, ds.cumulative_totals()), self.cached_standings()[:10])
         labels = [rally.short_name or '' for rally in self.champ.rallies()]
         return charts.create_line_chart(items, labels)
-        
+
     def cached_standings(self):
         key = self.make_standings_key()
         value = memcache.get(key)
@@ -289,7 +360,6 @@ class Context(object):
         return value
 
     def standings(self):
-        today = time_util.today()
         rallies = self.champ.rallies()
         count = rallies.count()
         standings = {}
@@ -297,18 +367,21 @@ class Context(object):
 
         # calculate driver points for each rally
         for r, rally in enumerate(rallies):
+            assert isinstance(rally, models.Rally)
             if rally.are_results_imported():
                 self.rally = rally
                 results = self.cached_results()
                 for result in results:
+                    assert isinstance(result, models.Result)
                     plugin_id = result.plugin_id
                     ds = standings.get(plugin_id)
                     if ds is None:
                         ds = DriverStandings(plugin_id, count)
                         ds.name = result.name
-                        if hasattr(result, 'member_name'): #workaround for cached results without member_name
+                        if hasattr(result, 'member_name'):  # workaround for cached results without member_name
                             ds.member_name = result.member_name
                         ds.country = result.country
+                        ds.team = result.team
                         standings[plugin_id] = ds
                     rally_points = ds.rally_points[r]
                     rally_points.points = result.total_points()
@@ -317,9 +390,10 @@ class Context(object):
 
         # calculate total points, including the best relevant rally results only
         # total points are appended to the end of the rally points list
-        relevant_rally_count = min(count, self.champ.relevant_rally_count) if self.champ.relevant_rally_count > 0 else count
+        relevant_rally_count = min(count,
+                                   self.champ.relevant_rally_count) if self.champ.relevant_rally_count > 0 else count
         for ds in standings.values():
-            rally_points = sorted(ds.rally_points, reverse = True)
+            rally_points = sorted(ds.rally_points, reverse=True)
             rally_points = rally_points[:relevant_rally_count]
             total_points = 0
             for points in rally_points:
@@ -329,7 +403,7 @@ class Context(object):
 
         # sort on drivers with most total points
         # if total is equal, rally results from last to first will decide order
-        sorted_standings = sorted(standings.values(), reverse = True)
+        sorted_standings = sorted(standings.values(), reverse=True)
         return self._calc_standing_positions(sorted_standings)
 
     def _calc_standing_positions(self, standings):
@@ -357,11 +431,12 @@ class Context(object):
             teamcup.create_bar_chart()
             teamcup.create_line_chart()
         return value
-    
+
     def _calc_team_standings(self, teamcup):
         team_standings = {}
         # list of rallies of the championships in the team cup, sorted by start date
-        rallies = sorted((rally for champ in teamcup.champ_set for rally in champ.rally_set), key = lambda r: r.start_date)
+        rallies = sorted((rally for champ in teamcup.champ_set for rally in champ.rally_set),
+                         key=lambda r: r.start_date)
         count = len(rallies)
         for index, rally in enumerate(rallies):
             self.champ = rally.champ
@@ -375,7 +450,7 @@ class Context(object):
                 team_standing.add(team_result, index)
         teamcup.init_standings(self.process_team_results(team_standings.values()), rallies)
         return teamcup
-        
+
     def csv_results(self):
         self.stage = 0
         results = self.cached_results() or ()
@@ -402,9 +477,11 @@ class Context(object):
             key = self.make_team_results_key()
             value = memcache.get(key)
             if value is None:
-                if self.champ.team_cup and self.rally.is_finished():
+                team_cup = self.champ.team_cup
+                if team_cup and self.rally.is_finished():
+                    bonus = team_cup.get_bonus()
                     teams = models.Team.all()
-                    raw_team_results = map(lambda team: self.calc_team_result(team), teams)
+                    raw_team_results = map(lambda team: self.calc_team_result(team, bonus), teams)
                     value = self.process_team_results(raw_team_results)
                 else:
                     value = []
@@ -413,17 +490,17 @@ class Context(object):
             value = []
         return value
 
-    def calc_team_result(self, team):
+    def calc_team_result(self, team, bonus=None):
         results = self.cached_results()
-        key = team.namedKey()
+        key = team.named_key()
         if not results:
             return models.TeamResult(key)
         driver_map = team.driver_map(self.rally)
         driver_results = filter(lambda r: r.plugin_id in driver_map, results)
-        return models.TeamResult(key, driver_results, driver_map)
+        return models.TeamResult(key, driver_results, driver_map, bonus)
 
     def process_team_results(self, raw_team_results):
-        filtered_team_results = filter(models.TeamResult.has_points, raw_team_results);
+        filtered_team_results = filter(models.TeamResult.has_points, raw_team_results)
         sorted_team_results = sorted(filtered_team_results)
         for i, v in enumerate(sorted_team_results):
             v.pos_str = "%d." % (i + 1)
@@ -446,6 +523,10 @@ class Context(object):
             self._calc_bonus_points(results)
         return results
 
+    def full_results_url(self):
+        return self.champ.is_unofficial() and PLUGINS[self.champ.get_plugin_name()].full_results_url(
+            self.rally.get_import_name(), self.stage)
+
     def live_results(self):
         if self.rally.are_live_results_available():
             raw_results = PLUGINS[self.champ.get_plugin_name()].live_results(self.rally, self.stage)
@@ -460,33 +541,33 @@ class Context(object):
             return self._process_results(raw_results)
         return ()
 
-
     def _calc_bonus_points(self, results):
         # calculate number of wins and add bonus points
         assert self.is_overall()
         presence_bonus = self.rally.champ.bonus_for_start or 0
         finish_bonus = self.rally.champ.bonus_for_finish or 0
         most_wins_bonus = self.rally.champ.bonus_for_most_wins or 0
-        
+
         driver_map, most_wins = self._build_stage_result_map()
         most_win_count = most_wins[0][1] if most_wins else -1
         most_wins = dict(most_wins)  # pid -> win count
-                
+
         for result in results:
             result.presence_bonus = presence_bonus
             pid = result.plugin_id
             dr = driver_map.get(pid)
             if dr:
-                finished_results = filter(lambda r: r.status == 0, dr.values())
+                finished_results = filter(models.Result.is_finished, dr.values())
                 result.finishes = len(finished_results)
                 if result.finishes == self.rally.stage_count:
                     result.finish_bonus = finish_bonus
+                elif self.champ.is_public():  # for public sessions driver is retired if not all stages are finished
+                    result.status = models.STATE_RETIRED  # doesn't affect rank, only points!
             driver_wins = most_wins.get(pid)
             if driver_wins is not None:
                 result.wins = driver_wins
                 if driver_wins == most_win_count:
                     result.most_wins_bonus = most_wins_bonus
-                
 
     def _build_stage_result_map(self):
         driver_map = {}
@@ -505,18 +586,17 @@ class Context(object):
                         wins[pid] = [pid, 1]
                     else:
                         cur[1] += 1
-                    # track stage result of each driver
+                        # track stage result of each driver
                     for result in results:
                         pid = result.plugin_id
                         dr = driver_map.get(pid)
                         if dr is None:
                             driver_map[pid] = dr = {}
                         dr[ss] = result
-                    
+
         self.stage = 0
         most_wins = sorted(wins.values(), lambda a, b: b[1] - a[1])
-        return (driver_map, most_wins)
-            
+        return driver_map, most_wins
 
     def _process_results(self, raw_results):
         return self.rally.process_results(raw_results, self.flt, self.cls)

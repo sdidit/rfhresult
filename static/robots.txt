@@ -5,4 +5,5 @@ Disallow: /rally/
 Disallow: /teamcup/
 Disallow: /rank/
 Disallow: /mijnrally/
+Disallow: /tools/
 Disallow: /_ah/

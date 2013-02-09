@@ -62,18 +62,18 @@ shell.DONE_STATE = 4;
  *
  * @return {XmlHttpRequest?} a new XmlHttpRequest
  */
-shell.getXmlHttpRequest = function() {
-  if (window.XMLHttpRequest) {
-    return new XMLHttpRequest();
-  } else if (window.ActiveXObject) {
-    try {
-      return new ActiveXObject('Msxml2.XMLHTTP');
-    } catch(e) {
-      return new ActiveXObject('Microsoft.XMLHTTP');
+shell.getXmlHttpRequest = function () {
+    if (window.XMLHttpRequest) {
+        return new XMLHttpRequest();
+    } else if (window.ActiveXObject) {
+        try {
+            return new ActiveXObject('Msxml2.XMLHTTP');
+        } catch (e) {
+            return new ActiveXObject('Microsoft.XMLHTTP');
+        }
     }
-  }
 
-  return null;
+    return null;
 };
 
 /**
@@ -84,38 +84,38 @@ shell.getXmlHttpRequest = function() {
  * @param {Event} event the keypress event
  * @return {Boolean} false to tell the browser not to submit the form.
  */
-shell.onPromptKeyPress = function(event) {
-  var statement = document.getElementById('statement');
+shell.onPromptKeyPress = function (event) {
+    var statement = document.getElementById('statement');
 
-  if (this.historyCursor == this.history.length - 1) {
-    // we're on the current statement. update it in the history before doing
-    // anything.
-    this.history[this.historyCursor] = statement.value;
-  }
-
-  // should we pull something from the history?
-  if (event.ctrlKey && event.keyCode == 38 /* up arrow */) {
-    if (this.historyCursor > 0) {
-      statement.value = this.history[--this.historyCursor];
+    if (this.historyCursor == this.history.length - 1) {
+        // we're on the current statement. update it in the history before doing
+        // anything.
+        this.history[this.historyCursor] = statement.value;
     }
-    return false;
-  } else if (event.ctrlKey && event.keyCode == 40 /* down arrow */) {
-    if (this.historyCursor < this.history.length - 1) {
-      statement.value = this.history[++this.historyCursor];
-    }
-    return false;
-  } else if (!event.altKey) {
-    // probably changing the statement. update it in the history.
-    this.historyCursor = this.history.length - 1;
-    this.history[this.historyCursor] = statement.value;
-  }
 
-  // should we submit?
-  var ctrlEnter = (document.getElementById('submit_key').value == 'ctrl-enter');
-  if (event.keyCode == 13 /* enter */ && !event.altKey && !event.shiftKey &&
-      event.ctrlKey == ctrlEnter) {
-    return this.runStatement();
-  }
+    // should we pull something from the history?
+    if (event.ctrlKey && event.keyCode == 38 /* up arrow */) {
+        if (this.historyCursor > 0) {
+            statement.value = this.history[--this.historyCursor];
+        }
+        return false;
+    } else if (event.ctrlKey && event.keyCode == 40 /* down arrow */) {
+        if (this.historyCursor < this.history.length - 1) {
+            statement.value = this.history[++this.historyCursor];
+        }
+        return false;
+    } else if (!event.altKey) {
+        // probably changing the statement. update it in the history.
+        this.historyCursor = this.history.length - 1;
+        this.history[this.historyCursor] = statement.value;
+    }
+
+    // should we submit?
+    var ctrlEnter = (document.getElementById('submit_key').value == 'ctrl-enter');
+    if (event.keyCode == 13 /* enter */ && !event.altKey && !event.shiftKey &&
+        event.ctrlKey == ctrlEnter) {
+        return this.runStatement();
+    }
 };
 
 /**
@@ -125,34 +125,34 @@ shell.onPromptKeyPress = function(event) {
  * @param {XmlHttpRequest} req the XmlHttpRequest we used to send the current
  *     statement to the server
  */
-shell.done = function(req) {
-  if (req.readyState == this.DONE_STATE) {
-    var statement = document.getElementById('statement')
-    statement.className = 'prompt';
+shell.done = function (req) {
+    if (req.readyState == this.DONE_STATE) {
+        var statement = document.getElementById('statement')
+        statement.className = 'prompt';
 
-    // add the command to the shell output
-    var output = document.getElementById('output');
+        // add the command to the shell output
+        var output = document.getElementById('output');
 
-    output.value += '\n>>> ' + statement.value;
-    statement.value = '';
+        output.value += '\n>>> ' + statement.value;
+        statement.value = '';
 
-    // add a new history element
-    this.history.push('');
-    this.historyCursor = this.history.length - 1;
+        // add a new history element
+        this.history.push('');
+        this.historyCursor = this.history.length - 1;
 
-    // add the command's result
-    var result = req.responseText.replace(/^\s*|\s*$/g, '');  // trim whitespace
-    if (result != '')
-      output.value += '\n' + result;
+        // add the command's result
+        var result = req.responseText.replace(/^\s*|\s*$/g, '');  // trim whitespace
+        if (result != '')
+            output.value += '\n' + result;
 
-    // scroll to the bottom
-    output.scrollTop = output.scrollHeight;
-    if (output.createTextRange) {
-      var range = output.createTextRange();
-      range.collapse(false);
-      range.select();
+        // scroll to the bottom
+        output.scrollTop = output.scrollHeight;
+        if (output.createTextRange) {
+            var range = output.createTextRange();
+            range.collapse(false);
+            range.select();
+        }
     }
-  }
 };
 
 /**
@@ -161,35 +161,37 @@ shell.done = function(req) {
  *
  * @return {Boolean} false to tell the browser not to submit the form.
  */
-shell.runStatement = function() {
-  var form = document.getElementById('form');
+shell.runStatement = function () {
+    var form = document.getElementById('form');
 
-  // build a XmlHttpRequest
-  var req = this.getXmlHttpRequest();
-  if (!req) {
-    document.getElementById('ajax-status').innerHTML =
-        "<span class='error'>Your browser doesn't support AJAX. :(</span>";
-    return false;
-  }
-
-  req.onreadystatechange = function() { shell.done(req); };
-
-  // build the query parameter string
-  var params = '';
-  for (i = 0; i < form.elements.length; i++) {
-    var elem = form.elements[i];
-    if (elem.type != 'submit' && elem.type != 'button' && elem.id != 'caret') {
-      var value = escape(elem.value).replace(/\+/g, '%2B'); // escape ignores +
-      params += '&' + elem.name + '=' + value;
+    // build a XmlHttpRequest
+    var req = this.getXmlHttpRequest();
+    if (!req) {
+        document.getElementById('ajax-status').innerHTML =
+            "<span class='error'>Your browser doesn't support AJAX. :(</span>";
+        return false;
     }
-  }
 
-  // send the request and tell the user.
-  document.getElementById('statement').className = 'prompt processing';
-  req.open(form.method, form.action + '?' + params, true);
-  req.setRequestHeader('Content-type',
-                       'application/x-www-form-urlencoded;charset=UTF-8');
-  req.send(null);
+    req.onreadystatechange = function () {
+        shell.done(req);
+    };
 
-  return false;
+    // build the query parameter string
+    var params = '';
+    for (i = 0; i < form.elements.length; i++) {
+        var elem = form.elements[i];
+        if (elem.type != 'submit' && elem.type != 'button' && elem.id != 'caret') {
+            var value = escape(elem.value).replace(/\+/g, '%2B'); // escape ignores +
+            params += '&' + elem.name + '=' + value;
+        }
+    }
+
+    // send the request and tell the user.
+    document.getElementById('statement').className = 'prompt processing';
+    req.open(form.method, form.action + '?' + params, true);
+    req.setRequestHeader('Content-type',
+        'application/x-www-form-urlencoded;charset=UTF-8');
+    req.send(null);
+
+    return false;
 };

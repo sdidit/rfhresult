@@ -1,7 +1,3 @@
-import urllib
-import urllib2
-import re
-
 #.csv:
 #http://rbr.onlineracing.cz/tools.php?act=tour_stages_res_csv&torid=64fecbcbc69d628cc942bc5690bb1e22
 #
@@ -22,6 +18,9 @@ url = 'http://rbr.onlineracing.cz/tools.php?act=tour_stages_res_csv'
 
 # todo: get tournament id
 
+def full_results_url(name, ss = 0):
+    return None
+
 def results(rally, ss = 0):
     return ()
 
@@ -34,5 +33,5 @@ def roadbook(name):
 def roadbook2(name, legs):
     return None
 
-def roadbook_public(name):
+def roadbook_public(name, session_count):
     return None
