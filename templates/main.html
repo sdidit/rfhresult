@@ -12,10 +12,17 @@
       <h3>{{ rally.period_str }} {{ rally.name }},
         {% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }}
         stages</h3>
-      <p><a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name }}</a> hosted on {{ rally.champ.plugin }}.
+      <p>
+        <a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name }}</a> hosted on {{ rally.champ.plugin }}.
       </p>
-      <p><a href="/rally/{{ rally.key }}/">{% if rally.image_data %}
-        <img src="/rally/{{ rally.key }}/image/" alt="flyer"/>{% else %}Roadbook{% endif %}</a>
+      <p>
+        <a href="/rally/{{ rally.key }}/">
+          {% if rally.image_data %}
+            <img src="/rally/{{ rally.key }}/image/" alt="roadbook"/>
+          {% else %}
+            Roadbook
+          {% endif %}
+        </a>
       </p>
     {% endfor %}
   {% else %}
@@ -23,16 +30,49 @@
   {% endif %}
   <hr/>
 
+  {% if past|length %}
+    <h2>Past rallies</h2>
+    {% for rally in past %}
+      <h3>{{ rally.period_str }} {{ rally.name }},
+        {% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }}
+        stages</h3>
+      {% if rally.winner %}
+        <p>Winner: {{ rally.winner }}</p>
+      {% endif %}
+      <p>
+        <a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name }}</a> hosted on {{ rally.champ.plugin }}.
+      </p>
+      <p>
+        <a href="/rally/{{ rally.key }}/results/">
+          {% if rally.image_data %}
+            <img src="/rally/{{ rally.key }}/image/" alt="results" height="100"/>
+          {% else %}
+            Results
+          {% endif %}
+        </a>
+      </p>
+    {% endfor %}
+    <hr/>
+  {% endif %}
+
   <h2>Upcoming rallies</h2>
   {% if future|length %}
     {% for rally in future %}
       <h3>{{ rally.period_str }} {{ rally.name }},
         {% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }}
         stages</h3>
-      <p><a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name }}</a> hosted on {{ rally.champ.plugin }}.
+      <p>
+        <a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name }}</a> hosted on {{ rally.champ.plugin }}.
       </p>
-      <p><a href="/rally/{{ rally.key }}/">{% if rally.image_data %}
-        <img src="/rally/{{ rally.key }}/image/" alt="flyer" height="100"/>{% else %}Roadbook{% endif %}</a></p>
+      <p>
+        <a href="/rally/{{ rally.key }}/">
+          {% if rally.image_data %}
+            <img src="/rally/{{ rally.key }}/image/" alt="roadbook" height="100"/>
+          {% else %}
+            Roadbook
+          {% endif %}
+        </a>
+      </p>
     {% endfor %}
   {% else %}
     <p>No upcoming rallies.</p>

@@ -3,6 +3,7 @@ from google.appengine.ext.webapp import template
 from google.appengine.api import users
 from google.appengine.api import xmpp
 from google.appengine.runtime import DeadlineExceededError
+from context import Context
 import settings
 import models
 #import forms
@@ -106,9 +107,18 @@ class LoginHandler(webapp.RequestHandler):
 
 class MainHandler(webapp.RequestHandler):
     def get(self):
+        past_rallies = models.Rally.rallies_in_past(2)
+        for rally in past_rallies:
+            if rally.are_results_imported():
+                context = Context(rally.champ, rally, flt=1)
+                results = context.cached_results()
+                if results:
+                    first = results[0]
+                    rally.winner = first.member_name or first.name
         self.response.out.write(template.render(settings.template_path('main.html'), create_props(self.request, None, {
             'title': 'mijnrally.nl Rally Center',
             'in_progress': models.Rally.rallies_in_progress(),
+            'past': past_rallies,
             'future': models.Rally.rallies_in_future(3),
         })))
 
