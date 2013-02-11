@@ -29,7 +29,7 @@ ALL_PLUGINS = ('RSRBR', 'RBRTM', 'RSFHU')
 ALL_PLUGIN_VERSIONS = ('2010', '2011', '2012', '2013')
 ALL_CHAMP_TYPES = ('Official', 'Unofficial', 'Public')
 ALL_CHAMP_VISIBILITIES = ('Hidden', 'Archived', 'Visible')
-ALL_POINTS_SYSTEMS = ('KNAF2009', 'KNAF2010', 'KNAF2011', 'WRC2011', 'CHALLENGE')
+ALL_POINTS_SYSTEMS = ('KNAF2009', 'KNAF2010', 'KNAF2011', 'WRC2011', 'CHALLENGE', 'MDO2013')
 RESULT_TYPES = ('Best', 'First', 'Last')
 
 RESULT_STATES = ('Finished', 'Retired', 'Skipped', 'In progress')
@@ -115,6 +115,13 @@ class ChallengePointsSystem(PointsSystem):
     def points(self, pos):
         return self._points(pos, self.p, 0)
 
+class MDO2013PointsSystem(PointsSystem):
+    p = [25, 22, 20, 18] + range(16, 0, -1)
+
+    def points(self, pos):
+        return self._points(pos, self.p, 0)
+
+
 
 PointsSystemMap = {
     'Empty': PointsSystem(),
@@ -123,6 +130,7 @@ PointsSystemMap = {
     'KNAF2011': KNAF2011PointsSystem(),
     'WRC2011': WRC2011PointsSystem(),
     'CHALLENGE': ChallengePointsSystem(),
+    'MDO2013': MDO2013PointsSystem(),
 }
 
 
