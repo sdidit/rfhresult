@@ -149,7 +149,19 @@ class NamedKey(object):
         self.key = key
         self.name = name or ''
 
+    def __eq__(self, other):
+        return self.key == other.key
+
+    def __ne__(self, other):
+        return self.key != other.key
+
+    def __hash__(self):
+        return hash(self.key)
+
     def __str__(self):
+        return unicode(self).encode(settings.DEFAULT_CHARSET)
+
+    def __unicode__(self):
         return self.name
 
 
@@ -274,7 +286,10 @@ class MemberResult(object):
         self.points += mr.points
 
     def __str__(self):
-        return str(self.member)
+        return unicode(self).encode(settings.DEFAULT_CHARSET)
+
+    def __unicode__(self):
+        return unicode(self.member)
 
     def __cmp__(self, r):
         c = tools.signum(r.points - self.points)
@@ -381,7 +396,7 @@ class Roadbook(object):
 
 class MyModel(db.Model):
     def named_key(self):
-        return NamedKey(self.key(), str(self))
+        return NamedKey(self.key(), unicode(self))
 
     def __str__(self):
         return unicode(self).encode(settings.DEFAULT_CHARSET)
