@@ -465,6 +465,19 @@ class TeamMember(MyModel):
     start_date = db.DateProperty()
     end_date = db.DateProperty()
 
+    @staticmethod
+    def team_changes(past_days):
+        today = time_util.today()
+        from_date = time_util.date_offset(today, -past_days)
+        joined = TeamMember.all().filter('start_date >', from_date).filter('start_date <=', today)
+        left = TeamMember.all().filter('end_date >', from_date).filter('end_date <=', today)
+
+        def make_result(m, join):
+            return dict(joined=join, date=m.start_date if join else m.end_date, member=m.member, team=m.team)
+        result = [make_result(m, True) for m in joined] + [make_result(m, False) for m in left]
+        result.sort(key=lambda m: m['date'], reverse=True)
+        return result
+
     def get_member(self):
         return self.member
 

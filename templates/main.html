@@ -6,6 +6,14 @@
     Welcome to the mijnrally.nl Rally Center.
   </p>
 
+  {% if news %}
+    <h2>News</h2>
+    <ul>
+    {% for n in news %}
+      <li>{{ n.date }}: {{ n.member.name }} {% if n.joined %}joined{% else %}left{% endif %} {{ n.team.name }}.</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
   <h2>Rallies in progress</h2>
   {% if in_progress|length %}
     {% for rally in in_progress %}

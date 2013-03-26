@@ -57,7 +57,7 @@ def make_context(request, champ=None, rally=None):
             ss = 0
     else:
         ss = 0
-    return context.Context(champ, rally, ss, cls, flt)
+    return Context(champ, rally, ss, cls, flt)
 
 
 def write_xml(response, root_tag, title, entries_tag, entries, entry_tag, value_tags):
@@ -108,15 +108,19 @@ class LoginHandler(webapp.RequestHandler):
 class MainHandler(webapp.RequestHandler):
     def get(self):
         past_rallies = models.Rally.rallies_in_past(2)
+        news = context.collect_news()
+        for n in news:
+            n['date'] = time_util.format_date_short(n['date'])
         for rally in past_rallies:
             if rally.are_results_imported():
-                context = Context(rally.champ, rally, flt=1)
-                results = context.cached_results()
+                ctx = Context(rally.champ, rally, flt=1)
+                results = ctx.cached_results()
                 if results:
                     first = results[0]
                     rally.winner = first.member_name or first.name
         self.response.out.write(template.render(settings.template_path('main.html'), create_props(self.request, None, {
             'title': 'mijnrally.nl Rally Center',
+            'news': news,
             'in_progress': models.Rally.rallies_in_progress(),
             'past': past_rallies,
             'future': models.Rally.rallies_in_future(3),

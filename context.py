@@ -184,6 +184,10 @@ def parse_plugin_ids(ids):
     return [pid.strip(',;/|-+_') for pid in ids.split()]
 
 
+def collect_news():
+    return models.TeamMember.team_changes(28)
+
+
 class Context(object):
     def __init__(self, champ=None, rally=None, stage=0, cls='', flt=0):
         assert champ is None or isinstance(champ, models.Champ)
@@ -600,4 +604,3 @@ class Context(object):
 
     def _process_results(self, raw_results):
         return self.rally.process_results(raw_results, self.flt, self.cls)
-
