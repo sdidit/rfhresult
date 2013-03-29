@@ -1,6 +1,8 @@
 import os
 
 DEBUG = os.environ['SERVER_SOFTWARE'].startswith('Dev')
+TEMPLATE_DEBUG = DEBUG
+
 CURRENT_VERSION_ID = os.environ['CURRENT_VERSION_ID']
 ADMIN_EMAIL = 'sdidit@gmail.com'
 DEFAULT_CHARSET = 'iso-8859-1'
