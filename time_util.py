@@ -66,7 +66,7 @@ class TimeZone(tzinfo):
 CET = TimeZone(1, 0, 'CET')
 CEST = TimeZone(1, 1, 'CEST')
 
-ACTIVE_TIMEZONE = CET
+ACTIVE_TIMEZONE = CEST
 
 
 def now():
