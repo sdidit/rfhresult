@@ -110,7 +110,7 @@ class MainHandler(webapp.RequestHandler):
         past_rallies = models.Rally.rallies_in_past(2)
         news = context.collect_news()
         for n in news:
-            n['date'] = time_util.format_date_short(n['date'])
+            n['date_str'] = time_util.format_date(n['date'])
         for rally in past_rallies:
             if rally.are_results_imported():
                 ctx = Context(rally.champ, rally, flt=1)

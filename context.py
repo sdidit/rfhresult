@@ -184,8 +184,20 @@ def parse_plugin_ids(ids):
     return [pid.strip(',;/|-+_') for pid in ids.split()]
 
 
-def collect_news():
-    return models.TeamMember.team_changes(28)
+def collect_news(past_days=28, max_items=5):
+    def make_team_change_body(t):
+        return u'{} {} {}'.format(t['member'].name, u'joined' if t['joined'] else u'left', t['team'].name)
+
+    today = time_util.today()
+    from_date = time_util.date_offset(today, -past_days)
+    team_changes = models.TeamMember.team_changes(from_date, today)
+    news = [{'date': t['date'], 'body': make_team_change_body(t)} for t in team_changes]
+    items = models.NewsItem.latest(from_date, today)
+    news += [{'date': item.date, 'link': item.link, 'title': item.title, 'body': item.body} for item in items]
+    news.sort(key=lambda m: m['date'], reverse=True)
+    if max_items > 0:
+        news = news[:max_items]
+    return news
 
 
 class Context(object):

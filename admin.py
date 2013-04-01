@@ -58,4 +58,8 @@ app = webapp2.WSGIApplication(
         ('/admin/blacklist/(.*)/delete/', admin_views.DeleteBlacklistedDriverHandler),
         ('/admin/driver/(.*)/delete/', admin_views.DeleteDriverHandler),
         ('/admin/driver/(.*)/', admin_views.EditDriverHandler),
+        ('/admin/news/', admin_views.NewsItemListHandler),
+        ('/admin/news/add/', admin_views.AddNewsItemHandler),
+        ('/admin/news/(.*)/delete/', admin_views.DeleteNewsItemHandler),
+        ('/admin/news/(.*)/', admin_views.EditNewsItemHandler),
     ], debug=DEBUG)

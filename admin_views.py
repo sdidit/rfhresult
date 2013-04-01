@@ -89,6 +89,10 @@ def member_url(member_id=None):
     return obj_url(member_id, 'member')
 
 
+def news_url(news_item_id=None):
+    return obj_url(news_item_id, 'news')
+
+
 # base form for admin forms
 class AdminFormHandler(webapp.RequestHandler):
     def render_form(self, form, tmpl, title, cancel_url=''):
@@ -824,3 +828,61 @@ class DeleteDriverHandler(AdminFormHandler):
             context.flush_champ_results(driver.champ, driver.start_date)
             driver.delete()
         self.redirect(champ_url(champ_id) + '#drivers')
+
+
+class NewsItemListHandler(webapp.RequestHandler):
+    def get(self):
+        self.response.out.write(template.render(
+            settings.admin_template_path('admin_news_list.html'), create_props(self.request, {
+                'title': 'Admin Console - News Item List',
+                'news_items': models.NewsItem.all().order('date'),
+            })))
+
+
+class AddNewsItemHandler(AdminFormHandler):
+    def render_news_item_form(self, form):
+        super(AddNewsItemHandler, self).render_form(form, 'admin_generic_add.html', 'Add News Item', 'news/')
+
+    def get(self):
+        self.render_news_item_form(admin_forms.NewsItemForm())
+
+    def post(self):
+        form = admin_forms.NewsItemForm(self.request.POST)
+        if form.is_valid():
+            form.save()
+            self.redirect(news_url())
+        else:
+            self.render_news_item_form(form)
+
+
+class EditNewsItemHandler(AdminFormHandler):
+    def render_news_item_form(self, form):
+        super(EditNewsItemHandler, self).render_form(form, 'admin_generic_edit.html', 'Edit News Item', 'news/')
+
+    def get(self, news_item_id):
+        self.render_news_item_form(admin_forms.NewsItemForm(instance=models.NewsItem.get(news_item_id)))
+
+    def post(self, news_item_id):
+        form = admin_forms.NewsItemForm(self.request.POST, instance=models.NewsItem.get(news_item_id))
+        if form.is_valid():
+            form.save()
+            self.redirect(news_url())
+        else:
+            self.render_news_item_form(form)
+
+
+class DeleteNewsItemHandler(webapp.RequestHandler):
+    def get(self, news_item_id):
+        news_item = models.NewsItem.get(news_item_id)
+        self.response.out.write(template.render(
+            settings.admin_template_path('admin_generic_delete.html'), create_props(self.request, {
+                'title': 'Admin Console - Delete News Item',
+                'name': news_item.title if news_item.title else str(news_item.key()),
+                'cancel_url': news_url(str(news_item.key())),
+            })))
+
+    def post(self, news_item_id):
+        news_item = models.NewsItem.get(news_item_id)
+        if news_item:
+            news_item.delete()
+        self.redirect(news_url())

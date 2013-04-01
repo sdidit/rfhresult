@@ -481,16 +481,13 @@ class TeamMember(MyModel):
     end_date = db.DateProperty()
 
     @staticmethod
-    def team_changes(past_days):
-        today = time_util.today()
-        from_date = time_util.date_offset(today, -past_days)
-        joined = TeamMember.all().filter('start_date >', from_date).filter('start_date <=', today)
-        left = TeamMember.all().filter('end_date >', from_date).filter('end_date <=', today)
+    def team_changes(sdate, edate):
+        joined = TeamMember.all().filter('start_date >=', sdate).filter('start_date <=', edate)
+        left = TeamMember.all().filter('end_date >=', sdate).filter('end_date <=', edate)
 
         def make_result(m, join):
             return dict(joined=join, date=m.start_date if join else m.end_date, member=m.member, team=m.team)
         result = [make_result(m, True) for m in joined] + [make_result(m, False) for m in left]
-        result.sort(key=lambda m: m['date'], reverse=True)
         return result
 
     def get_member(self):
@@ -1404,6 +1401,17 @@ class ResultsCache(MyModel):
 
     def __unicode__(self):
         return u'%s,%s,%s' % (self.rally.name, self.flt, self.cls)
+
+
+class NewsItem(MyModel):
+    date = db.DateProperty()
+    title = db.StringProperty()
+    body = db.StringProperty(multiline=True)
+    link = db.LinkProperty()
+
+    @staticmethod
+    def latest(sdate, edate):
+        return NewsItem.all().filter('date >=', sdate).filter('date <=', edate)
 
 
 def get_rank_by_stage(rbr_name, car=None, limit=25):

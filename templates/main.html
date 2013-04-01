@@ -8,11 +8,10 @@
 
   {% if news %}
     <h2>News</h2>
-    <ul>
     {% for n in news %}
-      <li>{{ n.date }}: {{ n.member.name }} {% if n.joined %}joined{% else %}left{% endif %} {{ n.team.name }}.</li>
+      <h3>{{ n.date_str }}{% if n.title %}: {% if n.link %}<a href="{{ n.link }}">{% endif %}{{ n.title }}{% if n.link %}</a>{% endif %}{% endif %}</h3>
+      {{ n.body|linebreaks }}
     {% endfor %}
-    </ul>
   {% endif %}
   <h2>Rallies in progress</h2>
   {% if in_progress|length %}
