@@ -184,7 +184,7 @@ def parse_plugin_ids(ids):
     return [pid.strip(',;/|-+_') for pid in ids.split()]
 
 
-def collect_news(past_days=28, max_items=5):
+def collect_news(past_days=100, max_items=5):
     def make_team_change_body(t):
         return u'{} {} {}'.format(t['member'].name, u'joined' if t['joined'] else u'left', t['team'].name)
 

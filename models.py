@@ -115,12 +115,12 @@ class ChallengePointsSystem(PointsSystem):
     def points(self, pos):
         return self._points(pos, self.p, 0)
 
+
 class MDO2013PointsSystem(PointsSystem):
     p = [25, 22, 20, 18] + range(16, 0, -1)
 
     def points(self, pos):
         return self._points(pos, self.p, 0)
-
 
 
 PointsSystemMap = {
@@ -405,6 +405,10 @@ class MyModel(db.Model):
 class ResultManager(MyModel):
     user = db.UserProperty(required=True)
 
+    @classmethod
+    def is_current_user_result_manager(cls):
+        return False  # cls.all().filter('user', users.get_current_user()).get() is not None
+
     def __unicode__(self):
         return self.user
 
@@ -480,10 +484,10 @@ class TeamMember(MyModel):
     start_date = db.DateProperty()
     end_date = db.DateProperty()
 
-    @staticmethod
-    def team_changes(sdate, edate):
-        joined = TeamMember.all().filter('start_date >=', sdate).filter('start_date <=', edate)
-        left = TeamMember.all().filter('end_date >=', sdate).filter('end_date <=', edate)
+    @classmethod
+    def team_changes(cls, sdate, edate):
+        joined = cls.all().filter('start_date >=', sdate).filter('start_date <=', edate)
+        left = cls.all().filter('end_date >=', sdate).filter('end_date <=', edate)
 
         def make_result(m, join):
             return dict(joined=join, date=m.start_date if join else m.end_date, member=m.member, team=m.team)
@@ -610,26 +614,29 @@ class Champ(MyModel):
         self.driver_cache = None
         self.result_class_dict = None
 
-    @staticmethod
-    def non_hidden_champs():
-        return filter(Champ.is_non_hidden, Champ.all().order('closed').order('name'))
+    @classmethod
+    def non_hidden_champs(cls):
+        return filter(cls.is_non_hidden, cls.all().order('closed').order('name'))
 
-    @staticmethod
-    def visible_champs():
-        return Champ.all().filter('visibility', 'Visible').order('closed').order('name')
+    @classmethod
+    def visible_champs(cls):
+        return cls.all().filter('visibility', 'Visible').order('closed').order('name')
 
-    @staticmethod
-    def rallies_to_be_imported(advance_days=3):
+    @classmethod
+    def rallies_to_be_imported(cls, advance_days=3):
         result = []
-        champs = Champ.all().filter('closed', False).filter('roadbook_publication_days >', 0)
+        champs = cls.all().filter('closed', False).filter('roadbook_publication_days >', 0)
         for champ in champs:
-            offset = champ.roadbook_publication_days + advance_days
-            today = time_util.today()
-            sdate = time_util.date_offset(today, offset)
-            rallies = champ.rally_set.filter('imported_roadbook', False)
-            rallies = rallies.filter('start_date >', today).filter('start_date <=', sdate)
-            result += [rally for rally in rallies]
+            result += champ._rallies_to_be_imported(advance_days)
         return result
+
+    def _rallies_to_be_imported(self, advance_days=3):
+        offset = self.roadbook_publication_days + advance_days
+        today = time_util.today()
+        sdate = time_util.date_offset(today, offset)
+        rallies = self.rally_set.filter('imported_roadbook', False)
+        rallies = rallies.filter('start_date >', today).filter('start_date <=', sdate)
+        return [rally for rally in rallies]
 
     def get_plugin_name(self):
         return '%s_%s' % (self.plugin, self.plugin_version)
@@ -896,31 +903,31 @@ class Rally(MyModel):
     imported_roadbook = db.BooleanProperty()
     imported_results = db.ListProperty(int)
 
-    @staticmethod
-    def rallies_in_progress(count=0):
+    @classmethod
+    def rallies_in_progress(cls, count=0):
         today = time_util.today()
         # cannot use two inequality tests in one query, so filter end date manually
-        rallies = Rally.all().filter('start_date <=', today).order('start_date')
+        rallies = cls.all().filter('start_date <=', today).order('start_date')
         rallies = filter(lambda r: today <= r.end_date, rallies)
-        rallies = filter(Rally.is_visible, rallies)
+        rallies = filter(cls.is_visible, rallies)
         return rallies[:count] if count > 0 else rallies
 
-    @staticmethod
-    def rallies_in_future(count=0):
-        rallies = Rally.all().filter('start_date >', time_util.today()).order('start_date')
-        rallies = filter(Rally.is_visible, rallies)
+    @classmethod
+    def rallies_in_future(cls, count=0):
+        rallies = cls.all().filter('start_date >', time_util.today()).order('start_date')
+        rallies = filter(cls.is_visible, rallies)
         return rallies[:count] if count > 0 else rallies
 
-    @staticmethod
-    def rallies_in_progress_or_future(count=0):
-        rallies = Rally.all().filter('end_date >=', time_util.today()).order('end_date')
-        rallies = filter(Rally.is_visible, rallies)
+    @classmethod
+    def rallies_in_progress_or_future(cls, count=0):
+        rallies = cls.all().filter('end_date >=', time_util.today()).order('end_date')
+        rallies = filter(cls.is_visible, rallies)
         return rallies[:count] if count > 0 else rallies
 
-    @staticmethod
-    def rallies_in_past(count=0):
-        rallies = Rally.all().filter('end_date <', time_util.today()).order('-end_date')
-        rallies = filter(Rally.is_visible_for_results, rallies)
+    @classmethod
+    def rallies_in_past(cls, count=0):
+        rallies = cls.all().filter('end_date <', time_util.today()).order('-end_date')
+        rallies = filter(cls.is_visible_for_results, rallies)
         return rallies[:count] if count > 0 else rallies
 
     def get_plugin_name(self):
@@ -1244,6 +1251,21 @@ class Stage(MyModel):
     tyre_change = db.BooleanProperty(default=False)
     time_of_day = db.StringProperty()
 
+    @classmethod
+    def get_rank_by_stage(cls, rbr_name, car=None, limit=25):
+        stages = cls.all().filter('rbr_name', rbr_name)
+        results = []
+        for stage in stages:
+            results += stage.results(car, limit)
+        if len(results):
+            results = map(RawResult.get_result2, results)
+            results.sort()
+            results = results[:limit]
+            first = results[0]
+            ps = PointsSystemMap['Empty']
+            reduce(lambda prev, result: result.calc_points(first, prev, ps), results, first)
+        return results
+
     def fixed_car(self):
         return self.rally.champ.fixed_car
 
@@ -1409,35 +1431,16 @@ class NewsItem(MyModel):
     body = db.StringProperty(multiline=True)
     link = db.LinkProperty()
 
-    @staticmethod
-    def latest(sdate, edate):
-        return NewsItem.all().filter('date >=', sdate).filter('date <=', edate)
-
-
-def get_rank_by_stage(rbr_name, car=None, limit=25):
-    stages = Stage.all().filter('rbr_name', rbr_name)
-    results = []
-    for stage in stages:
-        results += stage.results(car, limit)
-    if len(results):
-        results = map(RawResult.get_result2, results)
-        results.sort()
-        results = results[:limit]
-        first = results[0]
-        ps = PointsSystemMap['Empty']
-        reduce(lambda prev, result: result.calc_points(first, prev, ps), results, first)
-    return results
-
-
-def is_current_user_result_manager():
-    return False  # ResultManager.all().filter('user', users.get_current_user()).get() is not None
+    @classmethod
+    def latest(cls, sdate, edate):
+        return cls.all().filter('date >=', sdate).filter('date <=', edate)
 
 
 def base_props(request):
     return {
         'user': users.get_current_user(),
         'admin': users.is_current_user_admin(),
-        'result_manager': is_current_user_result_manager(),
+        'result_manager': ResultManager.is_current_user_result_manager(),
         'login_url': users.create_login_url(request.uri),
         'logout_url': users.create_logout_url(request.uri),
         'now': time_util.now_str(),
