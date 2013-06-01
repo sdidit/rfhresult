@@ -6,13 +6,9 @@
     Welcome to the mijnrally.nl Rally Center.
   </p>
 
-  {% if news %}
-    <h2>News</h2>
-    {% for n in news %}
-      <h3>{{ n.date_str }}{% if n.title %}: {% if n.link %}<a href="{{ n.link }}">{% endif %}{{ n.title }}{% if n.link %}</a>{% endif %}{% endif %}</h3>
-      {{ n.body|linebreaks }}
-    {% endfor %}
-  {% endif %}
+  <table class="main">
+  <tr>
+  <td class="main">
   <h2>Rallies in progress</h2>
   {% if in_progress|length %}
     {% for rally in in_progress %}
@@ -35,14 +31,13 @@
   {% else %}
     <p>No rallies in progress.</p>
   {% endif %}
-  <hr/>
 
   {% if past|length %}
     <h2>Past rallies</h2>
     {% for rally in past %}
-      <h3>{{ rally.period_str }} {{ rally.name }},
-        {% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }}
-        stages</h3>
+      <h3>{{ rally.name }}</h3>
+      {{ rally.period_str }}
+      <p>{% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</p>
       {% if rally.winner %}
         <p>Winner: {{ rally.winner }}</p>
       {% endif %}
@@ -59,15 +54,26 @@
         </a>
       </p>
     {% endfor %}
-    <hr/>
   {% endif %}
+  </td>
 
+  <td class="main">
+  {% if news %}
+    <h2>News</h2>
+    {% for n in news %}
+      <h3>{{ n.date_str }}{% if n.title %}: {% if n.link %}<a href="{{ n.link }}">{% endif %}{{ n.title }}{% if n.link %}</a>{% endif %}{% endif %}</h3>
+      {{ n.body|linebreaks }}
+    {% endfor %}
+  {% endif %}
+  </td>
+
+  <td class="main">
   <h2>Upcoming rallies</h2>
   {% if future|length %}
     {% for rally in future %}
-      <h3>{{ rally.period_str }} {{ rally.name }},
-        {% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }}
-        stages</h3>
+      <h3>{{ rally.name }}</h3>
+      {{ rally.period_str }}
+      <p>{% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</p>
       <p>
         <a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name }}</a> hosted on {{ rally.champ.plugin }}.
       </p>
@@ -84,6 +90,8 @@
   {% else %}
     <p>No upcoming rallies.</p>
   {% endif %}
-  <hr/>
+  </td>
+  </tr>
+  </table>
 
 {% endblock %}

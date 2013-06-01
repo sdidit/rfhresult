@@ -3,6 +3,10 @@
 {% block champ_sub %}
   {{ block.super }}
 
+  <table class="main">
+  <tr>
+  <td class="roadbook">
+
   <h2 xmlns="http://www.w3.org/1999/html">
     {{ rally.name }} roadbook
   </h2>
@@ -29,7 +33,14 @@
   {% if rally.image_data %}
     <p><img class="flyer" src="/rally/{{ rally.key }}/image/" alt="flyer"/></p>
   {% endif %}
+
+  {% if not rally.is_roadbook_available %}
+    <p>Roadbook will be published on {{ rally.roadbook_publish_date_str }}.</p>
+  {% endif %}
+  </td>
+
   {% if rally.is_roadbook_available %}
+  <td class="roadbook">
     <table class="stages">
       {% if rally.champ.team_cup %}
         <tr class="rowl">
@@ -96,7 +107,8 @@
         <td colspan=8>Publication of the Final Official Classification</td>
       </tr>
     </table>
-  {% else %}
-    Roadbook will be published on {{ rally.roadbook_publish_date_str }}.
+  </td>
   {% endif %}
+</tr>
+</table>
 {% endblock %}

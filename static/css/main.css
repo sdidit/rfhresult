@@ -62,6 +62,27 @@ tr.rowl td {
     color: #f66;
 }
 
+table.main {
+    background: #000;
+    border: none;
+    width: 100%;
+    padding: 20px;
+}
+
+table.main td.main {
+    border: 1px #333 solid;
+    color: #fff;
+}
+
+table.main td.main h3 {
+    background: #444;
+}
+
+table.main td.roadbook {
+    border: none;
+    color: #fff;
+}
+
 table.champ a {
     color: #330;
 }
