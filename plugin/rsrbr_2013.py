@@ -398,8 +398,8 @@ def parse_roadbook(html, name):
     def convert_stage(e):
         columns = [i.text_content().strip(u' \xa0') for i in e]
         it = iter(columns)
-        it.next() # skip nr
-        it.next() # skip country
+        it.next()  # skip nr
+        it.next()  # skip country
         rbr_stage_name = it.next()
         mod = it.next()
         length = it.next()
