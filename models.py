@@ -7,7 +7,7 @@ import zlib
 from google.appengine.ext import db
 from google.appengine.api import users
 from google.appengine.api import images
-from django.conf import settings
+import settings
 
 import time_util
 import tools
