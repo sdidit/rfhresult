@@ -459,8 +459,9 @@ def roadbook(name):
     roadbook = None
     if name:
         try:
-            content = urllib2.urlopen(roadbook_url + '?rallye=' + urllib.quote(name)).read()
-            roadbook = parse_roadbook(content, name)
+            result = fetch(roadbook_url, 'rallye=' + urllib.quote(name))
+            if result.status_code == 200:
+                roadbook = parse_roadbook(result.content, name)
         except:
             logging.exception('Could not get roadbook')
     return roadbook

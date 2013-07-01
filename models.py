@@ -635,7 +635,7 @@ class Champ(MyModel):
         today = time_util.today()
         sdate = time_util.date_offset(today, offset)
         rallies = self.rally_set.filter('imported_roadbook', False)
-        rallies = rallies.filter('start_date >', today).filter('start_date <=', sdate)
+        rallies = rallies.filter('start_date >=', today).filter('start_date <=', sdate)
         return [rally for rally in rallies]
 
     def get_plugin_name(self):

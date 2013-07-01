@@ -126,7 +126,7 @@ class CheckRacesHandler(webapp.RequestHandler):
 
 
 class ImportRalliesHandler(webapp.RequestHandler):
-    def get(selfself):
+    def get(self):
         context.import_rallies()
 
 ##class ResultManagerListHandler(webapp.RequestHandler):
