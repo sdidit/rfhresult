@@ -106,7 +106,12 @@ def import_rally_csv(champ, f):
 
 
 def roadbook_names():
-    return plugin.rsrbr_2013.roadbook_names()
+    key = 'roadbook_names'
+    value = memcache.get(key)
+    if value is None:
+        value = plugin.rsrbr_2013.roadbook_names()
+        memcache.add(key, value, time_util.SECS_IN_HOUR)
+    return value
 
 
 def get_roadbook(rally):
