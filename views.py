@@ -113,7 +113,7 @@ class LoginHandler(webapp.RequestHandler):
 class MainHandler(webapp.RequestHandler):
     def get(self):
         past_rallies = models.Rally.rallies_in_past(2)
-        news = context.collect_news()
+        news = context.collect_news(365)
         for n in news:
             n['date_str'] = time_util.format_date(n['date'])
         for rally in past_rallies:
