@@ -11,6 +11,9 @@ ROOT = os.path.dirname(__file__)
 STATIC_ROOT = os.path.join(ROOT, 'static')
 TEMPLATE_ROOT = os.path.join(ROOT, 'templates')
 
+# 10 years...
+MAX_AGE_NEWS = 10 * 365
+
 
 def template_path(tmpl):
     return os.path.join(TEMPLATE_ROOT, tmpl)

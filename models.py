@@ -1435,6 +1435,8 @@ class NewsItem(MyModel):
     def latest(cls, sdate, edate):
         return cls.all().filter('date >=', sdate).filter('date <=', edate)
 
+    def make_entry(self):
+        return {'date': self.date, 'link': self.link, 'title': self.title, 'body': self.body}
 
 def base_props(request):
     return {

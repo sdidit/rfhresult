@@ -198,7 +198,7 @@ def collect_news(past_days=100, max_items=5):
     team_changes = models.TeamMember.team_changes(from_date, today)
     news = [{'date': t['date'], 'body': make_team_change_body(t)} for t in team_changes]
     items = models.NewsItem.latest(from_date, today)
-    news += [{'date': item.date, 'link': item.link, 'title': item.title, 'body': item.body} for item in items]
+    news += map(models.NewsItem.make_entry, items)
     news.sort(key=lambda m: m['date'], reverse=True)
     if max_items > 0:
         news = news[:max_items]
