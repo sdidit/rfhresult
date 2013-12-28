@@ -106,7 +106,12 @@ def import_rally_csv(champ, f):
 
 
 def roadbook_names():
-    return plugin.rsrbr_2013.roadbook_names()
+    key = 'roadbook_names'
+    value = memcache.get(key)
+    if value is None:
+        value = plugin.rsrbr_2013.roadbook_names()
+        memcache.add(key, value, time_util.SECS_IN_HOUR)
+    return value
 
 
 def get_roadbook(rally):
@@ -182,6 +187,22 @@ def reimport_overall_results(rally):
 
 def parse_plugin_ids(ids):
     return [pid.strip(',;/|-+_') for pid in ids.split()]
+
+
+def collect_news(past_days=100, max_items=5):
+    def make_team_change_body(t):
+        return u'{} {} {}'.format(t['member'].name, u'joined' if t['joined'] else u'left', t['team'].name)
+
+    today = time_util.today()
+    from_date = time_util.date_offset(today, -past_days)
+    team_changes = models.TeamMember.team_changes(from_date, today)
+    news = [{'date': t['date'], 'body': make_team_change_body(t)} for t in team_changes]
+    items = models.NewsItem.latest(from_date, today)
+    news += map(models.NewsItem.make_entry, items)
+    news.sort(key=lambda m: m['date'], reverse=True)
+    if max_items > 0:
+        news = news[:max_items]
+    return news
 
 
 class Context(object):
@@ -600,4 +621,3 @@ class Context(object):
 
     def _process_results(self, raw_results):
         return self.rally.process_results(raw_results, self.flt, self.cls)
-

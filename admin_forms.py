@@ -152,3 +152,10 @@ class StageForm(djangoforms.ModelForm):
     class Meta:
         model = models.Stage
         exclude = ['nr', 'rally']
+
+
+class NewsItemForm(djangoforms.ModelForm):
+    class Meta:
+        model = models.NewsItem
+
+

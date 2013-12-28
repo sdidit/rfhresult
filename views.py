@@ -3,6 +3,7 @@ from google.appengine.ext.webapp import template
 from google.appengine.api import users
 from google.appengine.api import xmpp
 from google.appengine.runtime import DeadlineExceededError
+from context import Context
 import settings
 import models
 #import forms
@@ -56,21 +57,26 @@ def make_context(request, champ=None, rally=None):
             ss = 0
     else:
         ss = 0
-    return context.Context(champ, rally, ss, cls, flt)
+    return Context(champ, rally, ss, cls, flt)
 
 
 def write_xml(response, root_tag, title, entries_tag, entries, entry_tag, value_tags):
     response.headers['Content-Type'] = 'text/xml'
     out = response.out
     out.write('<?xml version="1.0" encoding="UTF-8" ?>\n')
-    out.write('<' + root_tag + ' name="' + title + '">\n')
-    out.write('  <' + entries_tag + '>\n')
+    out.write('<' + root_tag)
+    if title:
+        out.write(' name="' + title + '"')
+    out.write('>\n')
+    if entries_tag:
+        out.write('  <' + entries_tag + '>\n')
     for entry in entries:
         out.write('    <' + entry_tag + '>\n')
         for value_tag in value_tags:
             out.write('      <' + value_tag + '>' + entry[value_tag] + '</' + value_tag + '>\n')
         out.write('    </' + entry_tag + '>\n')
-    out.write('  </' + entries_tag + '>\n')
+    if entries_tag:
+        out.write('  </' + entries_tag + '>\n')
     out.write('</' + root_tag + '>\n')
 
 
@@ -106,9 +112,22 @@ class LoginHandler(webapp.RequestHandler):
 
 class MainHandler(webapp.RequestHandler):
     def get(self):
+        past_rallies = models.Rally.rallies_in_past(2)
+        news = context.collect_news(settings.MAX_AGE_NEWS)
+        for n in news:
+            n['date_str'] = time_util.format_date(n['date'])
+        for rally in past_rallies:
+            if rally.are_results_imported():
+                ctx = Context(rally.champ, rally, flt=1)
+                results = ctx.cached_results()
+                if results:
+                    first = results[0]
+                    rally.winner = first.member_name or first.name
         self.response.out.write(template.render(settings.template_path('main.html'), create_props(self.request, None, {
             'title': 'mijnrally.nl Rally Center',
+            'news': news,
             'in_progress': models.Rally.rallies_in_progress(),
+            'past': past_rallies,
             'future': models.Rally.rallies_in_future(3),
         })))
 
@@ -189,7 +208,7 @@ class StageRankHandler(webapp.RequestHandler):
                 car = stage.fixed_car()
             except:
                 rbr_name = unquote(stage_id)
-            rank = models.get_rank_by_stage(rbr_name, car)
+            rank = models.Stage.get_rank_by_stage(rbr_name, car)
             ctx = make_context(self.request)
             title = 'Fastest stage times for ' + rbr_name
             if car:
@@ -446,6 +465,16 @@ class CSVRallyResultsHandler(webapp.RequestHandler):
         write_csv(self.response, None, None, results)
 
 
+class XMLChampListHandler(webapp.RequestHandler):
+    def get(self):
+        def xml(champ):
+            return {'id': str(champ.key()), 'name': unicode(champ)}
+
+        champs = [xml(champ) for champ in models.Champ.non_hidden_champs()]
+        tags = ('id', 'name')
+        write_xml(self.response, 'champs', None, None, champs, 'champ', tags)
+
+
 class XMLChampStandingsHandler(webapp.RequestHandler):
     # noinspection PyUnusedLocal
     def get(self, champ_id, name):
@@ -457,6 +486,9 @@ class XMLChampStandingsHandler(webapp.RequestHandler):
         except ValueError:
             num = 0
         standings = ctx.top_n_standings(num)
+        for s in standings:
+            if not s['member_name']:
+                s['member_name'] = s['name']
         tags = ('pos', 'name', 'member_name', 'team', 'country', 'points')
         write_xml(self.response, 'champ', unicode(champ), 'standings', standings, 'entry', tags)
 
