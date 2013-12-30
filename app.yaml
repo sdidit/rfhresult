@@ -1,4 +1,4 @@
-application: rfh-2013
+application: rfh-2014
 version: 1
 runtime: python27
 api_version: 1
@@ -55,6 +55,7 @@ skip_files: |
  (.*\.db)|
  (.*\.sql3)|
  (bulkloader.*)|
+ (.*\.less)|
  )$
 
 libraries:

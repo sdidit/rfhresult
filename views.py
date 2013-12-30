@@ -306,8 +306,8 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
             standings = ctx.top_n_standings(num)
             # until first race, show standings of last year
             if not standings and 'mdo' in champ.name.lower():
-                rally_id = 'aglzfnJmaDIwMTJyDAsSBUNoYW1wGNEPDA'
-                self.redirect("http://rfh2012.appspot.com/mijnrally/champ/%s/top/?filter=1&num=%d" % (rally_id, num))
+                champ_id = 'agpzfnJmaC0yMDEzcgwLEgVDaGFtcBjRDww'
+                self.redirect("http://rfh-2013.appspot.com/mijnrally/champ/%s/top/?filter=1&num=%d" % (champ_id, num))
             else:
                 self.response.out.write(template.render(
                     settings.template_path('mijnrally_champ_top_standings.html'), create_props(self.request, ctx, {
@@ -401,7 +401,7 @@ class RallyTopResultsHandler(webapp.RequestHandler):
                 rally = rallies[0] if rallies else None
                 if not rally:
                     # before first rally show last rally of last year
-                    self.redirect('http://rfh2012.appspot.com/mijnrally/rally/results/top/?num=%d' % num)
+                    self.redirect('http://rfh-2013.appspot.com/mijnrally/rally/results/top/?num=%d' % num)
                     return
             if rally:
                 champ = rally.champ

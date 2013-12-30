@@ -8,6 +8,7 @@ import plugin.rsrbr_2010
 import plugin.rsrbr_2011
 import plugin.rsrbr_2012
 import plugin.rsrbr_2013
+import plugin.rsrbr_2014
 import plugin.rbrtm_2011
 import plugin.rsfhu_2012
 import models
@@ -21,6 +22,7 @@ PLUGINS = {
     'RSRBR_2011': plugin.rsrbr_2011,
     'RSRBR_2012': plugin.rsrbr_2012,
     'RSRBR_2013': plugin.rsrbr_2013,
+    'RSRBR_2014': plugin.rsrbr_2014,
     'RBRTM_2011': plugin.rbrtm_2011,
     'RSFHU_2012': plugin.rsfhu_2012
 }
@@ -109,7 +111,7 @@ def roadbook_names():
     key = 'roadbook_names'
     value = memcache.get(key)
     if value is None:
-        value = plugin.rsrbr_2013.roadbook_names()
+        value = plugin.rsrbr_2014.roadbook_names()
         memcache.add(key, value, time_util.SECS_IN_HOUR)
     return value
 
@@ -117,7 +119,7 @@ def roadbook_names():
 def get_roadbook(rally):
     if isinstance(rally, models.Rally):
         return rally.get_roadbook() if rally.is_roadbook_available() else None
-    return plugin.rsrbr_2013.roadbook(rally)
+    return plugin.rsrbr_2014.roadbook(rally)
 
 
 def csv_roadbook(rally):
@@ -159,7 +161,7 @@ def perform_race_checks(sender, mail_body):
         sender: email address of sender
         mail_body: will be formatted with (member name, rally name, url to plugin site)
     """
-    race_checks = plugin.rsrbr_2013.race_checks()
+    race_checks = plugin.rsrbr_2014.race_checks()
     url, checks = race_checks
     #testing: checks.append(('Hellendoorn', ['1972']))
     if checks:
