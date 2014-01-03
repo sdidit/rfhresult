@@ -169,6 +169,26 @@ class MemberListHandler(webapp.RequestHandler):
             })))
 
 
+class ImportMembersHandler(AdminFormHandler):
+    def post(self):
+        members_csv = self.request.POST.get('members')
+        if members_csv:
+            for m in members_csv.splitlines():
+                columns = m.split(u'\t')
+                if len(columns) >= 3:
+                    member = models.Member.all().filter('name =', columns[0]).get()
+                    if not member:
+                        member = models.Member(name=columns[0])
+                    if columns[1] and columns[1] != 'None':
+                        member.email_address = columns[1]
+                    if columns[2] and columns[2] != 'None':
+                        member.rsrbr_id = columns[2]
+                    if len(columns) >= 4 and columns[3] and columns[3] != 'None':
+                        member.country = columns[3]
+                    member.put()
+        self.redirect(member_url())
+
+
 class AddMemberHandler(AdminFormHandler):
     def render_member_form(self, form):
         super(AddMemberHandler, self).render_form(form, 'admin_generic_add.html', 'Add Member', 'member/')

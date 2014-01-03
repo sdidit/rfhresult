@@ -23,4 +23,18 @@
     {% endfor %}
   </table>
   <p><input type="button" value="Add member" onclick="self.location='add/'"/></p>
+
+  <p>
+  To import members, copy/paste a tab separated list of members with the following columns:
+  <ol>
+    <li>Name</li>
+    <li>Email</li>
+    <li>Default RSRBR id</li>
+    <li>Country code, default is "nl"</li>
+  </ol>
+  </p>
+  <form action="import/" method="post">
+    <textarea id="id_members" rows="20" cols="80" name="members"></textarea>
+    <p><input type="submit" value="Import"/></p>
+  </form>
 {% endblock %}

@@ -14,6 +14,7 @@ app = webapp2.WSGIApplication(
         # ('/admin/manager/add/', admin_views.AddResultManagerHandler),
         # ('/admin/manager/(.*)/delete/', admin_views.DeleteResultManagerHandler),
         ('/admin/member/', admin_views.MemberListHandler),
+        ('/admin/member/import/', admin_views.ImportMembersHandler),
         ('/admin/member/add/', admin_views.AddMemberHandler),
         ('/admin/member/(.*)/delete/', admin_views.DeleteMemberHandler),
         ('/admin/member/(.*)/', admin_views.EditMemberHandler),
