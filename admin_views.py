@@ -6,6 +6,8 @@ import settings
 import models
 import admin_forms
 import context
+import time_util
+
 
 ADMIN_URL = '/admin/'
 
@@ -584,6 +586,39 @@ class ImportFileRallyHandler(webapp.RequestHandler):
             self.redirect(rally_url(str(rally.key())))
         else:
             self.redirect(champ_url(champ_id) + '#rallies')
+
+
+class ImportChampRallyHandler(webapp.RequestHandler):
+    def post(self, champ_id):
+        rallies_csv = self.request.POST.get('rallies')
+        if rallies_csv:
+            year = time_util.today().year
+            champ = models.Champ.get(champ_id)
+            rally = None
+            stages = []
+            for line in rallies_csv.splitlines():
+                columns = line.split(u'|')
+                if len(columns) > 0 and columns[0]:
+                    if rally is None:
+                        rally = models.Rally.all().filter('import_name =', columns[0]).get()
+                        week = int(columns[1])
+                        sdate, edate = time_util.week_boundaries(year, week)
+                        if not rally:
+                            rally = models.Rally(champ=champ,
+                                                 name=columns[0],
+                                                 import_name=columns[0],
+                                                 start_date=sdate,
+                                                 end_date=edate)
+                    elif columns[0] == 'End':
+                        if rally and stages:
+                            rally.stage_count = len(stages)
+                            rally.leg_count = int(stages[rally.stage_count - 1][0])
+                            rally.put()
+                        rally = None
+                        stages = []
+                    else:
+                        stages.append(line)
+        self.redirect(champ_url(champ_id) + '#rallies')
 
 
 class ImportRallyHandler(webapp.RequestHandler):

@@ -47,6 +47,7 @@ app = webapp2.WSGIApplication(
         ('/admin/rally/(.*)/', admin_views.EditRallyHandler),
         ('/admin/champ/', admin_views.ChampListHandler),
         ('/admin/champ/add/', admin_views.AddChampHandler),
+        ('/admin/champ/(.*)/import/', admin_views.ImportChampRallyHandler),
         ('/admin/champ/(.*)/rally/add/', admin_views.AddRallyHandler),
         ('/admin/champ/(.*)/rally/import/', admin_views.ImportRallyHandler),
         ('/admin/champ/(.*)/rally/import_file/', admin_views.ImportFileRallyHandler),

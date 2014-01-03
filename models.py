@@ -15,8 +15,8 @@ import charts
 
 
 ALL_CLASSES = (
-    'A8W-12', 'A8W-11', 'A8W', 'A8', 'S2000', 'R3', 'A7', 'R2', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1', 'GT', 'VH',
-    'Group_H', 'Group_B')
+    'A8W-13', 'A8W-12', 'A8W-11', 'A8W', 'A8', 'S2000', 'RRC', 'R3', 'A7', 'R2', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1',
+    'GT', 'VH', 'Group_H', 'Group_B')
 
 CLASS_FACTORS = {}  # 'A8': 0.75, 'A7': 0.9, 'S2': 0.9, 'N4': 0.9}
 

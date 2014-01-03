@@ -58,6 +58,14 @@
     <p><input type="submit" value="Import"></p>
   </form>
 
+  <p>
+  Or import all rallies: Copy/paste a pipe separated list of rallies, exported by the roadbook tool:
+  </p>
+  <form action="import/" method="post">
+    <textarea id="id_rallies" rows="12" cols="60" name="rallies"></textarea>
+    <p><input type="submit" value="Import rallies"/></p>
+  </form>
+
   <p><input type="button" value="Flush results cache" onclick="self.location='_flushcache/'"/></p>
 
   <h2 id="blacklisted_drivers">Blacklisted Drivers</h2>
