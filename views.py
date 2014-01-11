@@ -306,9 +306,9 @@ class ChampStandingsHandler(webapp.RequestHandler):
 
 
 class ChampTopStandingsHandler(webapp.RequestHandler):
-    def get(self, obj_id):
+    def get(self, champ_id):
         try:
-            champ = models.Champ.get(obj_id)
+            champ = models.Champ.get(champ_id)
             ctx = make_context(self.request, champ)
             ctx.flt = 1
             ctx.cls = None
@@ -319,7 +319,7 @@ class ChampTopStandingsHandler(webapp.RequestHandler):
                 num = 0
             standings = ctx.top_n_standings(num)
             # until first race, show standings of last year
-            if not standings and 'mdo' in champ.name.lower():
+            if not standings and champ_id == 'agpzfnJmaC0yMDE0chILEgVDaGFtcBiAgICAgOTRCgw':
                 champ_id = 'agpzfnJmaC0yMDEzcgwLEgVDaGFtcBjRDww'
                 self.redirect("http://rfh-2013.appspot.com/mijnrally/champ/%s/top/?filter=1&num=%d" % (champ_id, num))
             else:
