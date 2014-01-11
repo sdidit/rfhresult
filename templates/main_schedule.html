@@ -6,6 +6,8 @@
     <tr>
       <th>Date</th>
       <th>Rally</th>
+      <th>Legs</th>
+      <th>Stages</th>
       <th>Championship</th>
     </tr>
     {% for rally in rallies %}
@@ -18,6 +20,8 @@
             <a href="/rally/{{ rally.key }}/?class={{ class|urlencode }}&amp;filter={{ filter }}">{{ rally.name }}</a>
           {% endif %}
         </td>
+        <td>{{ rally.leg_count }}</td>
+        <td>{{ rally.stage_count }}</td>
         <td><a href="/champ/{{ rally.champ.key }}/results/?filter=1">{{ rally.champ.name }}</a></td>
       </tr>
     {% endfor %}

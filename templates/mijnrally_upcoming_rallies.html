@@ -4,7 +4,8 @@
   {% if rallies|length %}
     {% for rally in rallies %}
       {% if rally.image_data %}
-        <h4>{{ rally.period_short_str }} {{ rally.name }}</h4>
+{#        <h4>{{ rally.period_short_str }} {{ rally.name }}</h4>#}
+        <br>
         <a target="_blank" href="/rally/{{ rally.key }}/">
             <img src="/rally/{{ rally.key }}/image/" alt="{{ rally.name }}" {% if width %}width="{{ width }}"{% endif %}/>
             <br>
