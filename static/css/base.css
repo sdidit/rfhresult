@@ -94,6 +94,15 @@ table.empty td {
     vertical-align: top;
 }
 
+#time {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: 100%;
+    text-align: right;
+    vertical-align: top;
+}
+
 #topnav {
     position: relative;
     top: 2px;

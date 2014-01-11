@@ -83,6 +83,10 @@ table.main td.roadbook {
     color: #fff;
 }
 
+table.schedule a {
+    color: #330;
+}
+
 table.champ a {
     color: #330;
 }

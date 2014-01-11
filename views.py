@@ -132,6 +132,20 @@ class MainHandler(webapp.RequestHandler):
         })))
 
 
+class ScheduleHandler(webapp.RequestHandler):
+    def get(self):
+        rallies = []
+        champs = models.Champ.non_hidden_champs()
+        for champ in champs:
+            rallies.extend(champ.rally_set)
+        rallies.sort(key=lambda r: r.start_date)
+        self.response.out.write(template.render(settings.template_path('main_schedule.html'), create_props(self.request, None, {
+            'title': 'Schedule',
+            'rallies': rallies,
+        })))
+
+
+
 class UpcomingRalliesHandler(webapp.RequestHandler):
     def get(self):
         num = self.request.get('num')
