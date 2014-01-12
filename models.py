@@ -595,6 +595,7 @@ class Champ(MyModel):
     fixed_car = db.StringProperty()
     relevant_rally_count = db.IntegerProperty()
     registered_drivers_only = db.BooleanProperty(default=True)
+    driver_nations = MyStringListProperty()
     team_cup = db.ReferenceProperty(TeamCup)
     roadbook_publication_days = db.IntegerProperty(default=DEFAULT_ROADBOOK_PUBLICATION_DAYS)
     weather_forecast_days = db.IntegerProperty(default=DEFAULT_WEATHER_FORECAST_DAYS)
@@ -603,7 +604,6 @@ class Champ(MyModel):
     visibility = db.StringProperty(required=True, choices=ALL_CHAMP_VISIBILITIES, default='Visible')
     closed = db.BooleanProperty(default=False)
     minimum_drivers_for_full_points = db.IntegerProperty(default=0)
-    #points = db.ListProperty(int)
     bonus_for_start = db.IntegerProperty()
     bonus_for_finish = db.IntegerProperty()
     bonus_for_most_wins = db.IntegerProperty()
@@ -663,6 +663,9 @@ class Champ(MyModel):
 
     def is_non_hidden(self):
         return self.visibility != 'Hidden'
+
+    def is_show_filter(self):
+        return not self.registered_drivers_only and not self.driver_nations
 
     def has_any_bonus(self):
         return self.bonus_for_start or self.bonus_for_finish or self.bonus_for_most_wins
@@ -748,7 +751,7 @@ class Champ(MyModel):
         # result filtering is always done, also on imported results stored in the database
 
         results = self.filter_results_on_car_class(results, cls)
-        if flt:
+        if flt and self.is_show_filter():
             results = self.filter_results_on_registered_drivers(results, date)
         results = self.filter_results_on_blacklisted_drivers(results)
 
@@ -775,6 +778,10 @@ class Champ(MyModel):
         plugin_ids = self.participant_plugin_ids(date)
         return filter(lambda result: result.plugin_id in plugin_ids, results)
 
+    def filter_results_on_driver_nations(self, results):
+        nations = set(str(nation) for nation in self.driver_nations)
+        return filter(lambda result: result.country in nations, results)
+
     def filter_results_on_blacklisted_drivers(self, results):
         blacklist = self.blacklisted_plugin_ids()
         if blacklist:
@@ -784,6 +791,8 @@ class Champ(MyModel):
     def prepare_results_for_import(self, results, rally):
         if self.registered_drivers_only:
             results = self.filter_results_on_registered_drivers(results, rally.end_date)
+        if self.driver_nations:
+            results = self.filter_results_on_driver_nations(results)
         return results
 
     def _get_standings_cache(self, cls, flt):

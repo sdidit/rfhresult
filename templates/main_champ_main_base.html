@@ -2,7 +2,7 @@
 
 {% block champ_sub %}
 
-  {% if not champ.registered_drivers_only %}
+  {% if champ.is_show_filter %}
     <p class="navfilter">
       <strong>filter</strong>:
       {% for flt in filters %}

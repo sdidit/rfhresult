@@ -242,7 +242,7 @@ class Context(object):
         return self.stage == 0
 
     def is_filtered(self):
-        return self.flt != 0 or self.champ is not None and self.champ.registered_drivers_only
+        return self.flt != 0 or self.champ is not None and not self.champ.is_show_filter()
 
     def is_all_classes(self):
         return not self.cls
