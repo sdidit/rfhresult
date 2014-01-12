@@ -176,7 +176,8 @@ def perform_race_checks(sender, mail_body):
                         mail.send_mail(sender=sender,
                                        to="%s <%s>" % (member.name, member.email_address),
                                        subject="Replays opsturen voor %s" % rally,
-                                       body=mail_body % (member.name, rally.name, url))
+                                       body=mail_body % (member.name, rally.name, url),
+                                       bcc=sender)
 
 
 def reimport_overall_results(rally):
