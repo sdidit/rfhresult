@@ -7,6 +7,29 @@ body {
     background-color: #000;
 }
 
+table.schedule a {
+    color: #cc8;
+}
+
+table.schedule td.past {
+    color: #888;
+}
+
+table.schedule td.current {
+    color: #fdb;
+}
+
+table.schedule td.future {
+    color: #dfb;
+}
+
+.row1 {
+    background-color: #111;
+}
+
+.row2 {
+    background-color: #333;
+}
 table td {
     border: none;
     vertical-align: top;

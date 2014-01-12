@@ -12,7 +12,9 @@
     </tr>
     {% for rally in rallies %}
       <tr class="{% cycle 'row1' 'row2' %}">
-        <td>{{ rally.period_str }}</td>
+        <td class="{% if rally.is_finished %}past{% else %}{% if rally.is_in_progress %}current{% else %}future{% endif %}{% endif %}">
+          {{ rally.period_str }}
+        </td>
         <td>
           {% if rally.is_finished %}
             <a href="/rally/{{ rally.key }}/results/?class={{ class|urlencode }}&amp;filter={{ filter }}">{{ rally.name }}</a>

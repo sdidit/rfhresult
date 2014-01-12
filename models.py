@@ -930,6 +930,11 @@ class Rally(MyModel):
         rallies = filter(cls.is_visible_for_results, rallies)
         return rallies[:count] if count > 0 else rallies
 
+    @classmethod
+    def all_rallies_sortby_date(cls):
+        rallies = cls.all().order('start_date').order('name')
+        return filter(cls.is_visible, rallies)
+
     def get_plugin_name(self):
         return self.champ.get_plugin_name()
 

@@ -29,11 +29,12 @@ app = webapp2.WSGIApplication(
         ('/schedule/', views.ScheduleHandler),
         ('/tools/', views.ToolsHandler),
         ('/tools/roadbook/csv/', views.ToolsRoadbookCSVHandler),
-        ('/mijnrally/upcoming/', views.UpcomingRalliesHandler),
-        ('/mijnrally/rally/results/top/', views.RallyTopResultsHandler),
-        ('/mijnrally/rally/(.*)/results/top/', views.RallyTopResultsHandler),
-        ('/mijnrally/champ/(.*)/top/', views.ChampTopStandingsHandler),
-        ('/mijnrally/teamcup/top/', views.TeamCupTopStandingsHandler),
+        ('/mijnrally/schedule/', views.MijnRallyScheduleHandler),
+        ('/mijnrally/upcoming/', views.MijnRallyUpcomingRalliesHandler),
+        ('/mijnrally/rally/results/top/', views.MijnRallyRallyTopResultsHandler),
+        ('/mijnrally/rally/(.*)/results/top/', views.MijnRallyRallyTopResultsHandler),
+        ('/mijnrally/champ/(.*)/top/', views.MijnRallyChampTopStandingsHandler),
+        ('/mijnrally/teamcup/top/', views.MijnRallyTeamCupTopStandingsHandler),
         ('/login/', views.LoginHandler), # unused
         ('/logout/', views.LogoutHandler), # unused
         ('/.*', views.PageNotFoundHandler),

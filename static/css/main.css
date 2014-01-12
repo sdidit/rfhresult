@@ -161,10 +161,22 @@ table.top3 td.name {
     vertical-align: middle;
 }
 
-.current {
+th.current, tr.current {
     background-color: #fdb;
 }
 
-.future {
+th.future, tr.future {
+    background-color: #dfb;
+}
+
+table.schedule td.past {
+    background-color: #888;
+}
+
+table.schedule td.current {
+    background-color: #fdb;
+}
+
+table.schedule td.future {
     background-color: #dfb;
 }

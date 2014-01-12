@@ -134,19 +134,25 @@ class MainHandler(webapp.RequestHandler):
 
 class ScheduleHandler(webapp.RequestHandler):
     def get(self):
-        rallies = []
-        champs = models.Champ.non_hidden_champs()
-        for champ in champs:
-            rallies.extend(champ.rally_set)
-        rallies.sort(key=lambda r: r.start_date)
-        self.response.out.write(template.render(settings.template_path('main_schedule.html'), create_props(self.request, None, {
-            'title': 'Schedule',
-            'rallies': rallies,
-        })))
+        rallies = models.Rally.all_rallies_sortby_date()
+        self.response.out.write(
+            template.render(settings.template_path('main_schedule.html'), create_props(self.request, None, {
+                'title': 'Schedule',
+                'rallies': rallies,
+            })))
 
 
+class MijnRallyScheduleHandler(webapp.RequestHandler):
+    def get(self):
+        rallies = models.Rally.all_rallies_sortby_date()
+        self.response.out.write(
+            template.render(settings.template_path('mijnrally_schedule.html'), create_props(self.request, None, {
+                'title': 'Schedule',
+                'rallies': rallies,
+            })))
 
-class UpcomingRalliesHandler(webapp.RequestHandler):
+
+class MijnRallyUpcomingRalliesHandler(webapp.RequestHandler):
     def get(self):
         num = self.request.get('num')
         try:
@@ -241,14 +247,6 @@ class TeamCupStandingsHandler(webapp.RequestHandler):
     def get(self):
         ctx = make_context(self.request)
         standings = ctx.team_standings_with_charts()
-        ##        if len(standings):
-        ##            count = len(standings[0].rallies);
-        ##            page_size = 8
-        ##            s = []
-        ##            for i in range(0, count, page_size):
-        ##                for teamcup in standings:
-        ##
-
         self.response.out.write(
             template.render(settings.template_path('main_teamcup_standings.html'), create_props(self.request, ctx, {
                 'title': 'Team Cups',
@@ -256,7 +254,7 @@ class TeamCupStandingsHandler(webapp.RequestHandler):
             })))
 
 
-class TeamCupTopStandingsHandler(webapp.RequestHandler):
+class MijnRallyTeamCupTopStandingsHandler(webapp.RequestHandler):
     def get(self):
         try:
             ctx = make_context(self.request)
@@ -305,7 +303,7 @@ class ChampStandingsHandler(webapp.RequestHandler):
             self.response.set_status(500, "This operation could not be completed in time...")
 
 
-class ChampTopStandingsHandler(webapp.RequestHandler):
+class MijnRallyChampTopStandingsHandler(webapp.RequestHandler):
     def get(self, champ_id):
         try:
             champ = models.Champ.get(champ_id)
@@ -400,7 +398,7 @@ class RallyResultsHandler(webapp.RequestHandler):
             self.response.set_status(500, "This operation could not be completed in time...")
 
 
-class RallyTopResultsHandler(webapp.RequestHandler):
+class MijnRallyRallyTopResultsHandler(webapp.RequestHandler):
     def get(self, rally_id=None):
         try:
             num = self.request.get('num')
