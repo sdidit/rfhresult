@@ -14,7 +14,9 @@
           {% for rally in in_progress %}
             <h3>{{ rally.name }}</h3>
             {{ rally.period_str }}
-            <p>{% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</p>
+            {% if rally.leg_count %}
+              <p>{% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</p>
+            {% endif %}
             <p>
               <a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name }}</a> hosted on {{ rally.champ.plugin }}.
             </p>
@@ -43,7 +45,9 @@
         {% for rally in past %}
           <h3>{{ rally.name }}</h3>
           {{ rally.period_str }}
-          <p>{% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</p>
+          {% if rally.leg_count %}
+            <p>{% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</p>
+          {% endif %}
           {% if rally.winner %}
             <p>Winner: {{ rally.winner }}</p>
           {% endif %}
@@ -53,7 +57,7 @@
           <p>
             <a href="/rally/{{ rally.key }}/results/">
               {% if rally.image_data %}
-                <img src="/rally/{{ rally.key }}/image/" alt="results" height="100"/>
+                <img src="/rally/{{ rally.key }}/image/" alt="results" width="240"/>
               {% else %}
                 Results
               {% endif %}
@@ -79,14 +83,16 @@
         {% for rally in future %}
           <h3>{{ rally.name }}</h3>
           {{ rally.period_str }}
-          <p>{% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</p>
+          {% if rally.leg_count %}
+            <p>{% if rally.is_multiple_legs %}{{ rally.leg_count }} legs{% else %}1 leg{% endif %}, {{ rally.stage_count }} stages</p>
+          {% endif %}
           <p>
             <a href="/champ/{{ rally.champ.key }}/results/">{{ rally.champ.name }}</a> hosted on {{ rally.champ.plugin }}.
           </p>
           <p>
             <a href="/rally/{{ rally.key }}/">
               {% if rally.image_data %}
-                <img src="/rally/{{ rally.key }}/image/" alt="roadbook" height="100"/>
+                <img src="/rally/{{ rally.key }}/image/" alt="roadbook" width="240"/>
               {% else %}
                 Roadbook
               {% endif %}

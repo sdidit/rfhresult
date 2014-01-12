@@ -5,16 +5,17 @@
   <table class="schedule">
     <tr>
       <th>Date</th>
+      <th>Championship</th>
       <th>Rally</th>
       <th>Legs</th>
       <th>Stages</th>
-      <th>Championship</th>
     </tr>
     {% for rally in rallies %}
       <tr class="{% cycle 'row1' 'row2' %}">
         <td class="{% if rally.is_finished %}past{% else %}{% if rally.is_in_progress %}current{% else %}future{% endif %}{% endif %}">
           {{ rally.period_str }}
         </td>
+        <td><a href="/champ/{{ rally.champ.key }}/results/?filter=1">{{ rally.champ.name }}</a></td>
         <td>
           {% if rally.is_finished %}
             <a href="/rally/{{ rally.key }}/results/?class={{ class|urlencode }}&amp;filter={{ filter }}">{{ rally.name }}</a>
@@ -22,9 +23,8 @@
             <a href="/rally/{{ rally.key }}/?class={{ class|urlencode }}&amp;filter={{ filter }}">{{ rally.name }}</a>
           {% endif %}
         </td>
-        <td>{{ rally.leg_count }}</td>
-        <td>{{ rally.stage_count }}</td>
-        <td><a href="/champ/{{ rally.champ.key }}/results/?filter=1">{{ rally.champ.name }}</a></td>
+        <td>{% if rally.leg_count %}{{ rally.leg_count }}{% else %}TBA{% endif %}</td>
+        <td>{% if rally.stage_count %}{{ rally.stage_count }}{% else %}TBA{% endif %}</td>
       </tr>
     {% endfor %}
   </table>

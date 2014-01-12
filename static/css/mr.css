@@ -12,15 +12,21 @@ table.schedule a {
 }
 
 table.schedule td.past {
-    color: #888;
+    color: #000000;
+    background-color: #888;
+    font-weight: bold;
 }
 
 table.schedule td.current {
-    color: #fdb;
+    color: #000000;
+    background-color: #fdb;
+    font-weight: bold;
 }
 
 table.schedule td.future {
-    color: #dfb;
+    color: #000000;
+    background-color: #dfb;
+    font-weight: bold;
 }
 
 .row1 {
@@ -35,4 +41,12 @@ table td {
     vertical-align: top;
     padding: 3px;
     white-space: nowrap;
+}
+
+a:link, a:visited {
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
 }

@@ -610,9 +610,9 @@ class ImportChampRallyHandler(webapp.RequestHandler):
                                                  start_date=sdate,
                                                  end_date=edate)
                     elif columns[0] == 'End':
-                        if rally and stages:
+                        if rally:
                             rally.stage_count = len(stages)
-                            rally.leg_count = int(stages[rally.stage_count - 1][0])
+                            rally.leg_count = int(stages[rally.stage_count - 1][0]) if stages else 0
                             rally.put()
                         rally = None
                         stages = []

@@ -13,7 +13,9 @@
 
   <ul>
     <li>{{ rally.period_str }}</li>
-    <li>{{ rally.leg_count }} legs, {{ rally.stage_count }} stages</li>
+    {% if rally.leg_count %}
+      <li>{{ rally.leg_count }} legs, {{ rally.stage_count }} stages</li>
+    {% endif %}
     {% if rally.is_roadbook_available %}
       <li><a href="csv/{{ rally.get_import_name|urlencode }}.txt">Download as CSV</a></li>
     {% endif %}
