@@ -586,7 +586,7 @@ class TeamCup(MyModel):
 class Champ(MyModel):
     name = db.StringProperty(required=True)
     plugin = db.StringProperty(required=True, choices=ALL_PLUGINS, default='RSRBR')
-    plugin_version = db.StringProperty(required=True, choices=ALL_PLUGIN_VERSIONS, default='2014')
+    plugin_version = db.StringProperty(required=True, choices=ALL_PLUGIN_VERSIONS, default=str(settings.YEAR))
     championship_type = db.StringProperty(required=True, choices=ALL_CHAMP_TYPES, default='Official')
     car_classes = db.StringListProperty(default=ALL_CLASSES)
     result_classes = db.StringListProperty(
@@ -1443,6 +1443,7 @@ class NewsItem(MyModel):
     def make_entry(self):
         return {'date': self.date, 'link': self.link, 'title': self.title, 'body': self.body}
 
+
 def base_props(request):
     return {
         'user': users.get_current_user(),
@@ -1451,6 +1452,7 @@ def base_props(request):
         'login_url': users.create_login_url(request.uri),
         'logout_url': users.create_logout_url(request.uri),
         'now': time_util.now_str(),
+        'year': settings.YEAR,
     }
 
 

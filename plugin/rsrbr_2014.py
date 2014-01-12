@@ -7,6 +7,7 @@ import lxml.html
 from lxml.cssselect import CSSSelector
 from google.appengine.api import urlfetch
 
+import settings
 import time_util
 import tools
 from models import Result, Roadbook, RoadbookStage, STATE_FINISHED, STATE_RETIRED, STATE_SKIPPED, STATE_IN_PROGRESS
@@ -390,7 +391,7 @@ def parse_roadbook(html, name):
     week_elems = doc.cssselect("i:contains('Week :') b")
     if week_elems:
         week = int(week_elems[-1].text)
-        year = 2013 if week >= 51 else 2014
+        year = settings.YEAR - 1 if week >= 51 else settings.YEAR
         sdate, edate = time_util.week_boundaries(year, week)
 
     leg1_table = doc.cssselect("table.trtxtblack")[1]
