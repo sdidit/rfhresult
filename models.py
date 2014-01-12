@@ -956,6 +956,9 @@ class Rally(MyModel):
     def period_short_str(self):
         return '%s - %s' % (self.sdate_short_str(), self.edate_short_str())
 
+    def week_str(self):
+        return '%02d' % time_util.date_to_iso_week(self.start_date)
+
     def stage_nrs(self):
         return range(1, self.stage_count + 1)
 

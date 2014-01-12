@@ -4,6 +4,7 @@
 
   <table class="schedule">
     <tr>
+      <th>Week</th>
       <th>Start date</th>
       <th>End date</th>
       <th>Championship</th>
@@ -13,6 +14,9 @@
     </tr>
     {% for rally in rallies %}
       <tr class="{% cycle 'row1' 'row2' %}">
+        <td class="{% if rally.is_finished %}past{% else %}{% if rally.is_in_progress %}current{% else %}future{% endif %}{% endif %}">
+          {{ rally.week_str }}
+        </td>
         <td class="{% if rally.is_finished %}past{% else %}{% if rally.is_in_progress %}current{% else %}future{% endif %}{% endif %}">
           {{ rally.sdate_str }}
         </td>
