@@ -118,7 +118,9 @@ def _decode(s):
 
 
 def text(e):
-    return ' '.join(s.text_content() for s in e).strip()
+    if len(e):
+        return ' '.join(s.text_content() for s in e).strip()
+    return e.text_content().strip()
 
 
 def parse_car_class(pack, car):
@@ -158,11 +160,14 @@ def parse_country(country):
 
 
 def parse_time(s):
-    m = time_regex.match(s)
-    if not m:
+    try:
+        m = time_regex.match(s)
+        if not m:
+            return time_util.INVALID_TIME
+        return (int(m.group(1)) * 60 + int(m.group(2))) * 100 + int(m.group(3))
+    except Exception, e:
+        logging.exception('Could not parse time "%s": %s' % (s, str(e)))
         return time_util.INVALID_TIME
-    return (int(m.group(1)) * 60 + int(m.group(2))) * 100 + int(m.group(3))
-
 
 status_dict = {'finished': STATE_FINISHED, 'retired': STATE_RETIRED, 'skipped': STATE_SKIPPED,
                'in progress': STATE_IN_PROGRESS}
@@ -180,12 +185,59 @@ def official_url(name, ss=0):
     n = name.replace(' ', '_')
     if ss:
         return '%s?rallye=%s&stage=%d&Rank_View=0&order=Time' % (rally_official_url, ss, n)
-    return '%s?rallye=%s&order=Time' % (rally_official_url, n)
+    return '%s?rallye=%s&order=Time&Rank_View=3' % (rally_official_url, n)
 
 
 def official_results(name, ss=0):
-    # not supported anymore, use express results
-    return express_results(name, ss)
+    try:
+        result = fetch(official_url(name, ss))
+        if result.status_code == 200:
+            doc = lxml.html.fromstring(result.content)
+            items = doc.cssselect('table[bgcolor="#FFFFFF"] tr.trtxtblack')[1:]
+            selcolumns = CSSSelector('td b')
+            selcar = CSSSelector('font:nth-child(3)')
+            selstatus = CSSSelector('td:nth-child(12)')
+            selflag = CSSSelector('img')
+            flagre = re.compile(r'/(\w+)\.jpg')
+
+            def convert(e):
+                columns = selcolumns(e)
+                it = iter(columns)
+                it.next()  # skip pos
+                plugin_id = text(it.next())
+                name = text(it.next())
+                car = text(selcar(e)[0])
+                flag = selflag(e)[0].get('src')
+                country = flagre.search(flag)
+                country = parse_country(country.group(1)) if country else ''
+                it.next()  # skip group
+                it.next()  # skip class
+                if ss == 0:
+                    split1 = time_util.INVALID_TIME
+                    split2 = time_util.INVALID_TIME
+                else:
+                    split1 = parse_time(text(it.next()))
+                    split2 = parse_time(text(it.next()))
+                time = parse_time(text(it.next()))
+                it.next()  # skip points
+                status = parse_official_status(text(selstatus(e)[0]))
+                return Result(plugin_id, name, country, None, car, split1, split2, time, 0, status)
+
+            results = map(convert, items)
+            if results:
+                express = express_results(name, ss)
+                express_map = {}
+                for result in express:
+                    express_map[result.plugin_id] = result
+                for result in results:
+                    er = express_map.get(result.plugin_id)
+                    if er:
+                        result.car_class = er.car_class
+            return results
+        logging.error('Could not get results: http error ' + str(result.status_code))
+    except Exception, e:
+        logging.exception('Could not get results: ' + str(e))
+    return ()
 
 
 def full_results_url(name, ss=0):

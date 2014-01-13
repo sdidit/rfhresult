@@ -85,11 +85,6 @@
             are still available on the plugin site!</strong>
         {% endif %}
       </form>
-      {% if champ.is_unofficial %}
-        <form action="import_official_overall_results/" method="post">
-          <input type="submit" value="Import official overall results" name="submit"/>
-        </form>
-      {% endif %}
     {% endif %}
 
     {% if form.instance.is_finished %}
@@ -112,6 +107,13 @@
             <input type="submit" value="Import overall results" name="submit"/>
           </p>
         </form>
+      {% endif %}
+      {% if form.instance.imported_results %}
+        {% if champ.is_unofficial %}
+          <form action="import_official_overall_results/" method="post">
+            <input type="submit" value="Import official overall results" name="submit"/>
+          </form>
+        {% endif %}
       {% endif %}
     {% endif %}
   {% endif %}

@@ -592,7 +592,7 @@ class ImportChampRallyHandler(webapp.RequestHandler):
     def post(self, champ_id):
         rallies_csv = self.request.POST.get('rallies')
         if rallies_csv:
-            year = time_util.today().year
+            this_year = time_util.today().year
             champ = models.Champ.get(champ_id)
             rally = None
             stages = []
@@ -602,6 +602,9 @@ class ImportChampRallyHandler(webapp.RequestHandler):
                     if rally is None:
                         rally = models.Rally.all().filter('import_name =', columns[0]).get()
                         week = int(columns[1])
+                        year = this_year
+                        if week >= 51:
+                            year -= 1
                         sdate, edate = time_util.week_boundaries(year, week)
                         if not rally:
                             rally = models.Rally(champ=champ,
