@@ -9,22 +9,22 @@ body {
 
 table {
     border-collapse: collapse;
-    border-color: #aaa;
-    background-color: #bbb;
+    border-color: #000;
+    background-color: #000;
 }
 
 table th {
-    background-color: #444;
-    color: #fff;
-    border: 1px solid #aaa;
+    background-color: #da2;
+    color: #000;
+    border: 1px solid #000;
     vertical-align: top;
     padding: 5px;
     font-size: 1em;
 }
 
 table td {
-    border: 1px solid #aaa;
-    color: #000;
+    border: 1px solid #000;
+    color: #fff;
     vertical-align: top;
     padding: 3px;
     font-family: "Lucida Grande", Verdana, Arial, sans-serif;
@@ -38,7 +38,7 @@ table.hdr {
 }
 
 table.hdr td {
-    background-color: #aaa;
+    background-color: #555;
     border: 0;
     vertical-align: top;
     text-align: left;
@@ -46,11 +46,11 @@ table.hdr td {
 }
 
 table.hdr a {
-    color: #228;
+    color: #ddf;
 }
 
 table.object a {
-    color: #228;
+    color: #ccf;
 }
 
 table.empty {
@@ -106,7 +106,7 @@ table.empty td {
 #topnav {
     position: relative;
     top: 2px;
-    background-color: #888;
+    background-color: #aaa;
     color: #000;
     border-top: 1px solid #ccc;
     font-size: 1em;

@@ -1,19 +1,19 @@
 .row1 {
-    background-color: #888;
+    background-color: #222;
 }
 
 .row2 {
-    background-color: #777;
+    background-color: #333;
 }
 
 .row3 {
-    background-color: #bbb;
+    background-color: #111;
 }
 
 .rowh {
     text-align: center;
-    background-color: #555;
-    color: #afa;
+    background-color: #222;
+    color: #bfb;
     font-size: 13pt;
 }
 
@@ -84,35 +84,39 @@ table.main td.roadbook {
 }
 
 table.schedule a {
-    color: #110;
+    color: #fee;
 }
 
 table.champ a {
-    color: #330;
+    color: #fee;
 }
 
 table.member a {
-    color: #330;
+    color: #fee;
 }
 
 table.result a {
-    color: #330;
+    color: #fee;
 }
 
 table.results a {
-    color: #330;
+    color: #fee;
 }
 
 table.standings a {
-    color: #330;
+    color: #fee;
 }
 
 table.participants a {
-    color: #330;
+    color: #fee;
+}
+
+table.stages td {
+    border-color: #aaa;
 }
 
 table.stages a {
-    color: #330;
+    color: #cc8;
 }
 
 table.navchamp {
@@ -124,11 +128,11 @@ table.navchamp td {
 }
 
 table.standings th.past {
-    background-color: #6e6;
+    background-color: #373;
 }
 
 table.standings th.future {
-    background-color: #f64;
+    background-color: #830;
     font-style: italic;
 }
 
@@ -139,7 +143,7 @@ table.standings td.points {
 table.standings td.scrap_points {
     text-align: right;
     text-decoration: line-through;
-    color: #a00;
+    color: #e22;
 }
 
 table.top3 {
@@ -161,25 +165,38 @@ table.top3 td.name {
     vertical-align: middle;
 }
 
-th.current, tr.current {
-    background-color: #fdb;
+tr.current td {
+    background-color: #faa;
+    color: #000;
 }
 
-th.future, tr.future {
-    background-color: #dfb;
+tr.current a {
+    color: #440;
+}
+
+tr.future td {
+    background-color: #afa;
+    color: #000;
+}
+
+tr.future a {
+    color: #440;
 }
 
 table.schedule td.past {
-    background-color: #888;
+    background-color: #aaa;
+    color: #000;
     font-weight: bold;
 }
 
 table.schedule td.current {
-    background-color: #fdb;
+    background-color: #faa;
+    color: #000;
     font-weight: bold;
 }
 
 table.schedule td.future {
-    background-color: #dfb;
+    background-color: #afa;
+    color: #000;
     font-weight: bold;
 }

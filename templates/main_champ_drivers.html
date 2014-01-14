@@ -5,6 +5,16 @@
 
   <h2>{% if class %}{{ class }} participants{% else %}Participants{% endif %}</h2>
   {% if drivers %}
+    {% if champ.driver_nations %}
+      <p>Drivers from the following countries participate automatically:</p>
+      <ul>
+      {% for nation in champ.driver_nations %}
+        <li>{{ nation }}</li>
+      {% endfor %}
+      </ul>
+      <h3>Registered</h3>
+      <p>Registered drivers can join a team to participate in the team cup.</p>
+    {% endif %}
     <table class="participants">
       <tr>
         <th></th>
