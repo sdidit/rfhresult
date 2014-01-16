@@ -23,7 +23,7 @@ app = webapp2.WSGIApplication(
         ('/admin/team/(.*)/image/import/', admin_views.TeamBannerImportHandler),
         ('/admin/team/(.*)/image/', admin_views.TeamBannerHandler),
         ('/admin/team/(.*)/member/add/', admin_views.AddTeamMemberHandler),
-        ('/admin/team/(.*)/delete', admin_views.DeleteTeamHandler),
+        ('/admin/team/(.*)/delete/', admin_views.DeleteTeamHandler),
         ('/admin/team/(.*)/', admin_views.EditTeamHandler),
         ('/admin/teammember/(.*)/', admin_views.EditTeamMemberHandler),
         ('/admin/teammember/(.*)/delete/', admin_views.DeleteTeamMemberHandler),

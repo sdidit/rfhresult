@@ -299,7 +299,7 @@ class DeleteTeamHandler(webapp.RequestHandler):
             })))
 
     def post(self, team_id):
-        team = models.Member.get(team_id)
+        team = models.Team.get(team_id)
         if team:
             context.flush_team_standings(team)
             team.delete()
