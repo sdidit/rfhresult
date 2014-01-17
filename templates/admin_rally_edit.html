@@ -1,5 +1,9 @@
 {% extends "admin_base.html" %}
 
+{% block js_head %}
+  <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js" type="text/javascript"></script>
+{% endblock %}
+
 {% block sub %}
   <p>Championship: {{ champ }}</p>
 
@@ -97,15 +101,14 @@
       </form>
       {% if form.instance.are_results_imported %}
         <form action="clear_overall_results/" method="post">
-          <p>
-            <input type="submit" value="Clear overall results" name="submit"/>
-          </p>
+          <p><input type="submit" value="Clear overall results" name="submit"/></p>
         </form>
       {% else %}
+        {% if not form.instance.imported_results %}
+          <p><button id="import_stage_results">Import all results</button></p>
+        {% endif %}
         <form action="import_overall_results/" method="post">
-          <p>
-            <input type="submit" value="Import overall results" name="submit"/>
-          </p>
+          <p><input id="import_overall_results" type="submit" value="Import overall results" name="submit"/></p>
         </form>
       {% endif %}
       {% if form.instance.imported_results %}
@@ -159,7 +162,8 @@
               {% endif %}
             {% else %}
               <form action="/admin/stage/{{ stage.key }}/import_results/" method="post">
-                <input type="submit" value="Import" name="submit"/>
+                <input id="stage{{ forloop.counter0 }}" type="submit" value="Import" name="submit"/>
+                <span id="retry{{ forloop.counter0 }}"/>
               </form>
             {% endif %}
           </td>
@@ -179,4 +183,48 @@
     <p>No stages</p>
   {% endif %}
 
+{% endblock %}
+
+{% block js_deferred %}
+  <script type="text/javascript">
+    var all = $('#import_stage_results');
+    all.click(function() { exec(0); });
+    var prefix = 'stage';
+    var retry = 0;
+    var stages = [ {% for stage in stages %} '{{ stage.key }}', {% endfor %} ]
+    function exec(index) {
+      if (index > stages.length) {
+        window.location.reload();
+      } else {
+        var btn = index < stages.length ? $('#' + prefix + index) : $('#import_overall_results');
+        if (!btn.length) {
+          all.prop('disabled', false);
+        } else {
+          all.prop('disabled', true);
+          if (retry > 0) {
+            $('#retry' + index).text(retry);
+          }
+          btn.prop('disabled', true);
+          var url = index < stages.length ?
+              '/admin/stage/' + stages[index] + '/import_results/' :
+              '/admin/rally/{{ form.instance.key }}/import_overall_results/';
+          jQuery.post(url)
+              .success(function() {
+                btn.attr('value', 'Done');
+                retry = 0;
+                exec(index + 1);
+              })
+              .error(function() {
+                btn.prop('disabled', false);
+                var next = index;
+                if (++retry > 3) {
+                  retry = 0;
+                  next++;
+                }
+                exec(next);
+              });
+        }
+      }
+    }
+  </script>
 {% endblock %}

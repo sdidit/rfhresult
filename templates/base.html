@@ -10,6 +10,8 @@
     {% block css %}
       <link rel="stylesheet" href="/css/base.css" type="text/css"/>
     {% endblock %}
+    {% block js_head %}
+    {% endblock %}
   </head>
 
   <body>
@@ -60,6 +62,9 @@
       {% if now %}<p>Page generated on {{ now }}</p>{% endif %}
     </div>
 
+  {% endblock %}
+
+  {% block js_deferred %}
   {% endblock %}
   </body>
   </html>
