@@ -3,6 +3,10 @@ cron:
   url: /admin/checkraces/
   schedule: every day 16:00
 
+- description: check if results need to be imported
+  url: /admin/checkresults/
+  schedule: every day 7:00
+
 - description: automatic rally import
   url: /admin/importrallies/
   schedule: every 4 hours synchronized

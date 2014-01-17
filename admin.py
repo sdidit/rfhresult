@@ -9,6 +9,7 @@ app = webapp2.WSGIApplication(
         ('/admin/', admin_views.AdminHandler),
         ('/admin/_flushcache/', admin_views.FlushCacheHandler),
         ('/admin/checkraces/', admin_views.CheckRacesHandler),
+        ('/admin/checkresults/', admin_views.CheckResultsHandler),
         ('/admin/importrallies/', admin_views.ImportRalliesHandler),
         # ('/admin/manager/', admin_views.ResultManagerListHandler),
         # ('/admin/manager/add/', admin_views.AddResultManagerHandler),

@@ -1,5 +1,6 @@
 from google.appengine.ext import webapp
 from google.appengine.api import memcache
+from google.appengine.api import mail
 from google.appengine.ext.webapp import template
 
 import settings
@@ -11,7 +12,7 @@ import time_util
 
 ADMIN_URL = '/admin/'
 
-MAIL_BODY = """
+REPLAY_REMINDER_MAIL_BODY = """
 Beste %s,
 
 Je dient je replays op te sturen voor de %s rally!
@@ -21,6 +22,13 @@ Zie %s
 Groeten van mijnrally.nl Rally Center
 
 PS: deze e-mail is automatisch gegenereerd
+"""
+
+
+RESULTS_REMINDER_MAIL_BODY = """
+The results of the %s rally need to be imported!
+
+See %s
 """
 
 
@@ -124,7 +132,18 @@ class FlushCacheHandler(webapp.RequestHandler):
 
 class CheckRacesHandler(webapp.RequestHandler):
     def get(self):
-        context.perform_race_checks(settings.ADMIN_EMAIL, MAIL_BODY)
+        context.perform_race_checks(settings.ADMIN_EMAIL, REPLAY_REMINDER_MAIL_BODY)
+
+
+class CheckResultsHandler(webapp.RequestHandler):
+    def get(self):
+        rallies = models.Rally.all().filter('end_date =', time_util.yesterday())
+        for rally in rallies:
+            if not rally.are_results_imported():
+                mail.send_mail(sender=settings.ADMIN_EMAIL,
+                               to=settings.ADMIN_EMAIL,
+                               subject="Import results of %s" % rally,
+                               body=RESULTS_REMINDER_MAIL_BODY % (rally.name, rally_url(rally.key())))
 
 
 class ImportRalliesHandler(webapp.RequestHandler):

@@ -77,6 +77,10 @@ def today():
     return now().date()
 
 
+def yesterday():
+    return today() + timedelta(days=-1)
+
+
 def now_str():
     return now().ctime() + ' ' + str(ACTIVE_TIMEZONE)
 
