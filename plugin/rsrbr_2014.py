@@ -2,18 +2,20 @@ import urllib
 import urllib2
 import logging
 import re
+import zlib
+
+from google.appengine.api import urlfetch
+from google.appengine.api import memcache
 
 import lxml.html
 from lxml.cssselect import CSSSelector
-from google.appengine.api import urlfetch
-
 import settings
 import time_util
 import tools
 from models import Result, Roadbook, RoadbookStage, STATE_FINISHED, STATE_RETIRED, STATE_SKIPPED, STATE_IN_PROGRESS
 
 
-TIMEOUT_SECS = 60
+TIMEOUT_SECS = 300
 
 domain = 'xiv.rallyesim.com'
 
@@ -190,9 +192,17 @@ def official_url(name, ss=0):
 
 def official_results(name, ss=0):
     try:
-        result = fetch(official_url(name, ss))
-        if result.status_code == 200:
-            doc = lxml.html.fromstring(result.content)
+        key = 'offhtml_%s_%d' % (name, ss)
+        content = memcache.get(key)
+        if content is None:
+            result = fetch(official_url(name, ss))
+            if result.status_code == 200:
+                content = result.content
+                memcache.add(key, zlib.compress(content), time_util.SECS_IN_HOUR)
+        else:
+            content = zlib.decompress(content)
+        if content:
+            doc = lxml.html.fromstring(content)
             items = doc.cssselect('table[bgcolor="#FFFFFF"] tr.trtxtblack')[1:]
             selcolumns = CSSSelector('td b')
             selcar = CSSSelector('font:nth-child(3)')
@@ -252,9 +262,17 @@ def express_url(name, ss=0):
 
 def express_results(name, ss=0):
     try:
-        result = fetch(express_url(name, ss))
-        if result.status_code == 200:
-            doc = lxml.html.fromstring(result.content)
+        key = 'exphtml_%s_%d' % (name, ss)
+        content = memcache.get(key)
+        if content is None:
+            result = fetch(express_url(name, ss))
+            if result.status_code == 200:
+                content = result.content
+                memcache.add(key, zlib.compress(content), time_util.SECS_IN_HOUR)
+        else:
+            content = zlib.decompress(content)
+        if content:
+            doc = lxml.html.fromstring(content)
             items = doc.cssselect('table[bgcolor="#FFFFFF"] tr.trtxtblack')[1:]
             selcolumns = CSSSelector('td')
             selflag = CSSSelector('img')
@@ -287,7 +305,9 @@ def express_results(name, ss=0):
                 status = parse_official_status(text(it.next()))
                 return Result(plugin_id, name, country, car_class, car, split1, split2, time, 0, status)
 
-            return map(convert, items)
+            express = map(convert, items)
+            memcache.add(key, express, time_util.SECS_IN_HOUR)
+            return express
         logging.error('Could not get results: http error ' + str(result.status_code))
     except Exception, e:
         logging.exception('Could not get results: ' + str(e))
