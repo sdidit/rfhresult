@@ -5,7 +5,7 @@
   <h2>Agenda voor {{ year }}</h2>
 
   {% if next_event %}
-    <iframe src="http://free.timeanddate.com/countdown/i3zqeht4/n16/cf12/cm0/cu4/ct0/cs0/ca1/co1/cr0/ss0/cacfff/cpcfff/pc000/tcfff/fn3/fs150/szw320/szh135/tatTime%20left%20to%20{{ next_event|urlencode }}%3A/tacf00/tptTime%20since%20event%20started%3A/tpc0f0/iso{{ next_event_date }}T00:00:00/pa5" frameborder="0" width="800" height="83"></iframe>
+    <iframe src="http://free.timeanddate.com/countdown/i3zqeht4/n16/cf12/cm0/cu4/ct0/cs0/ca1/co1/cr0/ss0/cacfff/cpcfff/pc000/tcfff/fn3/fs150/szw320/szh135/tatTijd%20te%20gaan%20tot%20{{ next_event|urlencode }}%3A/tacf00/tptTijd%20verstreken%20sinds%20de%20rally%20begon%3A/tpc0f0/iso{{ next_event_date }}T00:00:00/pa5" frameborder="0" width="800" height="83"></iframe>
   {% endif %}
 
   <table class="schedule">
