@@ -7,8 +7,17 @@ body {
     background-color: #000;
 }
 
+table th {
+    background-color: #da2;
+    color: #000;
+}
+
+.upcoming {
+    text-align: center;
+}
+
 table.schedule a {
-    color: #cc8;
+    color: #fee;
 }
 
 table.schedule td.past {
@@ -30,7 +39,7 @@ table.schedule td.future {
 }
 
 .row1 {
-    background-color: #111;
+    background-color: #222;
 }
 
 .row2 {

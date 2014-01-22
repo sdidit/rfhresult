@@ -3,6 +3,7 @@ import urllib2
 import logging
 import cPickle
 import zlib
+import itertools
 
 from google.appengine.ext import db
 from google.appengine.api import users
@@ -917,27 +918,35 @@ class Rally(MyModel):
         today = time_util.today()
         # cannot use two inequality tests in one query, so filter end date manually
         rallies = cls.all().filter('start_date <=', today).order('start_date')
-        rallies = filter(lambda r: today <= r.end_date, rallies)
-        rallies = filter(cls.is_visible, rallies)
-        return rallies[:count] if count > 0 else rallies
+        rallies = itertools.ifilter(lambda r: today <= r.end_date, rallies)
+        rallies = itertools.ifilter(cls.is_visible, rallies)
+        if count > 0:
+            rallies = itertools.islice(rallies, count)
+        return list(rallies)
 
     @classmethod
     def rallies_in_future(cls, count=0):
         rallies = cls.all().filter('start_date >', time_util.today()).order('start_date')
-        rallies = filter(cls.is_visible, rallies)
-        return rallies[:count] if count > 0 else rallies
+        rallies = itertools.ifilter(cls.is_visible, rallies)
+        if count > 0:
+            rallies = itertools.islice(rallies, count)
+        return list(rallies)
 
     @classmethod
     def rallies_in_progress_or_future(cls, count=0):
         rallies = cls.all().filter('end_date >=', time_util.today()).order('end_date')
-        rallies = filter(cls.is_visible, rallies)
-        return rallies[:count] if count > 0 else rallies
+        rallies = itertools.ifilter(cls.is_visible, rallies)
+        if count > 0:
+            rallies = itertools.islice(rallies, count)
+        return list(rallies)
 
     @classmethod
     def rallies_in_past(cls, count=0):
         rallies = cls.all().filter('end_date <', time_util.today()).order('-end_date')
-        rallies = filter(cls.is_visible_for_results, rallies)
-        return rallies[:count] if count > 0 else rallies
+        rallies = itertools.ifilter(cls.is_visible_for_results, rallies)
+        if count > 0:
+            rallies = itertools.islice(rallies, count)
+        return list(rallies)
 
     @classmethod
     def all_rallies_sortby_date(cls):
