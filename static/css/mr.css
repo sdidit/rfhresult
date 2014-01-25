@@ -22,29 +22,32 @@ table.schedule a {
 
 table.schedule td.past {
     color: #000000;
-    background-color: #888;
+    background-color: #aaa;
     font-weight: bold;
 }
 
 table.schedule td.current {
     color: #000000;
-    background-color: #fdb;
+    background-color: #afa;
     font-weight: bold;
 }
 
 table.schedule td.future {
-    color: #000000;
-    background-color: #dfb;
+    color: #000;
+    background-color: #faa;
     font-weight: bold;
 }
 
 .row1 {
     background-color: #222;
 }
-
 .row2 {
     background-color: #333;
 }
+.row3 {
+    background-color: #111;
+}
+
 table td {
     border: none;
     vertical-align: top;

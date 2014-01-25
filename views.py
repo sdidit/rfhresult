@@ -134,13 +134,18 @@ class MainHandler(webapp.RequestHandler):
 
 class ScheduleHandler(webapp.RequestHandler):
     def get(self):
-        rallies = models.Rally.all_rallies_sortby_date()
+        events = context.collect_events()
+        for event in events:
+            start_date = event['start_date']
+            event['sdate_str'] = time_util.format_date(start_date)
+            event['edate_str'] = time_util.format_date(event['end_date'])
+            event['week_str'] = '%02d' % time_util.date_to_iso_week(start_date)
         next_rally = models.Rally.rallies_in_progress_or_future(1)
         next_event = next_rally[0] if next_rally else None
         self.response.out.write(
             template.render(settings.template_path('main_schedule.html'), create_props(self.request, None, {
                 'title': 'Schedule',
-                'rallies': rallies,
+                'events': events,
                 'next_event': next_event,
                 'next_event_date': next_event.start_date.strftime('%Y-%m-%d') if next_event else ''
             })))
@@ -148,13 +153,18 @@ class ScheduleHandler(webapp.RequestHandler):
 
 class MijnRallyScheduleHandler(webapp.RequestHandler):
     def get(self):
-        rallies = models.Rally.all_rallies_sortby_date()
+        events = context.collect_events()
+        for event in events:
+            start_date = event['start_date']
+            event['sdate_str'] = time_util.format_date_short(start_date)
+            event['edate_str'] = time_util.format_date_short(event['end_date'])
+            event['week_str'] = '%02d' % time_util.date_to_iso_week(start_date)
         next_rally = models.Rally.rallies_in_progress_or_future(1)
         next_event = next_rally[0] if next_rally else None
         self.response.out.write(
             template.render(settings.template_path('mijnrally_schedule.html'), create_props(self.request, None, {
                 'title': 'Schedule',
-                'rallies': rallies,
+                'events': events,
                 'next_event': next_event,
                 'next_event_date': next_event.start_date.strftime('%Y-%m-%d') if next_event else ''
             })))

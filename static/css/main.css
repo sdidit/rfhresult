@@ -166,7 +166,7 @@ table.top3 td.name {
 }
 
 tr.current td {
-    background-color: #faa;
+    background-color: #afa;
     color: #000;
 }
 
@@ -175,7 +175,7 @@ tr.current a {
 }
 
 tr.future td {
-    background-color: #afa;
+    background-color: #faa;
     color: #000;
 }
 
@@ -190,13 +190,13 @@ table.schedule td.past {
 }
 
 table.schedule td.current {
-    background-color: #faa;
+    background-color: #afa;
     color: #000;
     font-weight: bold;
 }
 
 table.schedule td.future {
-    background-color: #afa;
+    background-color: #faa;
     color: #000;
     font-weight: bold;
 }

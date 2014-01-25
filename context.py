@@ -208,6 +208,26 @@ def collect_news(past_days=100, max_items=5):
     return news
 
 
+def collect_events():
+    events = [{'start_date': rally.start_date, 'rally': rally} for rally in
+              models.Rally.all_rallies_sortby_date()]
+    if len(events) > 1:
+        i = 1
+        while i < len(events):
+            date = time_util.date_offset(events[i - 1]['start_date'], 7)
+            if date < events[i]['start_date']:
+                events.insert(i, {'start_date': date})
+            i += 1
+    today = time_util.today()
+    for event in events:
+        date = event['start_date']
+        end_date = time_util.date_offset(date, 6)
+        event['end_date'] = end_date
+        event['past'] = today > end_date
+        event['future'] = today < date
+    return events
+
+
 class Context(object):
     def __init__(self, champ=None, rally=None, stage=0, cls='', flt=0):
         assert champ is None or isinstance(champ, models.Champ)
