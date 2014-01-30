@@ -174,9 +174,9 @@ def perform_race_checks(sender, mail_body):
                     member = member_map.get(nr)
                     if member and not member.retired and member.email_address:
                         mail.send_mail(sender=sender,
-                                       to="%s <%s>" % (member.name, member.email_address),
+                                       to="%s <%s>" % (member, member.email_address),
                                        subject="Replays opsturen voor %s" % rally,
-                                       body=mail_body % (member.name, rally.name, url),
+                                       body=mail_body % (member, rally, url),
                                        bcc=sender)
 
 
