@@ -9,7 +9,11 @@
   <h2>Agenda voor {{ year }}</h2>
 
   {% if next_event %}
-    <iframe src="http://free.timeanddate.com/countdown/i3zqeht4/n16/cf12/cm0/cu4/ct0/cs0/ca1/co1/cr0/ss0/cacfff/cpcfff/pc000/tcfff/fn3/fs150/szw320/szh135/tatTijd%20te%20gaan%20tot%20{{ next_event|urlencode }}%3A/tacf00/tptTijd%20verstreken%20sinds%20de%20rally%20begon%3A/tpc0f0/iso{{ next_event_date }}T00:00:00/pa5" frameborder="0" width="800" height="83"></iframe>
+    {% if next_event.rally.is_in_progress %}
+      <iframe src="http://free.timeanddate.com/countdown/i3zqeht4/n16/cf12/cm0/cu4/ct0/cs0/ca1/co1/cr0/ss0/cacfff/cpcfff/pc000/tcfff/fn3/fs150/szw320/szh135/tat{{ 'Resterende tijd voor'|urlencode }} {{ next_event|urlencode }}%3A/tac0f0/tpt{{ 'Verstreken tijd sinds het einde van'|urlencode }} {{ next_event|urlencode }}%3A/tpcf00/iso{{ next_event.edate_str_iso }}/pa5" frameborder="0" width="800" height="83"></iframe>
+    {% else %}
+      <iframe src="http://free.timeanddate.com/countdown/i3zqeht4/n16/cf12/cm0/cu4/ct0/cs0/ca1/co1/cr0/ss0/cacfff/cpcfff/pc000/tcfff/fn3/fs150/szw320/szh135/tat{{ 'Resterende tijd tot'|urlencode }} {{ next_event|urlencode }}%3A/tacf00/tpt{{ 'Verstreken tijd sinds het begin van'|urlencode }} {{ next_event|urlencode }}%3A/tpc0f0/iso{{ next_event.sdate_str_iso }}/pa5" frameborder="0" width="800" height="83"></iframe>
+    {% endif %}
   {% endif %}
 
   <p><button id="toggle-empty-weeks">Lege weken aan/uit</button></p>
@@ -29,10 +33,10 @@
           {{ e.week_str }}
         </td>
         <td class="{% if e.past %}past{% else %}{% if e.future %}future{% else %}current{% endif %}{% endif %}">
-          {{ e.sdate_str }}
+          {{ e.sdate_str_short }}
         </td>
         <td class="{% if e.past %}past{% else %}{% if e.future %}future{% else %}current{% endif %}{% endif %}">
-          {{ e.edate_str }}
+          {{ e.edate_str_short }}
         </td>
         {% if e.rally %}
           <td><a href="/champ/{{ e.rally.champ.key }}/results/?filter=1">{{ e.rally.champ.name }}</a></td>

@@ -12,6 +12,7 @@ import plugin.rsrbr_2014
 import plugin.rbrtm_2011
 import plugin.rsfhu_2012
 import models
+import settings
 import time_util
 import tools
 import charts
@@ -208,24 +209,57 @@ def collect_news(past_days=100, max_items=5):
     return news
 
 
-def collect_events():
-    events = [{'start_date': rally.start_date, 'rally': rally} for rally in
-              models.Rally.all_rallies_sortby_date()]
-    if len(events) > 1:
-        i = 1
-        while i < len(events):
-            date = time_util.date_offset(events[i - 1]['start_date'], 7)
-            if date < events[i]['start_date']:
-                events.insert(i, {'start_date': date})
-            i += 1
-    today = time_util.today()
-    for event in events:
-        date = event['start_date']
-        end_date = time_util.date_offset(date, 6)
-        event['end_date'] = end_date
-        event['past'] = today > end_date
-        event['future'] = today < date
-    return events
+class Event(object):
+    def __init__(self, start_date, rally=None):
+        self.start_date = start_date
+        self.rally = rally
+        today = time_util.today()
+        self.end_date = time_util.date_offset(self.start_date, 6)
+        self.past = today > self.end_date
+        self.future = today < self.start_date
+
+    @staticmethod
+    def collect_events():
+        events = [Event(rally.start_date, rally) for rally in models.Rally.all_rallies_sortby_date()]
+        if len(events) > 1:
+            # insert empty events
+            i = 1
+            while i < len(events):
+                date = time_util.date_offset(events[i - 1].start_date, 7)
+                if date < events[i].start_date:
+                    events.insert(i, Event(date))
+                i += 1
+        return events
+
+    def __str__(self):
+        return unicode(self).encode(settings.DEFAULT_CHARSET)
+
+    def __unicode__(self):
+        return self.rally.name if self.rally else self.sdate_str()
+
+    def sdate_str(self):
+        return time_util.format_date(self.start_date)
+
+    def edate_str(self):
+        return time_util.format_date(self.end_date)
+
+    def sdate_str_short(self):
+        return time_util.format_date_short(self.start_date)
+
+    def edate_str_short(self):
+        return time_util.format_date_short(self.end_date)
+
+    def edate_str_short(self):
+        return time_util.format_date_short(self.end_date)
+
+    def sdate_str_iso(self):
+        return time_util.format_date_iso(self.start_date)
+
+    def edate_str_iso(self):
+        return time_util.format_date_iso(time_util.date_offset(self.end_date, 1))
+
+    def week_str(self):
+        return '%02d' % time_util.date_to_iso_week(self.start_date)
 
 
 class Context(object):

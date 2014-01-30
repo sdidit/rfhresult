@@ -7,7 +7,11 @@
 {% block main_sub %}
 
   {% if next_event %}
-    <iframe src="http://free.timeanddate.com/countdown/i3zqeht4/n16/cf12/cm0/cu4/ct0/cs0/ca1/co1/cr0/ss0/cacfff/cpcfff/pc000/tcfff/fn3/fs150/szw320/szh135/tatTime%20left%20to%20{{ next_event|urlencode }}%3A/tacf00/tptTime%20since%20rally%20started%3A/tpc0f0/iso{{ next_event_date }}T00:00:00/pa5" frameborder="0" width="800" height="83"></iframe>
+    {% if next_event.rally.is_in_progress %}
+      <iframe src="http://free.timeanddate.com/countdown/i3zqeht4/n16/cf12/cm0/cu4/ct0/cs0/ca1/co1/cr0/ss0/cacfff/cpcfff/pc000/tcfff/fn3/fs150/szw320/szh135/tat{{ 'Remaining time for'|urlencode }} {{ next_event|urlencode }}%3A/tac0f0/tpt{{ 'Time passed since the end of'|urlencode }} {{ next_event|urlencode }}%3A/tpcf00/iso{{ next_event.edate_str_iso }}/pa5" frameborder="0" width="800" height="83"></iframe>
+    {% else %}
+      <iframe src="http://free.timeanddate.com/countdown/i3zqeht4/n16/cf12/cm0/cu4/ct0/cs0/ca1/co1/cr0/ss0/cacfff/cpcfff/pc000/tcfff/fn3/fs150/szw320/szh135/tat{{ 'Remaining time until'|urlencode }} {{ next_event|urlencode }}%3A/tacf00/tpt{{ 'Time passed since the start of'|urlencode }} {{ next_event|urlencode }}%3A/tpc0f0/iso{{ next_event.sdate_str_iso }}/pa5" frameborder="0" width="800" height="83"></iframe>
+    {% endif %}
   {% endif %}
 
   <p><button id="toggle-empty-weeks">Toggle empty weeks</button></p>

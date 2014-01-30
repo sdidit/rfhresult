@@ -17,6 +17,9 @@ def format_date_short(d):
     return d.strftime("%d/%m") if d else '-'
 
 
+def format_date_iso(d):
+    return d.strftime('%Y-%m-%dT00:00:00') if d else '1970-01-01T00:00:00'
+
 def format_time(t):
     # 123:45.67
     if t == INVALID_TIME:
