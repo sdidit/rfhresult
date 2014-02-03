@@ -29,15 +29,17 @@
     </tr>
     {% for e in events %}
       <tr class="{% if e.rally %}{% cycle 'row1' 'row2' %}{% else %}row3 empty-week{% endif %}">
-        <td class="{% if e.past %}past{% else %}{% if e.future %}future{% else %}current{% endif %}{% endif %}">
-          {{ e.week_str }}
-        </td>
-        <td class="{% if e.past %}past{% else %}{% if e.future %}future{% else %}current{% endif %}{% endif %}">
-          {{ e.sdate_str_short }}
-        </td>
-        <td class="{% if e.past %}past{% else %}{% if e.future %}future{% else %}current{% endif %}{% endif %}">
-          {{ e.edate_str_short }}
-        </td>
+        {% if e.count %}
+          <td class="{% if e.past %}past{% else %}{% if e.future %}future{% else %}current{% endif %}{% endif %}" rowspan="{{ e.count }}">
+            {{ e.week_str }}
+          </td>
+          <td class="{% if e.past %}past{% else %}{% if e.future %}future{% else %}current{% endif %}{% endif %}" rowspan="{{ e.count }}">
+            {{ e.sdate_str_short }}
+          </td>
+          <td class="{% if e.past %}past{% else %}{% if e.future %}future{% else %}current{% endif %}{% endif %}" rowspan="{{ e.count }}">
+            {{ e.edate_str_short }}
+          </td>
+        {% endif %}
         {% if e.rally %}
           <td><a href="/champ/{{ e.rally.champ.key }}/results/?filter=1">{{ e.rally.champ.name }}</a></td>
           <td>

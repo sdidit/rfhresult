@@ -217,6 +217,7 @@ class Event(object):
         self.end_date = time_util.date_offset(self.start_date, 6)
         self.past = today > self.end_date
         self.future = today < self.start_date
+        self.count = 1  # for rowspan
 
     @staticmethod
     def collect_events():
@@ -228,6 +229,16 @@ class Event(object):
                 date = time_util.date_offset(events[i - 1].start_date, 7)
                 if date < events[i].start_date:
                     events.insert(i, Event(date))
+                i += 1
+            # set number of events in same week
+            event = events[0]
+            i = 1
+            while i < len(events):
+                if event.start_date == events[i].start_date:
+                    event.count += 1
+                    events[i].count = 0
+                else:
+                    event = events[i]
                 i += 1
         return events
 
