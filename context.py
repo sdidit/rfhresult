@@ -164,7 +164,6 @@ def perform_race_checks(sender, mail_body):
     """
     race_checks = plugin.rsrbr_2014.race_checks()
     url, checks = race_checks
-    #testing: checks.append(('Hellendoorn', ['1972']))
     if checks:
         members = models.Member.all().filter('rsrbr_id !=', '')
         if members:
@@ -174,11 +173,20 @@ def perform_race_checks(sender, mail_body):
                 for nr in nrs:
                     member = member_map.get(nr)
                     if member and not member.retired and member.email_address:
-                        mail.send_mail(sender=sender,
-                                       to="%s <%s>" % (member, member.email_address),
-                                       subject="Replays opsturen voor %s" % rally,
-                                       body=mail_body % (member, rally, url),
-                                       bcc=sender)
+                        n = models.Notification(ntype='REPLAY_REMINDER',
+                                                recipient=member.email_address,
+                                                rally_name=rally)
+                        ns = models.Notification.all()
+                        ns = ns.filter('ntype =', n.ntype)
+                        ns = ns.filter('recipient =', n.email_address)
+                        ns = ns.filter('rally_name =', n.rally_name)
+                        if not ns.fetch(1):
+                            mail.send_mail(sender=sender,
+                                           to="%s <%s>" % (member, member.email_address),
+                                           subject="Replays opsturen voor %s" % rally,
+                                           body=mail_body % (member, rally, url),
+                                           bcc=sender)
+                            n.put()
 
 
 def reimport_overall_results(rally):

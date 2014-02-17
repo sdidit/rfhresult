@@ -1462,6 +1462,12 @@ class NewsItem(MyModel):
         return {'date': self.date, 'link': self.link, 'title': self.title, 'body': self.body}
 
 
+class Notification(MyModel):
+    ntype = db.StringProperty(required=True, default='REPLAY_REMINDER')
+    recipient = db.EmailProperty(required=True)
+    rally_name = db.StringProperty(required=True)
+
+
 def base_props(request):
     return {
         'user': users.get_current_user(),
