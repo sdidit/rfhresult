@@ -136,24 +136,9 @@ def parse_car_class(pack, car):
                 return pack + '-13'
             if car.endswith('2014'):
                 return pack + '-14'
-        elif pack == 'N4_S2000_2':
+        elif pack == 'N4S':
             if car.endswith('RRC'):
                 return 'RRC'
-    return pack_to_class.get(pack) or pack[:2]
-
-
-def parse_official_car_class(pack, car):
-    if pack == 'A8W-11' or pack == 'A8W-12':
-        return pack
-    if pack == 'A8' and car:
-        if car in wrc2012_cars or car.endswith('2012'):
-            return 'A8W-12'
-        if car.endswith('2013'):
-            return 'A8W-13'
-        if car.endswith('2014'):
-            return 'A8W-14'
-        if 'WRC' in car:
-            return 'A8W'
     return pack_to_class.get(pack) or pack[:2]
 
 

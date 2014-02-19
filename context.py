@@ -12,6 +12,7 @@ import plugin.rsrbr_2014
 import plugin.rbrtm_2011
 import plugin.rsfhu_2012
 import models
+import settings
 import time_util
 import tools
 import charts
@@ -163,7 +164,6 @@ def perform_race_checks(sender, mail_body):
     """
     race_checks = plugin.rsrbr_2014.race_checks()
     url, checks = race_checks
-    #testing: checks.append(('Hellendoorn', ['1972']))
     if checks:
         members = models.Member.all().filter('rsrbr_id !=', '')
         if members:
@@ -173,11 +173,20 @@ def perform_race_checks(sender, mail_body):
                 for nr in nrs:
                     member = member_map.get(nr)
                     if member and not member.retired and member.email_address:
-                        mail.send_mail(sender=sender,
-                                       to="%s <%s>" % (member.name, member.email_address),
-                                       subject="Replays opsturen voor %s" % rally,
-                                       body=mail_body % (member.name, rally.name, url),
-                                       bcc=sender)
+                        n = models.Notification(ntype='REPLAY_REMINDER',
+                                                recipient=member.email_address,
+                                                rally_name=rally)
+                        ns = models.Notification.all()
+                        ns = ns.filter('ntype =', n.ntype)
+                        ns = ns.filter('recipient =', n.email_address)
+                        ns = ns.filter('rally_name =', n.rally_name)
+                        if not ns.fetch(1):
+                            mail.send_mail(sender=sender,
+                                           to="%s <%s>" % (member, member.email_address),
+                                           subject="Replays opsturen voor %s" % rally,
+                                           body=mail_body % (member, rally, url),
+                                           bcc=sender)
+                            n.put()
 
 
 def reimport_overall_results(rally):
@@ -206,6 +215,70 @@ def collect_news(past_days=100, max_items=5):
     if max_items > 0:
         news = news[:max_items]
     return news
+
+
+class Event(object):
+    def __init__(self, start_date, rally=None):
+        self.start_date = start_date
+        self.rally = rally
+        today = time_util.today()
+        self.end_date = time_util.date_offset(self.start_date, 6)
+        self.past = today > self.end_date
+        self.future = today < self.start_date
+        self.count = 1  # for rowspan
+
+    @staticmethod
+    def collect_events():
+        events = [Event(rally.start_date, rally) for rally in models.Rally.all_rallies_sortby_date()]
+        if len(events) > 1:
+            # insert empty events
+            i = 1
+            while i < len(events):
+                date = time_util.date_offset(events[i - 1].start_date, 7)
+                if date < events[i].start_date:
+                    events.insert(i, Event(date))
+                i += 1
+            # set number of events in same week
+            event = events[0]
+            i = 1
+            while i < len(events):
+                if event.start_date == events[i].start_date:
+                    event.count += 1
+                    events[i].count = 0
+                else:
+                    event = events[i]
+                i += 1
+        return events
+
+    def __str__(self):
+        return unicode(self).encode(settings.DEFAULT_CHARSET)
+
+    def __unicode__(self):
+        return self.rally.name if self.rally else self.sdate_str()
+
+    def sdate_str(self):
+        return time_util.format_date(self.start_date)
+
+    def edate_str(self):
+        return time_util.format_date(self.end_date)
+
+    def sdate_str_short(self):
+        return time_util.format_date_short(self.start_date)
+
+    def edate_str_short(self):
+        return time_util.format_date_short(self.end_date)
+
+    def edate_str_short(self):
+        return time_util.format_date_short(self.end_date)
+
+    def sdate_str_iso(self):
+        return time_util.format_date_iso(self.start_date)
+
+    def edate_str_iso(self):
+        return time_util.format_date_iso(time_util.date_offset(self.end_date, 1))
+
+    def week_str(self):
+        return '%02d' % time_util.date_to_iso_week(self.start_date)
 
 
 class Context(object):

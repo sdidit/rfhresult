@@ -134,21 +134,27 @@ class MainHandler(webapp.RequestHandler):
 
 class ScheduleHandler(webapp.RequestHandler):
     def get(self):
-        rallies = models.Rally.all_rallies_sortby_date()
+        events = context.Event.collect_events()
+        next_rally = models.Rally.rallies_in_progress_or_future(1)
+        next_event = context.Event(next_rally[0].start_date, next_rally[0]) if next_rally else None
         self.response.out.write(
             template.render(settings.template_path('main_schedule.html'), create_props(self.request, None, {
                 'title': 'Schedule',
-                'rallies': rallies,
+                'events': events,
+                'next_event': next_event,
             })))
 
 
 class MijnRallyScheduleHandler(webapp.RequestHandler):
     def get(self):
-        rallies = models.Rally.all_rallies_sortby_date()
+        events = context.Event.collect_events()
+        next_rally = models.Rally.rallies_in_progress_or_future(1)
+        next_event = context.Event(next_rally[0].start_date, next_rally[0]) if next_rally else None
         self.response.out.write(
             template.render(settings.template_path('mijnrally_schedule.html'), create_props(self.request, None, {
                 'title': 'Schedule',
-                'rallies': rallies,
+                'events': events,
+                'next_event': next_event,
             })))
 
 
@@ -165,12 +171,15 @@ class MijnRallyUpcomingRalliesHandler(webapp.RequestHandler):
         except ValueError:
             width = 0
         rallies = models.Rally.rallies_in_progress_or_future(num or 1)
-        self.response.out.write(template.render(settings.template_path('mijnrally_upcoming_rallies.html'),
-                                                create_props(self.request, None, {
-                                                    'title': 'Toekomstige rallies',
-                                                    'rallies': rallies,
-                                                    'width': width,
-                                                })))
+        next_event = context.Event(rallies[0].start_date, rallies[0]) if rallies else None
+        path = settings.template_path('mijnrally_upcoming_rallies.html')
+        self.response.out.write(
+            template.render(path, create_props(self.request, None, {
+                'title': 'Toekomstige rallies',
+                'rallies': rallies,
+                'width': width,
+                'next_event': next_event
+            })))
 
 
 class MemberListHandler(webapp.RequestHandler):

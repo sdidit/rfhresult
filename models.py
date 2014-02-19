@@ -3,6 +3,7 @@ import urllib2
 import logging
 import cPickle
 import zlib
+import itertools
 
 from google.appengine.ext import db
 from google.appengine.api import users
@@ -917,27 +918,35 @@ class Rally(MyModel):
         today = time_util.today()
         # cannot use two inequality tests in one query, so filter end date manually
         rallies = cls.all().filter('start_date <=', today).order('start_date')
-        rallies = filter(lambda r: today <= r.end_date, rallies)
-        rallies = filter(cls.is_visible, rallies)
-        return rallies[:count] if count > 0 else rallies
+        rallies = itertools.ifilter(lambda r: today <= r.end_date, rallies)
+        rallies = itertools.ifilter(cls.is_visible, rallies)
+        if count > 0:
+            rallies = itertools.islice(rallies, count)
+        return list(rallies)
 
     @classmethod
     def rallies_in_future(cls, count=0):
         rallies = cls.all().filter('start_date >', time_util.today()).order('start_date')
-        rallies = filter(cls.is_visible, rallies)
-        return rallies[:count] if count > 0 else rallies
+        rallies = itertools.ifilter(cls.is_visible, rallies)
+        if count > 0:
+            rallies = itertools.islice(rallies, count)
+        return list(rallies)
 
     @classmethod
     def rallies_in_progress_or_future(cls, count=0):
         rallies = cls.all().filter('end_date >=', time_util.today()).order('end_date')
-        rallies = filter(cls.is_visible, rallies)
-        return rallies[:count] if count > 0 else rallies
+        rallies = itertools.ifilter(cls.is_visible, rallies)
+        if count > 0:
+            rallies = itertools.islice(rallies, count)
+        return list(rallies)
 
     @classmethod
     def rallies_in_past(cls, count=0):
         rallies = cls.all().filter('end_date <', time_util.today()).order('-end_date')
-        rallies = filter(cls.is_visible_for_results, rallies)
-        return rallies[:count] if count > 0 else rallies
+        rallies = itertools.ifilter(cls.is_visible_for_results, rallies)
+        if count > 0:
+            rallies = itertools.islice(rallies, count)
+        return list(rallies)
 
     @classmethod
     def all_rallies_sortby_date(cls):
@@ -964,9 +973,6 @@ class Rally(MyModel):
 
     def period_short_str(self):
         return '%s - %s' % (self.sdate_short_str(), self.edate_short_str())
-
-    def week_str(self):
-        return '%02d' % time_util.date_to_iso_week(self.start_date)
 
     def stage_nrs(self):
         return range(1, self.stage_count + 1)
@@ -1454,6 +1460,12 @@ class NewsItem(MyModel):
 
     def make_entry(self):
         return {'date': self.date, 'link': self.link, 'title': self.title, 'body': self.body}
+
+
+class Notification(MyModel):
+    ntype = db.StringProperty(required=True, default='REPLAY_REMINDER')
+    recipient = db.EmailProperty(required=True)
+    rally_name = db.StringProperty(required=True)
 
 
 def base_props(request):
