@@ -567,6 +567,7 @@ class TeamCup(MyModel):
             diff = count - len(mrs)
             if diff > 0:
                 points += [0] * diff
+            points += [tr.points - sum(points)]  # last part of the bar for bonus points
             return charts.ChartItem(tr.team.name, points)
 
         items = map(create_item, self.standings)

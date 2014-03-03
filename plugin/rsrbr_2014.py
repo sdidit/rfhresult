@@ -156,7 +156,9 @@ def parse_time(s):
         logging.exception('Could not parse time "%s": %s' % (s, str(e)))
         return time_util.INVALID_TIME
 
-status_dict = {'finished': STATE_FINISHED, 'retired': STATE_RETIRED, 'skipped': STATE_SKIPPED,
+status_dict = {'finished': STATE_FINISHED,
+               'retired': STATE_RETIRED,
+               'skipped': STATE_SKIPPED,
                'in progress': STATE_IN_PROGRESS}
 
 
@@ -331,7 +333,7 @@ def single_public_result(rally, session, ss):
         def convert(e):
             columns = selcolumns(e)
             it = iter(columns)
-            it.next() # skip pos
+            it.next()  # skip pos
             plugin_id = text(it.next())
             name_elem = it.next()
             country = flagre.search(selflag(name_elem[0])[0].get('src'))
@@ -352,8 +354,8 @@ def single_public_result(rally, session, ss):
             if ss == 0:
                 status = STATE_FINISHED
             else:
-                it.next() # skip diff to leader
-                it.next() # skip diff to prev
+                it.next()  # skip diff to leader
+                it.next()  # skip diff to prev
                 status = parse_status(text(it.next()))
             return Result(plugin_id, name, parse_country(country), pack, car, split1, split2, time, session, status)
 
