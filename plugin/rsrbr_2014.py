@@ -184,54 +184,55 @@ def official_results(name, ss=0):
             if result.status_code == 200:
                 content = result.content
                 memcache.add(key, zlib.compress(content), time_util.SECS_IN_HOUR)
+            else:
+                logging.error('Could not get results: http error ' + str(result.status_code))
         else:
             content = zlib.decompress(content)
-        if content:
-            doc = lxml.html.fromstring(content)
-            items = doc.cssselect('table[bgcolor="#FFFFFF"] tr.trtxtblack')[1:]
-            selcolumns = CSSSelector('td')
-            selname = CSSSelector('b')
-            selcar = CSSSelector('font:nth-child(3)')
-            selflag = CSSSelector('img')
-            flagre = re.compile(r'/(\w+)\.jpg')
 
-            def convert(e):
-                columns = selcolumns(e)
-                it = iter(columns)
-                it.next()  # skip pos
-                plugin_id = text(it.next())
-                name = text(selname(it.next()))
-                car = text(selcar(e)[0])
-                flag = selflag(e)[0].get('src')
-                country = flagre.search(flag)
-                country = parse_country(country.group(1)) if country else ''
-                it.next()  # skip stable
-                it.next()  # skip class
-                if ss == 0:
-                    split1 = time_util.INVALID_TIME
-                    split2 = time_util.INVALID_TIME
-                else:
-                    split1 = parse_time(text(it.next()))
-                    split2 = parse_time(text(it.next()))
-                time = parse_time(text(it.next()))
-                it.next()  # skip diff leader
-                it.next()  # skip diff prev
-                it.next()  # skip points
-                status = parse_official_status(text(it.next()))
-                return Result(plugin_id, name, country, None, car, split1, split2, time, 0, status)
+        doc = lxml.html.fromstring(content)
+        items = doc.cssselect('table[bgcolor="#FFFFFF"] tr.trtxtblack')[1:]
+        selcolumns = CSSSelector('td')
+        selname = CSSSelector('b')
+        selcar = CSSSelector('font:nth-child(3)')
+        selflag = CSSSelector('img')
+        flagre = re.compile(r'/(\w+)\.jpg')
 
-            results = map(convert, items)
-            if results:
-                express = express_results(name, ss)
-                express_map = {}
-                for result in express:
-                    express_map[result.plugin_id] = result
-                for result in results:
-                    er = express_map.get(result.plugin_id)
-                    if er:
-                        result.car_class = er.car_class
-            return results
-        logging.error('Could not get results: http error ' + str(result.status_code))
+        def convert(e):
+            columns = selcolumns(e)
+            it = iter(columns)
+            it.next()  # skip pos
+            plugin_id = text(it.next())
+            name = text(selname(it.next()))
+            car = text(selcar(e)[0])
+            flag = selflag(e)[0].get('src')
+            country = flagre.search(flag)
+            country = parse_country(country.group(1)) if country else ''
+            it.next()  # skip stable
+            it.next()  # skip class
+            if ss == 0:
+                split1 = time_util.INVALID_TIME
+                split2 = time_util.INVALID_TIME
+            else:
+                split1 = parse_time(text(it.next()))
+                split2 = parse_time(text(it.next()))
+            time = parse_time(text(it.next()))
+            it.next()  # skip diff leader
+            it.next()  # skip diff prev
+            it.next()  # skip points
+            status = parse_official_status(text(it.next()))
+            return Result(plugin_id, name, country, None, car, split1, split2, time, 0, status)
+
+        results = map(convert, items)
+        if results:
+            express = express_results(name, ss)
+            express_map = {}
+            for result in express:
+                express_map[result.plugin_id] = result
+            for result in results:
+                er = express_map.get(result.plugin_id)
+                if er:
+                    result.car_class = er.car_class
+        return results
     except Exception, e:
         logging.exception('Could not get results: ' + str(e))
     return ()
@@ -256,46 +257,48 @@ def express_results(name, ss=0):
             if result.status_code == 200:
                 content = result.content
                 memcache.add(key, zlib.compress(content), time_util.SECS_IN_HOUR)
+            else:
+                logging.error('Could not get results: http error ' + str(result.status_code))
+                return ()
         else:
             content = zlib.decompress(content)
-        if content:
-            doc = lxml.html.fromstring(content)
-            items = doc.cssselect('table[bgcolor="#FFFFFF"] tr.trtxtblack')[1:]
-            selcolumns = CSSSelector('td')
-            selflag = CSSSelector('img')
-            flagre = re.compile(r'/(\w+)\.jpg')
 
-            def convert(e):
-                columns = selcolumns(e)
-                it = iter(columns)
-                it.next()  # skip pos
-                plugin_id = text(it.next())
-                name_elem = it.next()
-                name = text(name_elem)
-                flag = selflag(name_elem[0])[0].get('src')
-                country = flagre.search(flag)
-                country = parse_country(country.group(1)) if country else ''
-                car = text(it.next())
-                group = text(it.next())
-                cls = text(it.next())
-                pack = group + cls
-                car_class = parse_car_class(pack, car)
-                if ss == 0:
-                    split1 = time_util.INVALID_TIME
-                    split2 = time_util.INVALID_TIME
-                else:
-                    split1 = parse_time(text(it.next()))
-                    split2 = parse_time(text(it.next()))
-                time = parse_time(text(it.next()))
-                it.next()  # skip diff leader
-                it.next()  # skip diff prev
-                status = parse_official_status(text(it.next()))
-                return Result(plugin_id, name, country, car_class, car, split1, split2, time, 0, status)
+        doc = lxml.html.fromstring(content)
+        items = doc.cssselect('table[bgcolor="#FFFFFF"] tr.trtxtblack')[1:]
+        selcolumns = CSSSelector('td')
+        selflag = CSSSelector('img')
+        flagre = re.compile(r'/(\w+)\.jpg')
 
-            express = map(convert, items)
-            memcache.add(key, express, time_util.SECS_IN_HOUR)
-            return express
-        logging.error('Could not get results: http error ' + str(result.status_code))
+        def convert(e):
+            columns = selcolumns(e)
+            it = iter(columns)
+            it.next()  # skip pos
+            plugin_id = text(it.next())
+            name_elem = it.next()
+            name = text(name_elem)
+            flag = selflag(name_elem[0])[0].get('src')
+            country = flagre.search(flag)
+            country = parse_country(country.group(1)) if country else ''
+            car = text(it.next())
+            group = text(it.next())
+            cls = text(it.next())
+            pack = group + cls
+            car_class = parse_car_class(pack, car)
+            if ss == 0:
+                split1 = time_util.INVALID_TIME
+                split2 = time_util.INVALID_TIME
+            else:
+                split1 = parse_time(text(it.next()))
+                split2 = parse_time(text(it.next()))
+            time = parse_time(text(it.next()))
+            it.next()  # skip diff leader
+            it.next()  # skip diff prev
+            status = parse_official_status(text(it.next()))
+            return Result(plugin_id, name, country, car_class, car, split1, split2, time, 0, status)
+
+        express = map(convert, items)
+        memcache.add(key, express, time_util.SECS_IN_HOUR)
+        return express
     except Exception, e:
         logging.exception('Could not get results: ' + str(e))
     return ()
