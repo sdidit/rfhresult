@@ -189,9 +189,9 @@ def official_results(name, ss=0):
         if content:
             doc = lxml.html.fromstring(content)
             items = doc.cssselect('table[bgcolor="#FFFFFF"] tr.trtxtblack')[1:]
-            selcolumns = CSSSelector('td b')
+            selcolumns = CSSSelector('td')
+            selname = CSSSelector('b')
             selcar = CSSSelector('font:nth-child(3)')
-            selstatus = CSSSelector('td:nth-child(12)')
             selflag = CSSSelector('img')
             flagre = re.compile(r'/(\w+)\.jpg')
 
@@ -200,12 +200,12 @@ def official_results(name, ss=0):
                 it = iter(columns)
                 it.next()  # skip pos
                 plugin_id = text(it.next())
-                name = text(it.next())
+                name = text(selname(it.next()))
                 car = text(selcar(e)[0])
                 flag = selflag(e)[0].get('src')
                 country = flagre.search(flag)
                 country = parse_country(country.group(1)) if country else ''
-                it.next()  # skip group
+                it.next()  # skip stable
                 it.next()  # skip class
                 if ss == 0:
                     split1 = time_util.INVALID_TIME
@@ -214,8 +214,10 @@ def official_results(name, ss=0):
                     split1 = parse_time(text(it.next()))
                     split2 = parse_time(text(it.next()))
                 time = parse_time(text(it.next()))
+                it.next()  # skip diff leader
+                it.next()  # skip diff prev
                 it.next()  # skip points
-                status = parse_official_status(text(selstatus(e)[0]))
+                status = parse_official_status(text(it.next()))
                 return Result(plugin_id, name, country, None, car, split1, split2, time, 0, status)
 
             results = map(convert, items)
