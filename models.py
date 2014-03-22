@@ -439,6 +439,9 @@ class Member(MyModel):
     def active_as(self):
         return filter(lambda d: d.champ.is_non_hidden(), self.driver_set.filter('active', True))
 
+    def wants_notifications(self):
+        return not self.retired and self.email_address
+
     def __unicode__(self):
         return self.name
 

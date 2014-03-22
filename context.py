@@ -172,7 +172,7 @@ def perform_race_checks(sender, mail_body):
                 rally, nrs = check
                 for nr in nrs:
                     member = member_map.get(nr)
-                    if member and not member.retired and member.email_address:
+                    if member and member.wants_notifications():
                         n = models.Notification(ntype='REPLAY_REMINDER',
                                                 recipient=member.email_address,
                                                 rally_name=rally)

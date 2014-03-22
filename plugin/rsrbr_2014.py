@@ -34,6 +34,7 @@ roadbook_url = url_base + 'roadbook.asp'
 public_roadbook_url = url_base + 'public_index_live.asp'
 public_rally_url = url_base + 'public_classement_live.asp'
 public_stage_url = url_base + 'public_live.asp'
+racecheck_url = url_base + 'live_rally_control_list.asp?week=%d'
 
 # --- public session ----------------------------------------------------------------------#
 #       roadbook: public_roadbook_url + '?rallye=RFH%20EVO%206%20TME%20Cup%20Gravel5'      #
@@ -568,31 +569,36 @@ def roadbook_public(name, session_count):
     return roadbook
 
 
-def race_checks():
-    # todo: use lxml
+def race_checks(weeknr=0):
     """(url, [(rally_name, [driver id, ...]), ...])"""
-    data = urllib.urlopen(news_url).read()
-    results = re.findall('style="color:  darkblue;">([^<]+)</span></span></span><br>([^<&]+)(?:&nbsp;|<)??', data)
+    if weeknr == 0:
+        # last week
+        weeknr = time_util.date_to_iso_week(time_util.date_offset(time_util.today(), -7))
+    url = racecheck_url % weeknr
+    data = urllib2.urlopen(url).read()
+    doc = lxml.html.fromstring(data)
+    lines = [line.text_content().strip() for line in doc.cssselect('.filets')[1:]]
 
-    def convert(result):
-        def get_nr(driver):
-            driver = driver.strip()
-            if driver:
-                m = re.search('(\d+)', driver)
-                if m:
-                    return m.group(1)
-            return None
+    checks = []
+    rally = None
+    drivers = []
+    for line in lines:
+        if rally is None:
+            rally = line
+        else:
+            if len(line) > 0:
+                if line.isdigit():
+                    drivers.append(line)  # driver id
+                elif drivers and (line.endswith('received') or line.endswith('DNF')):
+                    drivers.pop()
+            else:
+                checks.append((rally, drivers))
+                rally = None
+                drivers = []
+    if rally:
+        checks.append((rally, drivers))
 
-        rally, checks = result
-        drivers = checks.split('/')
-        return rally, filter(lambda nr: nr is not None, map(get_nr, drivers))
-
-    results = map(convert, results)
-    item_url = news_url
-    m = re.search(r'itemid: #(\d+)', data)
-    if m:
-        item_url += '?id=%s' % m.group(1)
-    return item_url, results
+    return url, checks
 
 
 def parse_roadbook_csv(f):
