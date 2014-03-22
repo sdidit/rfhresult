@@ -209,7 +209,9 @@ def official_results(name, ss=0):
             flag = selflag(e)[0].get('src')
             country = flagre.search(flag)
             country = parse_country(country.group(1)) if country else ''
+            it.next()  # skip team
             it.next()  # skip stable
+            it.next()  # skip group
             it.next()  # skip class
             if ss == 0:
                 split1 = time_util.INVALID_TIME
