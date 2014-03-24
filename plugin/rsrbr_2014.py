@@ -110,10 +110,17 @@ country_to_code = {
 }
 
 
-def fetch(url, data=None):
-    if data:
-        url += '?' + data
-    return urlfetch.fetch(url, deadline=TIMEOUT_SECS)
+def fetch(url, **kwargs):
+    if kwargs:
+        args = []
+        for key, value in kwargs.iteritems():
+            k = urllib.quote(key)
+            v = value
+            if isinstance(v, basestring):
+                v = urllib.quote(value)
+            args.append('%s=%s' % (k, v))
+        url += '?' + '&'.join(args)
+    return urlfetch.fetch(url, deadline=TIMEOUT_SECS, follow_redirects=False)
 
 
 def _decode(s):
@@ -411,7 +418,7 @@ def determine_merge(rally):
 def fix_car(final_result, rally, ss):
     # public overall result lacks pack and car (unless there's a fixed car), get it from first stage result
     if ss == 0 and not rally.champ.fixed_car:
-        session_ss1_results = {} # cache
+        session_ss1_results = {}  # cache
         for pid, r in final_result.iteritems():
             if not r.car:
                 ss1_result = session_ss1_results.get(r.session)
@@ -467,7 +474,11 @@ def parse_roadbook(html, name):
         year = settings.YEAR - 1 if week >= 51 else settings.YEAR
         sdate, edate = time_util.week_boundaries(year, week)
 
-    leg1_table = doc.cssselect("table.trtxtblack")[1]
+    leg1_select = doc.cssselect("table.trtxtblack")
+    if not leg1_select:
+        return None
+
+    leg1_table = leg1_select[1]
     leg1_table_header = leg1_table.cssselect("tr:nth-child(2) .filets")
     column_count = len(leg1_table_header)
     has_weather = column_count == 9
@@ -537,14 +548,15 @@ def roadbook(name):
     roadbook = None
     if name:
         try:
-            result = fetch(roadbook_url, 'rallye=' + urllib.quote(name))
+            result = fetch(roadbook_url, rallye=name)
             if result.status_code == 200:
                 roadbook = parse_roadbook(result.content, name)
         except:
-            logging.exception('Could not get roadbook')
+            logging.exception('Could not get roadbook of ' + name)
     return roadbook
 
 
+# noinspection PyUnusedLocal
 def roadbook2(name, legs):
     roadbook = None
     return roadbook
@@ -607,6 +619,7 @@ def race_checks(weeknr=0):
     return url, checks
 
 
+# noinspection PyUnusedLocal
 def parse_roadbook_csv(f):
     # it was decided to import the roadbook from RSRBR directly
     return None
