@@ -202,6 +202,7 @@ def official_results(name, ss=0):
 
         def convert(e):
             columns = selcolumns(e)
+            count = len(columns)
             it = iter(columns)
             it.next()  # skip pos
             plugin_id = text(it.next())
@@ -211,13 +212,18 @@ def official_results(name, ss=0):
             country = flagre.search(flag)
             country = parse_country(country.group(1)) if country else ''
             it.next()  # skip team
-            it.next()  # skip stable
-            it.next()  # skip group
-            it.next()  # skip class
             if ss == 0:
+                if count == 12:
+                    it.next()  # skip stable
+                    it.next()  # skip group
+                it.next()  # skip class
                 split1 = time_util.INVALID_TIME
                 split2 = time_util.INVALID_TIME
             else:
+                if count == 14:
+                    it.next()  # skip stable
+                    it.next()  # skip group
+                it.next()  # skip class
                 split1 = parse_time(text(it.next()))
                 split2 = parse_time(text(it.next()))
             time = parse_time(text(it.next()))
