@@ -97,6 +97,7 @@ class PageNotFoundHandler(webapp.RequestHandler):
     def get(self):
         self.error(404)
         p = create_props(self.request, None, {'title': 'Page Not Found'})
+        p['host_url'] = self.request.host_url
         self.response.out.write(template.render(settings.template_path('404.html'), p))
 
 

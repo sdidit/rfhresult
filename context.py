@@ -154,7 +154,7 @@ def reimport_rally(rally):
     return True
 
 
-def perform_race_checks(sender, mail_body):
+def perform_race_checks(sender, mail_body, host_url):
     """
     Send a mail to member who have to send in their replays.
 
@@ -165,6 +165,7 @@ def perform_race_checks(sender, mail_body):
     race_checks = plugin.rsrbr_2014.race_checks()
     url, checks = race_checks
     if checks:
+        url = '%s/%s' % (host_url, url)
         members = models.Member.all().filter('rsrbr_id !=', '')
         if members:
             member_map = dict([(member.rsrbr_id, member) for member in members])

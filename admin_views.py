@@ -132,7 +132,7 @@ class FlushCacheHandler(webapp.RequestHandler):
 
 class CheckRacesHandler(webapp.RequestHandler):
     def get(self):
-        context.perform_race_checks(settings.ADMIN_EMAIL, REPLAY_REMINDER_MAIL_BODY)
+        context.perform_race_checks(settings.ADMIN_EMAIL, REPLAY_REMINDER_MAIL_BODY, self.request.host_url)
 
 
 class CheckResultsHandler(webapp.RequestHandler):
