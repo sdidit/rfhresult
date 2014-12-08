@@ -35,7 +35,7 @@ class Points(object):
         return self.points if self.relevant else 0
 
     def is_podium(self):
-        return self.pos <= 3
+        return 1 <= self.pos <= 3
 
     def __cmp__(self, p):
         return self.points - p.points or self.nr - p.nr
