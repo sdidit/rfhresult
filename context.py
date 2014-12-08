@@ -4,13 +4,7 @@ import itertools
 from google.appengine.api import memcache
 from google.appengine.api import mail
 
-import plugin.rsrbr_2010
-import plugin.rsrbr_2011
-import plugin.rsrbr_2012
-import plugin.rsrbr_2013
 import plugin.rsrbr_2014
-import plugin.rbrtm_2011
-import plugin.rsfhu_2012
 import models
 import settings
 import time_util
@@ -19,25 +13,29 @@ import charts
 
 
 PLUGINS = {
-    'RSRBR_2010': plugin.rsrbr_2010,
-    'RSRBR_2011': plugin.rsrbr_2011,
-    'RSRBR_2012': plugin.rsrbr_2012,
-    'RSRBR_2013': plugin.rsrbr_2013,
+    # 'RSRBR_2010': plugin.rsrbr_2010,
+    # 'RSRBR_2011': plugin.rsrbr_2011,
+    # 'RSRBR_2012': plugin.rsrbr_2012,
+    # 'RSRBR_2013': plugin.rsrbr_2013,
     'RSRBR_2014': plugin.rsrbr_2014,
-    'RBRTM_2011': plugin.rbrtm_2011,
-    'RSFHU_2012': plugin.rsfhu_2012
+    # 'RBRTM_2011': plugin.rbrtm_2011,
+    # 'RSFHU_2012': plugin.rsfhu_2012
 }
 
 
 class Points(object):
     def __init__(self, nr):
         self.points = 0
+        self.pos = 0
         self.relevant = False
         self.nr = nr
         self.present = False
 
     def effective_points(self):
         return self.points if self.relevant else 0
+
+    def is_podium(self):
+        return self.pos <= 3
 
     def __cmp__(self, p):
         return self.points - p.points or self.nr - p.nr
@@ -65,11 +63,21 @@ class DriverStandings(object):
     def cumulative_totals(self):
         return tools.accumulate(p.effective_points() for p in self.rally_points)
 
+    def podium_finishes(self):
+        return len(filter(Points.is_podium, self.rally_points))
+
     def __cmp__(self, ds):
         c = self.total - ds.total
         if c:
             return c
-        # don't use reversed(zip(plist1, plist2)) because iterators are more efficient
+
+        # if points are equal, sort on number of podium finishes
+        c = self.podium_finishes() - ds.podium_finishes()
+        if c:
+            return c
+
+        # TODO: if number of podium finishes are equal, sort on number of scratches
+
         plist1 = reversed(self.rally_points)
         plist2 = reversed(ds.rally_points)
         for p1, p2 in itertools.izip(plist1, plist2):
@@ -483,6 +491,7 @@ class Context(object):
                         standings[plugin_id] = ds
                     rally_points = ds.rally_points[r]
                     rally_points.points = result.total_points()
+                    rally_points.pos = result.pos
                     rally_points.present = True     # driver was there
         self.rally = None
 
