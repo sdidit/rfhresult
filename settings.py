@@ -11,7 +11,7 @@ ROOT = os.path.dirname(__file__)
 STATIC_ROOT = os.path.join(ROOT, 'static')
 TEMPLATE_ROOT = os.path.join(ROOT, 'templates')
 
-YEAR = 2014
+YEAR = 2015
 
 # 10 years...
 MAX_AGE_NEWS = 10 * 365

@@ -16,7 +16,9 @@ import charts
 
 
 ALL_CLASSES = (
-    'A8W-13', 'A8W-12', 'A8W-11', 'A8W', 'A8', 'S2000', 'RRC', 'R3', 'A7', 'R2', 'A6', 'A5', 'N4', 'N3', 'N2', 'N1',
+    'A8W-14', 'A8W-13', 'A8W-12', 'A8W-11', 'A8W',
+    'A8', 'S2000', 'RRC', 'R3', 'A7', 'R2', 'A6', 'A5',
+    'N4', 'N3', 'N2', 'N1',
     'GT', 'VH', 'Group_H', 'Group_B')
 
 CLASS_FACTORS = {}  # 'A8': 0.75, 'A7': 0.9, 'S2': 0.9, 'N4': 0.9}
@@ -24,10 +26,10 @@ CLASS_FACTORS = {}  # 'A8': 0.75, 'A7': 0.9, 'S2': 0.9, 'N4': 0.9}
 ALL_COUNTRIES = (
     '-', 'ad', 'ar', 'au', 'bb', 'be', 'bg', 'br', 'ca', 'ch', 'co', 'cr', 'ct', 'cz', 'de', 'dk', 'ec', 'ee', 'es',
     'fi', 'fr', 'gr', 'hr', 'hu', 'il', 'ir', 'it', 'jm', 'lk', 'lt', 'lv', 'mg', 'mq', 'mx', 'nl', 'no', 'ph', 'pl',
-    'pt', 'py', 'ro', 'ru', 'se', 'si', 'tr', 'uk', 'us')
+    'pt', 'py', 'ro', 'ru', 'PLUGINSse', 'si', 'tr', 'uk', 'us')
 
 ALL_PLUGINS = ('RSRBR', 'RBRTM', 'RSFHU')
-ALL_PLUGIN_VERSIONS = ('2010', '2011', '2012', '2013', '2014')
+ALL_PLUGIN_VERSIONS = ('2010', '2011', '2012', '2013', '2014', '2015')
 ALL_CHAMP_TYPES = ('Official', 'Unofficial', 'Public')
 ALL_CHAMP_VISIBILITIES = ('Hidden', 'Archived', 'Visible')
 ALL_POINTS_SYSTEMS = ('KNAF2009', 'KNAF2010', 'KNAF2011', 'WRC2011', 'CHALLENGE', 'MDO2013')
@@ -825,6 +827,39 @@ class Champ(MyModel):
         reduce(lambda prev, result: result.calc_points(first, prev, ps), results, first)
         return results
 
+    def import_rallies(self, rallies_csv):
+        this_year = time_util.today().year
+        rally = None
+        stages = []
+        for line in rallies_csv.splitlines():
+            columns = line.split(u'|')
+            if len(columns) > 0 and columns[0]:
+                if rally is None:
+                    rally = self.rally_set.filter('import_name =', columns[0]).get()
+                    week = int(columns[1])
+                    year = this_year
+                    if week >= 51:
+                        year -= 1
+                    sdate, edate = time_util.week_boundaries(year, week)
+                    if rally:
+                        rally.start_date = sdate
+                        rally.end_date = edate
+                    else:
+                        rally = Rally(champ=self,
+                                      name=columns[0],
+                                      import_name=columns[0],
+                                      start_date=sdate,
+                                      end_date=edate)
+                elif columns[0] == 'End':
+                    if rally:
+                        rally.stage_count = len(stages)
+                        rally.leg_count = int(stages[rally.stage_count - 1][0]) if stages else 0
+                        rally.put()
+                    rally = None
+                    stages = []
+                else:
+                    stages.append(line)
+
     def import_roadbook(self, roadbook):
         rallies = [rally for rally in self.rally_set.filter('name', roadbook.name).fetch(1)]
         if rallies:
@@ -1315,7 +1350,7 @@ class Stage(MyModel):
             self.tyre_change = self.nr_in_leg == 1
 
     def import_roadbook_stage(self, rs):
-        if rs.stage_name and self.has_default_name():
+        if rs.stage_name: # and self.has_default_name():
             self.name = rs.stage_name
         if rs.rbr_stage_name:
             self.rbr_name = rs.rbr_stage_name

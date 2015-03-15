@@ -24,8 +24,8 @@ url_base = 'http://' + domain + '/'
 news_url = url_base + 'mod_view.asp'  # pass id for specific news item, no id for latest, id=0 for empty (news selector combobox only)
 
 rally_express_url = url_base + 'results_express.asp'
-rally_official_url = url_base + 'results_rank_rally.asp'  # http://xiii.rallyesim.com/results_rank_rally.asp?rallye=Rally_of_the_1000_Lakes&order=Time
-rally_official_stage_url = url_base + 'results_stage.asp'  # http://xiii.rallyesim.com/results_stage.asp?rallye=Rally_of_the_1000_Lakes&stage=1&Rank_View=0&order=Time
+rally_official_url = url_base + 'results_rank_rally.asp'  # http://xiv.rallyesim.com/results_rank_rally.asp?rallye=Rally_of_the_1000_Lakes&order=Time
+rally_official_stage_url = url_base + 'results_stage.asp'  # http://xiv.rallyesim.com/results_stage.asp?rallye=Rally_of_the_1000_Lakes&stage=1&Rank_View=0&order=Time
 rally_live_url = url_base + 'classement_live.asp'
 rally_live_stage_url = url_base + 'live.asp'
 rally_live_index_url = url_base + 'index_live.asp'

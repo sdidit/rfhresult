@@ -5,6 +5,7 @@ from google.appengine.api import memcache
 from google.appengine.api import mail
 
 import plugin.rsrbr_2014
+import plugin.rsrbr_2015
 import models
 import settings
 import time_util
@@ -18,6 +19,7 @@ PLUGINS = {
     # 'RSRBR_2012': plugin.rsrbr_2012,
     # 'RSRBR_2013': plugin.rsrbr_2013,
     'RSRBR_2014': plugin.rsrbr_2014,
+    'RSRBR_2015': plugin.rsrbr_2015,
     # 'RBRTM_2011': plugin.rbrtm_2011,
     # 'RSFHU_2012': plugin.rsfhu_2012
 }
@@ -120,7 +122,7 @@ def roadbook_names():
     key = 'roadbook_names'
     value = memcache.get(key)
     if value is None:
-        value = plugin.rsrbr_2014.roadbook_names()
+        value = plugin.rsrbr_2015.roadbook_names()
         memcache.add(key, value, time_util.SECS_IN_HOUR)
     return value
 
@@ -128,7 +130,7 @@ def roadbook_names():
 def get_roadbook(rally):
     if isinstance(rally, models.Rally):
         return rally.get_roadbook() if rally.is_roadbook_available() else None
-    return plugin.rsrbr_2014.roadbook(rally)
+    return plugin.rsrbr_2015.roadbook(rally)
 
 
 def csv_roadbook(rally):
@@ -170,7 +172,7 @@ def perform_race_checks(sender, mail_body, host_url):
         sender: email address of sender
         mail_body: will be formatted with (member name, rally name, url to plugin site)
     """
-    race_checks = plugin.rsrbr_2014.race_checks()
+    race_checks = plugin.rsrbr_2015.race_checks()
     url, checks = race_checks
     if checks:
         url = '%s/%s' % (host_url, url)
