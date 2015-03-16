@@ -988,8 +988,10 @@ class Rally(MyModel):
         return list(rallies)
 
     @classmethod
-    def all_rallies_sortby_date(cls):
+    def all_rallies_sortby_date(cls, since=None):
         rallies = cls.all().order('start_date').order('name')
+        if since is not None:
+            rallies = rallies.filter('start_date >', since)
         return filter(cls.is_visible, rallies)
 
     def get_plugin_name(self):
@@ -1350,7 +1352,7 @@ class Stage(MyModel):
             self.tyre_change = self.nr_in_leg == 1
 
     def import_roadbook_stage(self, rs):
-        if rs.stage_name: # and self.has_default_name():
+        if rs.stage_name:  # and self.has_default_name():
             self.name = rs.stage_name
         if rs.rbr_stage_name:
             self.rbr_name = rs.rbr_stage_name

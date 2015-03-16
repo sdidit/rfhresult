@@ -240,7 +240,8 @@ class Event(object):
 
     @staticmethod
     def collect_events():
-        events = [Event(rally.start_date, rally) for rally in models.Rally.all_rallies_sortby_date()]
+        since = time_util.iso_year_start(settings.YEAR)
+        events = [Event(rally.start_date, rally) for rally in models.Rally.all_rallies_sortby_date(since)]
         if len(events) > 1:
             # insert empty events
             i = 1
